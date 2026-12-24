@@ -57,7 +57,7 @@ export const SOURCES = {
   gates13:    { ref: 'Middos 1:4, 2:6; Rambam 5:4', status: 'read', say: 'Middos counts seven gates to the Azarah, and Rambam follows this. Abba Yosi ben Chanan counts thirteen and connects them to the thirteen bowings. Their spacing here is a guess.' },
   chambers6:  { ref: 'Middos 5:3-4; Yoma 19a; Rambam 5:17', status: 'read', say: 'Middos puts Salt, Parvah and Medichin in the north and Eitz, Golah and Gazis in the south. The text in Yoma, which Rambam follows, is the other way around. Their size and exact places here are guesses.' },
   price:      { ref: 'No source found', status: 'rav', say: 'The game has you carry the price of the nesachim in your hand and leave the tied pouch behind. Ask a rav whether that is how it was done.' },
-  moked:      { ref: 'Middos 1:8; Rambam 5:10', status: 'read', say: 'The Beis HaMoked was a large domed hall on the north side.' },
+  moked:      { ref: 'Middos 1:8; Rambam 5:9', status: 'read', say: 'The Beis HaMoked was a large domed hall on the north side.' },
   korbangate: { ref: 'Middos 1:5 with Bartenura; Tosafos Yom Tov', status: 'read', say: 'Kodshei kodashim, which are slaughtered in the north, were brought in through the northern Shaar HaKorban.' },
   tamid:      { ref: 'Rambam, Temidin uMusafin 1:3', status: 'read', say: 'No korban is brought before the morning tamid.' },
   seals:      { ref: 'Shekalim 5:3-4', status: 'read', say: 'A person who needs nesachim pays Yochanan, who is over the seals, and receives a seal. He brings it to Achiyah, who is over the nesachim. The gedi seal covers sheep and goats, large or small, male or female, except rams.' },

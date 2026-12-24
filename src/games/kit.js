@@ -43,16 +43,25 @@ export const allowed = api => api.ui.on.allowed(); // whether the player lets th
 // Lays a person flat for a full bow, from 0 (standing) to 1. Use it with act('bow'), which stretches out the arms.
 export const lie = (f, k) => { const u = f.g.userData; u.tilt.rotation.z = -1.5 * k; u.tilt.position.set(-1.1 * k, .32 * k, 0); };
 // Night, until the engine has a clock that does it for every scene: the sun and the sky go, and a fire lights what is near it. Returns the way back, to call from end().
-export function night(api, fire, near) { // `near` is where people stand, so that they can be seen
+export function night(api, fire, near, power = 900) { // `near` is where people stand, so that they can be seen. `power` is the light of the fire
   const { THREE } = api, scene = api.group.parent, was = [], set = (o, k, v) => { was.push([o, k, o[k]]); o[k] = v; }, dark = new THREE.Color('#0b1226');
   for (const o of scene.children) { if (o.isDirectionalLight) { set(o, 'intensity', .9); was.push([o, 'color', o.color]); o.color = new THREE.Color('#7f97d8'); } if (o.isHemisphereLight) set(o, 'intensity', .28); if (o.material?.side === THREE.BackSide && o.material.uniforms?.sun) set(o, 'visible', false); }
   set(scene, 'environmentIntensity', .045); set(scene, 'background', dark); if (scene.fog) { was.push([scene.fog, 'color', scene.fog.color]); scene.fog.color = dark; }
-  const lamp = new THREE.PointLight('#ff9a48', 900, 130, 1.55); lamp.position.set(fire.x, fire.y + 7, fire.z); const at = []; for (let i = 0; i < 420; i++) { const a = api.rand() * 6.283, h = .08 + api.rand() * .9, l = Math.sqrt(1 - h * h); at.push(Math.cos(a) * l * 1500, h * 1500, Math.sin(a) * l * 1500); }
+  const lamp = new THREE.PointLight('#ff9a48', power, 130, 1.55); lamp.position.set(fire.x, fire.y + 7, fire.z); const at = []; for (let i = 0; i < 420; i++) { const a = api.rand() * 6.283, h = .08 + api.rand() * .9, l = Math.sqrt(1 - h * h); at.push(Math.cos(a) * l * 1500, h * 1500, Math.sin(a) * l * 1500); }
   const stars = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(at, 3)), new THREE.PointsMaterial({ color: '#dfe7ff', size: 2.2, sizeAttenuation: false, fog: false })); const torch = new THREE.PointLight('#ffb070', 150, 34, 1.4); if (near) torch.position.set(near.x, near.y, near.z); else torch.intensity = 0; api.group.add(lamp, torch, stars);
-  return { torch, flicker(t) { lamp.intensity = 900 * (1 + .1 * Math.sin(t * 9) + .07 * Math.sin(t * 23)); }, end() { for (const [o, k, v] of was.reverse()) o[k] = v; } };
+  return { torch, flicker(t) { lamp.intensity = power * (1 + .1 * Math.sin(t * 9) + .07 * Math.sin(t * 23)); }, end() { for (const [o, k, v] of was.reverse()) o[k] = v; } };
 }
 export const tall = () => innerWidth < innerHeight;
 // Things to do a little later, in the game's own time, so that they wait while a panel is open. Call tick(dt) from the game's tick.
 export function later() { let list = []; const f = (sec, fn) => list.push({ sec, fn }); f.tick = dt => { for (const q of list) q.sec -= dt; const due = list.filter(q => q.sec <= 0); list = list.filter(q => q.sec > 0); for (const q of due) q.fn(); }; return f; }
 // A short remark that clears away again quickly, so that it does not cover the next person.
-export const remark = (api, wait, text, src) => { api.say(text, src); const n = remark.n = (remark.n || 0) + 1; wait(2.4, () => { if (remark.n === n) document.getElementById('toast').hidden = true; }); };
+export const remark = (api, wait, text, src) => { api.say(text, typeof src?.[0] === 'string' ? [src] : src); const n = remark.n = (remark.n || 0) + 1; wait(2.4, () => { if (remark.n === n) document.getElementById('toast').hidden = true; }); };
+// The blue button for whatever the player stands next to. list: [{p: {x, z}, verb, go, r, used}]. Call it from tick().
+export function nearby(api, list) {
+  let near = null, was = ''; const look = () => {
+    let best = null, d = Infinity; for (const s of list) { if (s.used || s.off?.()) continue; const l = Math.hypot(s.p.x - api.me.x, s.p.z - api.me.z); if (l < (s.r || 5) && l < d) { d = l; best = s; } }
+    const verb = best ? typeof best.verb === 'function' ? best.verb() : best.verb : ''; if (best !== near || verb !== was) { near = best; was = verb; api.button(best ? verb : null, best ? () => { const p = best.p; if (typeof p.face === 'function') p.face(Math.atan2(-(api.me.x - p.x), -(api.me.z - p.z))); best.go(best); } : null); } return near;
+  }; look.list = list; look.clear = () => { near = null; was = ''; api.button(null); }; return look; // clear() takes the button away, and the next look brings it back
+}
+// Hints in order: each time the next one, and the last one again. `at(n)` is told how many were asked for.
+export function hints(api, list, at) { let n = 0; return { get n() { return n; }, ask() { const h = list[Math.min(n, list.length - 1)]; n++; api.say(h.text); at?.(n); } }; }

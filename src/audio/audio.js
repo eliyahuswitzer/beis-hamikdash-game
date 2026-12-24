@@ -10,7 +10,7 @@ const wait = s => new Promise(r => setTimeout(r, s * 1000));
 export class Sound {
   constructor(o = {}) {
     this.base = new URL(o.clips || './clips/', import.meta.url); this.cast = o.cast || null;
-    this.volume = { voices: 1, effects: 1, world: 1, music: .5 }; this.muted = false; this.deviceVoice = true; this.held = {}; this.air = {}; this.files = {}; this.ready = {}; this.turn = 0; this.line = null;
+    this.volume = { voices: 1, effects: 1, world: 1, music: .5 }; this.muted = false; this.deviceVoice = true; this.held = {}; this.air = {}; this.files = {}; this.ready = {}; this.turn = 0; this.line = null; this.scene = 'calm'; this.pace = 1; this.heard = new Map(); this.hebrew = null;
     // Any click, tap or key wakes the sound, so it can't stay silent because one call to start() was missed or refused.
     if (o.wake !== false) for (const e of ['pointerdown', 'pointerup', 'keydown']) addEventListener(e, () => this.start(), true);
     document.addEventListener('visibilitychange', () => { const a = this.a; if (!a) return; this.seen = null; if (document.hidden) { a.suspend(); this.tune?.pause(); } else { a.resume(); this.playing(); } });
@@ -31,7 +31,7 @@ export class Sound {
     const d = new Float32Array(this.ear.fftSize); this.ear.getFloatTimeDomainData(d); return d.some(x => !Number.isFinite(x)) || !!was && a.currentTime - was.t < .01;
   }
   // Lets go of the broken one. Everything already fetched and decoded is kept for the next.
-  drop() { const a = this.a; this.turn++; this.line = null; clearTimeout(this.rest); this.rest = 0; this.tune?.pause(); this.tune = this.seen = this.a = null; this.held = {}; this.air = {}; this.low = 1; a.close?.().catch(() => {}); }
+  drop() { const a = this.a; this.turn++; this.line = null; clearTimeout(this.rest); this.rest = 0; this.tune?.pause(); this.tune = this.seen = this.round = this.a = null; this.held = {}; this.air = {}; this.low = 1; a.close?.().catch(() => {}); }
   build(a) {
     const g = (v, to) => { const n = a.createGain(); n.gain.value = v; if (to) n.connect(to); return n; }, f = (type, hz, to) => { const n = a.createBiquadFilter(); n.type = type; n.frequency.value = hz; n.connect(to); return n; };
     const limit = a.createDynamicsCompressor(); limit.threshold.value = -10; limit.ratio.value = 6; limit.connect(a.destination); this.ear = a.createAnalyser(); limit.connect(this.ear);
@@ -56,15 +56,29 @@ export class Sound {
     if (muted !== undefined) this.muted = muted; if (!a) return; const t = a.currentTime; for (const k of ['voices', 'effects', 'world']) this.bus[k].gain.setTargetAtTime(this.volume[k], t, .05); this.bus.music.gain.setTargetAtTime(this.volume.music * (this.low || 1), t, .3); this.playing(); this.bus.out.gain.setTargetAtTime(this.muted ? 0 : 1, t, .03); if (this.muted) try { speechSynthesis.cancel(); } catch {} }
 
   // A pack may start with a tag (ID3), such as the note saying that a file was made with AI. Places are counted from after it.
-  // --- music: two calm pieces that take turns, with a rest between them. They are streamed, and nothing is fetched while the music is off.
+  // --- music. `calm` is two pieces that take turns, with a rest between them. They are streamed, and nothing is fetched while the music is off.
+  // A game has a theme of its own, a short piece that goes around: race, rush, hands or puzzle, or none for a game that makes its own music.
+  theme(name = 'calm') { if (name === this.scene) return; this.scene = name; this.pace = 1; this.playing(); }
+  // Faster and faster: 1 is the usual speed, and a game may go up to about 2.5. The music itself speeds up less, so that it stays music.
+  tempo(v = 1) { this.pace = Math.min(3, Math.max(.5, v || 1)); this.round?.s && this.round.s.playbackRate.setTargetAtTime(this.rate(), this.a.currentTime, .5); }
+  rate() { return 1 + (this.pace - 1) * .3; }
   playing() {
-    if (!this.a) return; const on = this.volume.music > 0 && !this.muted && !document.hidden; if (!on) { this.tune?.pause(); return; }
+    if (!this.a) return; const on = this.volume.music > 0 && !this.muted && !document.hidden, calm = this.scene === 'calm', r = this.round;
+    if (r && (!on || r.name !== this.scene)) { this.round = null; if (r.s) { r.s.gain.gain.setTargetAtTime(0, this.a.currentTime, .35); r.s.stop(this.a.currentTime + 2.5); } }
+    if (!on || !calm) this.tune?.pause(); if (!on) return; if (!calm) { if (!this.round && this.scene !== 'none') this.loopOf(this.scene); return; }
     if (this.rest) return;
     if (!this.tune) {
       const m = this.tune = new Audio(), next = () => { this.piece = 1 - (this.piece ?? (Math.random() * 2 | 0)); m.src = new URL(`music-${this.piece + 1}.mp3`, this.base); }, later = (s, go) => { this.rest = setTimeout(() => { this.rest = 0; go(); this.playing(); }, s * 1000); };
       next(); this.a.createMediaElementSource(m).connect(this.bus.music); m.onended = () => later(7, next); m.onerror = () => { if (m === this.tune) later(5, next); };
     }
     if (this.tune.paused) this.tune.play().catch(() => {});
+  }
+  async loopOf(name) {
+    const r = this.round = { name }; try {
+      const all = await (this.themes ||= this.load(this.a, 'themes.json').catch(e => { this.themes = null; throw e; })); if (!all[name]) return; const [edge, long] = all[name], file = `theme-${name}.mp3`;
+      const buffer = await (this.ready[file] ||= this.bytes(file).then(b => this.a.decodeAudioData(b.slice(0))).catch(e => { delete this.ready[file]; throw e; })); if (this.round !== r) return;
+      const s = r.s = this.play(buffer, this.bus.music, { rate: this.rate() }); s.loop = true; s.loopStart = edge; s.loopEnd = edge + long;
+    } catch { if (this.round === r) setTimeout(() => { if (this.round === r) this.round = null; }, 4000); } // the next click or key tries again
   }
   under(low) { this.low = low; this.bus.music.gain.setTargetAtTime(this.volume.music * low, this.a.currentTime, .25); } // softer while someone talks
 
@@ -96,37 +110,42 @@ export class Sound {
     }
   }
 
+  // Set `hebrew` to a function that gives the Hebrew of an English line, and every line is said in Hebrew. Set it to null for English.
   // --- voices. Both answer with a promise that ends when the line does. A new line takes the place of the last one.
   say(l) { return this.voice(l, false); }
   think(l) { return this.voice(l, true); }
+  // A thought that comes back is quieter: the second time clearly, from the third a little more, and never lower than that. fresh() starts over, for a new mission.
+  fresh() { this.heard.clear(); }
+  again(text) { const k = key(text), n = this.heard.get(k) || 0; this.heard.set(k, n + 1); return [1, .55, .42][Math.min(n, 2)]; }
   // Fetches voices early: the player's own, and those of the people named in `who`. Any other is fetched when it first speaks.
-  prepare(lang, who = []) { if (this.a) return this.index().then(i => Promise.all([...new Set(['me', ...who].map(w => `voice-${lang}-${this.voiceOf(w)}.mp3`))].filter(p => i.packs.includes(p)).map(p => this.bytes(p)))).catch(() => {}); }
+  prepare(lang, who = []) { if (lang === 'en' && this.hebrew) lang = 'he'; if (this.a) return this.index().then(i => Promise.all([...new Set(['me', ...who].map(w => `voice-${lang}-${this.voiceOf(w)}.mp3`))].filter(p => i.packs.includes(p)).map(p => this.bytes(p)))).catch(() => {}); }
   index() { return this.voices ||= Promise.all([this.load(this.a, 'index.json'), this.cast || fetch(new URL('../cast.json', this.base)).then(r => r.json())]).then(([i, c]) => { this.cast = c; return i; }).catch(e => { this.voices = null; throw e; }); }
   voiceOf(who, mind) { const c = this.cast; return mind || who === 'me' ? c.me : c.names[who] || c.others[parseInt(key(who || ''), 16) % c.others.length]; }
   // The recordings that make up a line: all of it in one if there is one, else the longest runs of sentences. Null if any of it is missing.
   recorded(clips, parts, v, mind) {
-    const out = []; for (let i = 0; i < parts.length;) { let j = parts.length, c; for (; j > i && !c; j--) { const all = clips[key(parts.slice(i, j).join(' '))]; c = all && (all[v] || (!mind && all[Object.keys(all).find(n => n !== this.cast.me)])); } if (!c) return null; out.push(c); i = j + 1; } return out;
+    const out = []; for (let i = 0; i < parts.length;) { let j = parts.length, c; for (; j > i && !c; j--) { const all = clips[key(parts.slice(i, j).join(' '))]; c = all && (all[v] || (!mind && (all[Object.keys(all).find(n => n !== this.cast.me)] || all[this.cast.me]))); } if (!c) return null; out.push(c); i = j + 1; } return out;
   }
   hush() { this.turn++; const t = this.a?.currentTime; for (const s of this.line || []) { s.gain.gain.setTargetAtTime(0, t, .05); try { s.stop(t + .4); } catch {} } this.line = null; if (this.a) this.lift(); try { speechSynthesis.cancel(); } catch {} }
   veil(on) { const t = this.a.currentTime, v = this.bus; v.veil.frequency.setTargetAtTime(on ? 700 : 20000, t, on ? .18 : .5); v.world.gain.setTargetAtTime(this.volume.world * (on ? .4 : 1), t, .3); }
   lift() { this.veil(false); this.under(1); }
   async voice({ text, lang = 'en', who, pan = 0, far = 0 }, mind) {
-    if (!this.a || !text) return; this.hush(); if (this.muted || !this.volume.voices) return; const turn = this.turn, a = this.a, parts = sentences(text); let clips = [];
+    if (!this.a || !text) return; if (lang === 'en' && this.hebrew) { const h = this.hebrew(text); if (h && h !== text) { text = h; lang = 'he'; } } this.hush(); if (this.muted || !this.volume.voices) return; const turn = this.turn, a = this.a, parts = sentences(text); let clips = [];
     try {
       const i = await this.index(), v = this.voiceOf(who, mind), found = this.recorded(i.clips[lang] || {}, parts, v, mind);
       if (found) clips = await Promise.all(found.map(c => this.clip(i.packs[c[0]], c[1], c[2])));
     } catch {}
-    if (turn !== this.turn) return; this.under(mind ? .35 : .5); if (mind) { this.veil(true); this.fx('thought'); }
+    if (turn !== this.turn) return; const soft = mind ? this.again(text) : 1; this.under(mind ? .35 : .5); if (mind) { this.veil(true); this.fx('thought', { vol: soft }); }
     if (clips.length) {
-      let t = a.currentTime + (mind ? .32 : .04); this.line = clips.map(b => { const s = this.play(b, mind ? this.bus.mind : this.bus.speech, { when: t, vol: mind ? 1 : 1 / (1 + far / 14), pan: mind ? 0 : pan }); t += b.duration + (mind ? .34 : .16); return s; });
+      let t = a.currentTime + (mind ? .32 : .04); this.line = clips.map(b => { const s = this.play(b, mind ? this.bus.mind : this.bus.speech, { when: t, vol: mind ? soft : 1 / (1 + far / 14), pan: mind ? 0 : pan }); t += b.duration + (mind ? .34 : .16); return s; });
       await wait(t - a.currentTime + (mind ? .9 : 0));
-    } else await this.device(text, lang, mind);
+    } else await this.device(text, lang, mind, soft);
     if (turn === this.turn) { this.line = null; this.lift(); }
   }
-  // The device's own voice, for a line that has no recording yet. It can't be given an echo, so a thought is only softer and slower.
-  device(text, lang, mind) {
-    const synth = window.speechSynthesis, voices = synth?.getVoices() || [], v = voices.find(q => (lang === 'he' ? /^(he|iw)/i : /^en/i).test(q.lang)); if (!this.deviceVoice || !v) return Promise.resolve();
-    return new Promise(done => { const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = mind ? .82 : .95; u.volume = this.volume.voices * (mind ? .55 : 1); u.onend = u.onerror = done; synth.speak(u); });
+  // The device's own voice, for a line that has no recording yet, and only a man's: with none, nothing is said. It can't be given an echo, so a thought is only softer and slower.
+  device(text, lang, mind, soft = 1) {
+    const synth = window.speechSynthesis, man = /\b(male|david|mark|guy|george|ryan|christopher|eric|roger|steffan|brian|andrew|daniel|alex|fred|james|arthur|aaron|gordon|rishi|oliver|liam|william|connor|thomas|reed|rocko|ralph|asaf|avri)\b/i;
+    const v = (synth?.getVoices() || []).find(q => (lang === 'he' ? /^(he|iw)/i : /^en/i).test(q.lang) && man.test(q.name)); if (!this.deviceVoice || !v) return Promise.resolve();
+    return new Promise(done => { const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = mind ? .82 : .95; u.volume = this.volume.voices * (mind ? .55 * soft : 1); u.onend = u.onerror = done; synth.speak(u); });
   }
   // How loud the speaker is right now, from 0 to 1, to move a mouth or a head with it.
   get talking() { if (!this.meter || !this.line) return 0; const d = this.scope ||= new Uint8Array(512); this.meter.getByteTimeDomainData(d); let m = 0; for (const x of d) m = Math.max(m, Math.abs(x - 128)); return Math.min(1, m / 60); }

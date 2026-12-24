@@ -69,17 +69,27 @@ export function layout(prefs = {}) {
 
   // ---- Places ----
   const north = n0 - 6;
+  // A plain table north of the Mizbeach, for the vessels and the pieces. No source says where they waited: it is here so that nothing appears from nowhere.
+  const tx = a0 - 9, tz = north - 1; p.tables.push({ x: tx, z: tz, y: 0 });
+  const ks = { x: m.kiyor.x, z: m.kiyor.z + 2.5 };                              // the kohen washes at the southern spout
   Object.assign(p.spots, {
     start: { x: 46, z: MID + 2.5, yaw: Math.PI / 2 }, kohenStart: { x: -12, z: MID + 9, yaw: Math.PI / 2 },
     'mishkan-gate': { x: 6, z: MID + 2.5, r: 4 }, 'mishkan-court': { x: -9, z: MID + 2.5, r: 4.5 }, 'mishkan-stand': { x: -12, z: north, r: 4 }, 'mishkan-leave': { x: 14, z: MID + 2.5, r: 6 },
     lamb: { x: ax, z: north, y: 0 }, lambSide: { x: ax + 1.8, z: north, r: 1.9, y: 0 },
-    kiyor: { x: m.kiyor.x + 2.5, z: m.kiyor.z, r: 2.2 }, rampFoot: { x: ax, z: m.rampFoot + (m.yosei ? -1.5 : 2), r: 2.5, y: 0 },
+    kiyor: { x: ks.x, z: ks.z, r: 2.2 }, rampFoot: { x: ax, z: m.rampFoot + (m.yosei ? -1.5 : 2), r: 2.5, y: 0 },
+    meet: { x: -8, z: MID + 5, r: 2.6, y: 0 }, owner: { x: -5, z: MID + 5 }, kohenSide: { x: ax - 1.5, z: north + 3.2, r: 2.2, y: 0 },
+    wineTable: { x: tx + 1.2, z: tz + 2.4, r: 2, y: 0 }, limbTable: { x: tx - 1.2, z: tz + 2.4, r: 2, y: 0 },
+    neCorner: { x: a1 + 2.2, z: n0 - 2.2, r: 2.4, y: 0 }, swCorner: { x: a0 - 2.2, z: n1 + 2.2, r: 2.4, y: 0 }, yesod: { x: a0 - 1.4, z: n1 + 1.6, r: 2.2, y: 0 },
+    'mishkan-rampOn': { x: ax, z: m.rampFoot - 1.3, r: 1.3 },
+    fireSide: { x: ax, z: MID + p.hearth.r + 1.3, r: 1.5, y: atop },
     heichalOut: { x: ox1 + 4, z: MID + 1.2, r: 3 }, innerAltar: { x: -60.4, z: MID, r: 1.8, y: 0 }, menorah: { x: -62.9, z: oz1 - 2.5, r: 1.7 }, bowing: { x: -56, z: MID + 1.2, r: 2.4, y: 0 },
   });
   p.aims = {
-    kiyor: { x: m.kiyor.x + .9, y: 2.4, z: m.kiyor.z, from: 1.45, close: 5.2 }, lamb: { x: ax - 2.6, y: 1.6, z: north },
+    kiyor: { x: ks.x, y: 2.05, z: m.kiyor.z + 1.1, from: 1.45, close: 5.2 }, owner: { x: -5, y: 0, z: MID + 5 },
+    bowlTable: { x: tx + 1.2, y: 1.84, z: tz }, wineTable: { x: tx + 1.2, y: 1.84, z: tz }, limbTable: { x: tx - 1.2, y: 1.84, z: tz },
+    neCorner: { x: a1, y: Math.min(3.6, atop * .4), z: n0, sx: 1, sz: -1 }, swCorner: { x: a0, y: Math.min(3.6, atop * .4), z: n1, sx: -1, sz: 1 }, yesod: { x: a0 + .4, y: .1, z: n1 + .15 }, lamb: { x: ax - 2.6, y: 1.6, z: north },
     innerAltar: { x: -62.5, y: 2.05, z: MID, close: 6 }, menorah: { x: -65, y: 3, z: oz1 - 2.5, from: 2.1, close: 5 }, west: { x: veil, y: 3, z: MID },
-    fire: { x: ax, y: atop + 1.2, z: MID },
+    fire: { x: ax, y: atop + .9, z: MID },
   };
   p.home = q => { const a = .32 + Math.sin(q * .05) * .22; return { pos: [-40 + Math.cos(a) * 118, 46 + Math.sin(q * .04) * 3, MID + Math.sin(a) * 118], look: [-48, 5, MID] }; };
 
@@ -88,7 +98,7 @@ export function layout(prefs = {}) {
     { id: 'mishkan-kodesh', name: 'Kodesh HaKodashim', x0: ox0 - 1, x1: veil, z0: oz0, z1: oz1, src: ['mishkan-aron', 'mishkan-paroches'], needs: 'never', say: 'Nobody goes in here, except the Kohen Gadol on Yom Kippur.', saySrc: 'mishkan-paroches' },
     { id: 'heichal', name: 'Ohel Moed', x0: ox0 - 1.2, x1: ox1 + .2, z0: oz0 - 1.2, z1: oz1 + 1.2, src: ['mishkan-ohel', 'mishkan-planks', 'mishkan-curtains', 'mishkan-vessels'], needs: 'heichal', say: 'Only kohanim, for their avodah, go in here.', saySrc: 'mishkan-ohel' },
     { id: 'between', name: 'Between the Ohel Moed and the Mizbeach', x0: ox1 + .2, x1: a0 - .5, z0: Z0, z1: Z1, src: ['mishkan-kiyor', 'mishkan-between'], needs: 'never', say: 'A Yisrael does not go between the Ohel Moed and the Mizbeach.', saySrc: 'mishkan-between' },
-    { id: 'yisrael', name: 'Courtyard of the Mishkan', x0: X0, x1: X1, z0: Z0, z1: Z1, src: ['mishkan-court', 'mishkan-hangings', 'mishkan-altar', 'mishkan-ramp', 'mishkan-karkov', 'mishkan-camps'] },
+    { id: 'yisrael', name: 'Courtyard of the Mishkan', x0: X0, x1: X1, z0: Z0, z1: Z1, src: ['mishkan-court', 'mishkan-hangings', 'mishkan-altar', 'mishkan-ramp', 'mishkan-karkov', 'mishkan-table', 'mishkan-camps'] },
     { id: 'har', name: 'Machaneh Leviyah', x0: p.bounds.x0, x1: p.bounds.x1, z0: p.bounds.z0, z1: p.bounds.z1, src: ['mishkan-camps', 'mishkan-levi', 'mishkan-cloud'] });
   p.holy = ['yisrael', 'between', 'heichal', 'mishkan-kodesh'];
   p.air = { har: { crowd: .3 }, yisrael: { crowd: .1 } };
@@ -98,6 +108,8 @@ export function layout(prefs = {}) {
     [-10, 14, 'man', 180], [-8, 36, 'man', 170], [9, 14, 'levi', 0], [9, 37, 'levi', 0], [-50, -9, 'levi', 270], [-50, 59, 'levi', 90], [-109, 25, 'levi', 180],
     [30, 20, 'man', 200], [34, 23, 'man', 20], [52, 44, 'man', 180], [24, 60, 'man', 250], [60, 8, 'man', 140], [-30, -30, 'levi', 90], [-70, 80, 'levi', 300]);
   p.walkers.push([[70, 30], [16, 27]], [[40, -40], [40, 70]], [[-120, -20], [-120, 70]], [[-90, -24], [10, -24]], [[-80, 74], [20, 74]]);
-  p.routes = {};
+  p.routes = { 'mishkan-ramp': [[ax - 7, m.rampFoot - 1.3]] }; // around to the foot of the ramp, which stands an amah from the hangings
+  p.ways = { ownerNorth: [[-10, north + 2], [ax + 5, north], [ax + 2.6, north - 2.6]], ownerBack: [[ax + 6, north], [-8, north + 2], [-5, MID + 5]] };
+  p.levels.sovev = atop - .5;
   return p;
 }

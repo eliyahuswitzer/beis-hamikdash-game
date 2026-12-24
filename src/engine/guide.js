@@ -16,7 +16,7 @@ export class Guide {
     for (const s of plan.solid) { if (s.y1 > 500 || s.over) continue; g.fillStyle = s.round ? '#b39f78' : s.y1 - s.y0 > 90 ? '#fff' : '#8a7550'; g.fillRect(s.x0, s.z0, Math.max(1, s.x1 - s.x0), Math.max(1, s.z1 - s.z0)); }
   }
   update(t, me, yaw, face, route, phys, still) {
-    const on = route.length > 0; this.group.visible = on; const path = on ? [{ x: me.x, z: me.z }, ...route] : [], end = path[path.length - 1];
+    const on = route.length > 0; this.group.visible = on; const path = on ? [{ x: me.x, z: me.z }, ...route] : [], end = path[path.length - 1]; this.length = 0; for (let i = 1; i < path.length; i++) this.length += Math.hypot(path[i].x - path[i - 1].x, path[i].z - path[i - 1].z);
     if (on) {
       let i = 0, along = 4 + (still ? 0 : (t * 6) % 6.5), walked = 0; const floor = (x, z) => phys.floor(x, z, 1e5) ?? me.y;
       for (const [n, a] of this.arrows.entries()) { a.visible = false; const want = along + n * 6.5; while (i < path.length - 1) { const p = path[i], q = path[i + 1], l = Math.hypot(q.x - p.x, q.z - p.z); if (walked + l >= want) { const k = (want - walked) / l, x = p.x + (q.x - p.x) * k, z = p.z + (q.z - p.z) * k, y = floor(x, z), dx = (q.x - p.x) / l, dz = (q.z - p.z) / l, y1 = floor(x + dx * 1.7, z + dz * 1.7), y0 = floor(x - dx * 1.7, z - dz * 1.7); const up = y1 - y0; a.position.set(x, Math.max(y, (y0 + y1) / 2) + (up ? .35 : 0), z); a.rotation.set(Math.atan2(up, 3.4), Math.atan2(-dx, -dz), 0); a.visible = true; const o = Math.min(1, (want - 2) / 4) * (1 - n / 17); a.children[0].material.opacity = o * .85; a.children[1].material.opacity = o; break; } walked += l; i++; } }

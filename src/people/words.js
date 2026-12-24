@@ -1,0 +1,16 @@
+// What people say when the player bumps into them, and when he says that he is sorry. Spoken kindly, or at least without meanness.
+// `run` is for a player who came running. In the holy places everybody speaks softly. The women have no lines, because nobody bumps into them: the player stops before that.
+export const BUMP = {
+  man: [{ id: 'bump-1', text: 'Hey, watch where you’re going!' }, { id: 'bump-2', text: 'Easy, my friend. There is room here for everybody.' }, { id: 'bump-3', text: 'My foot! I walked four days on that foot.' }, { id: 'bump-4', text: 'There is a whole mountain here, and you needed this spot?' }, { id: 'bump-5', text: 'Careful, please. I am carrying olives. I am always carrying olives.' }],
+  worker: [{ id: 'bump-6', text: 'Hey, hands full here!' }, { id: 'bump-7', text: 'Watch it! If I drop this, we both pick it up.' }],
+  old: [{ id: 'bump-8', text: 'Slowly, young man. I have been standing since before you were born.' }, { id: 'bump-9', text: 'Oy. At my age, I fall in installments.' }],
+  boy: [{ id: 'bump-10', text: 'Hey! I was here first!' }, { id: 'bump-11', text: 'Abba! He bumped into me!' }, { id: 'bump-12', text: 'Do it again!' }],
+  levi: [{ id: 'bump-13', text: 'Careful! You almost made me miss a note.' }, { id: 'bump-14', text: 'Watch your step, please. I am on duty.' }],
+  kohen: [{ id: 'bump-15', text: 'Careful, please. I am on my way to work.' }, { id: 'bump-16', text: 'Watch out! I only just washed.' }] };
+export const BUMP_RUN = {
+  man: [{ id: 'run-1', text: 'Whoa! Slow down! Is there a lion behind you?' }, { id: 'run-2', text: 'Hey! Are you late for something, or early for everything?' }, { id: 'run-3', text: 'Stop running! People are walking here!' }],
+  worker: [{ id: 'run-4', text: 'Whoa, whoa! This is a load, not a wall!' }], old: [{ id: 'run-5', text: 'Oy! When I was young, we also ran. We also apologized.' }], boy: [{ id: 'run-6', text: 'Whoa! You are fast! Race you!' }], levi: [{ id: 'run-7', text: 'Slow down! I guard the gate, not the goalposts.' }], kohen: [{ id: 'run-8', text: 'Slow down, please. Somebody could get hurt.' }] };
+export const BUMP_QUIET = [{ id: 'hush-1', text: 'Careful, please.' }, { id: 'hush-2', text: 'It is all right. Just go slowly here.' }, { id: 'hush-3', text: 'Gently. Remember where we are.' }];
+export const SORRY = { id: 'sorry-1', text: 'I’m so sorry. Please forgive me.' };
+export const FORGIVEN = { man: [{ id: 'forgive-1', text: 'Forgiven, forgiven. Come, no harm done.' }, { id: 'forgive-2', text: 'It’s nothing. My brother-in-law does it twice a day.' }], worker: [{ id: 'forgive-3', text: 'All good. Nothing broke, and that includes me.' }], old: [{ id: 'forgive-4', text: 'Forgiven with a full heart. Now give me your arm for a moment.' }], boy: [{ id: 'forgive-5', text: 'It’s okay! It didn’t even hurt.' }], levi: [{ id: 'forgive-6', text: 'Forgiven. Go in peace, and look up now and then.' }], kohen: [{ id: 'forgive-7', text: 'Of course I forgive you. Go in peace.' }], quiet: [{ id: 'forgive-8', text: 'You are forgiven, with a full heart.' }] };
+export const EXCUSE = [{ id: 'pass-1', text: 'Excuse me, coming through.' }, { id: 'pass-2', text: 'After you, after you.' }];

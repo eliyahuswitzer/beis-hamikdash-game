@@ -40,7 +40,7 @@ export function kohenKorban(seed, want) {
   ];
   for (const st of steps) if (st.choices && !st.done) st.done = 'That is what you had in mind.';
   const note = { after: 'meet', title: owner, text: `${c.animal[0].toUpperCase()}${c.animal.slice(1)}, ${kind}${sin ? `, for ${sin}` : ''}` };
-  return { id: 'kohen-korban', note, title: "Bring a Yisrael's korban", type, owner, sin, right, seed, start: 'kohenStart', finished: `${first}'s ${kind} is complete`,
+  return { id: 'kohen-korban', note, title: "Bring a Yisrael's korban", type, beast: { chatas: 'ewe', asham: 'ram' }[type], owner, sin, right, seed, start: 'kohenStart', finished: `${first}'s ${kind} is complete`,
     intro: 'You are a kohen on duty today, tahor and in your four garments. A Yisrael is coming with a korban. Listen to him well, do the avodah, and choose what to have in mind. A wrong thought has its real result.', introSrc: src('ready', 'shechitah'), steps, settle: picks => settle(type, picks, k, first) };
 }
 // The result is fixed when the blood reaches the Mizbeach, from everything he had in mind until then.

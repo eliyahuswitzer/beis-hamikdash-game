@@ -13,10 +13,10 @@ export class Games {
   }
   best(id) { return save.games()[id] || null; }
   play(game, seed = Math.random() * 1e9 | 0, inside) { // inside: a step of a mission is waiting for its result
-    this.stop(); Object.assign(this, { on: true, now: game, seed, free: true, kit: false, inside }); if (!inside) this.place(game); this.dress(); document.body.classList.add('gaming'); this.ui.banner(game.name, game.goal || ''); this.run = game.start(this.api(seed)) || {}; return this.run;
+    try { this.stop(); Object.assign(this, { on: true, now: game, seed, free: true, kit: false, inside }); if (!inside) this.place(game); this.dress(); document.body.classList.add('gaming'); this.sound.theme?.(game.music || 'calm'); this.ui.banner(game.name, game.goal || ''); this.run = game.start(this.api(seed)) || {}; return this.run; } catch (e) { console.error(e); this.stop(); this.on = false; if (inside) { inside({ part: 0 }); return; } document.body.classList.remove('gaming'); this.home(); this.ui.say('This game could not start. Please send us a note with the Feedback button.'); }
   }
   stop() {
-    if (!this.on) return; const r = this.run; this.on = false; this.run = null; try { r?.end?.(); } catch (e) { console.error(e); }
+    if (!this.on) return; const r = this.run; this.on = false; this.run = null; try { r?.end?.(); } catch (e) { console.error(e); } this.sound.theme?.();
     for (const f of this.figures) f.free(); this.figures = []; this.group.traverse(o => { if (o.isMesh && !o.geometry.userData.keep) o.geometry.dispose(); }); this.group.clear(); this.pads(null); $('game').replaceChildren(); Object.assign(this, { cam: null, target: null, action: null, now: null, free: true, held: null, gait: 0 }); this.crowd(true); this.light(null); this.ui.bubble(null); document.body.classList.remove('gaming', 'driven'); $('goal').hidden = true;
   }
   tick(dt, t) { if (!this.on || this.paused()) return; if (this.keys.size && document.pointerLockElement) document.exitPointerLock(); /* the mouse is needed for the buttons */ for (const f of this.figures) f.tick(dt, t); this.run?.tick?.(dt); }
@@ -47,7 +47,7 @@ export class Games {
   tag(text, big) { const s = this.label(text, big); this.group.add(s); return s; }
   api(seed) {
     const o = this; let s = (seed % 2147483646) + 1; const rand = () => (s = (s * 16807) % 2147483647) / 2147483647, alive = fn => (...a) => o.on ? fn(...a) : undefined;
-    return { THREE, seed, rand, pick: l => l[Math.floor(rand() * l.length)], me: o.me, get plan() { return o.plan(); }, get scale() { return o.size(); }, calm: o.calm, touch: matchMedia('(pointer:coarse)').matches, group: o.group, layer: $('game'), ui: o.ui, sound: o.sound, best: o.best(o.now.id),
+    return { THREE, seed, rand, pick: l => l[Math.floor(rand() * l.length)], me: o.me, get plan() { return o.plan(); }, get scale() { return o.size(); }, calm: o.calm, touch: matchMedia('(pointer:coarse)').matches, group: o.group, layer: $('game'), ui: o.ui, sound: o.sound, tempo: v => o.sound.tempo?.(v), best: o.best(o.now.id),
       floor: (x, z, y = 1e5) => o.floor(x, z, y) ?? 0, blocked: (x, z, y) => o.blocked(x, z, y),
       put: (x, z, face) => o.put(x, z, face), // stand the player somewhere
       walk: alive(v => { o.free = v; document.body.classList.toggle('driven', !v); }), // false: the game moves the player itself, with put(), stride() and camera()

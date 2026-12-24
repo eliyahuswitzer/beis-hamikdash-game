@@ -11,9 +11,11 @@ Plain HTML, CSS and JavaScript modules, with three.js 0.170 in `vendor/`. No bui
 To add a day or role, add a mission file, list it in `MISSIONS`, and set `ready` in the catalog.
 
 ## Pictures and figures
-- `tools/sculpt/` makes the people, the lamb and the column tops: `cd tools/sculpt && node make.mjs man` (or elder, kohen, woman, lamb, capital) writes `src/figures/<name>.js`. Shapes are in `figures.mjs`, the mesher in `sdf.mjs`.
+- `tools/sculpt/` makes the people, the animals and the column tops: `cd tools/sculpt && node make.mjs man` (or heads, plain, kohen, woman, gadol, lamb, goat, bull, dove, throng, capital) writes `src/figures/<name>.js`. The shapes are in `people.mjs`, `animals.mjs` and `stone.mjs`, and the mesher is in `sdf.mjs`. It needs meshoptimizer: `npm i meshoptimizer` anywhere, and `MESHOPT=<its index.js>`.
 - `tools/textures.py` paints the stone, marble, wood and plaster in `textures/` (needs numpy and Pillow).
-- `src/engine/actors.js` moves the bones: `move(person, stride, time, pose, amount)`. Poses are in `BEND`.
+- `src/engine/actors.js` is the door to the people and animals: `person(kind, number, scale)`, `move(person, stride, time, pose, amount)`, `gesture`, `face`, `talk`, `watch`, and `animal(kind, scale, number)` (lamb, ewe, ram, goat, nanny, kid, bull, cow, calf, dove). Looks and clothes are in `src/people/figure.js`, movement, gestures and expressions in `motion.js`, animals in `animals.js`, and everybody who walks around in `crowd.js`, with their lines in `words.js`.
+- `src/people/hold.js` says where each thing is held and how it is carried (`GRIPS`, `CARRY`). Everything an act holds goes through `hold`, `pick` and `put` in `src/engine/acts.js`, so the hands are always on it. A mission names its animal with `beast`.
+- `tools/tests/hold.mjs` takes everything that can be carried, and `people.mjs` takes pictures of the crowd and bumps into two people.
 - `src/engine/post.js` adds contact shadows, glow and color. Quality goes 2, 1, 0 by itself when a device is slow (see `frame` in `src/main.js`).
 - The simple far version of the column top is plain on purpose: a coarse version of the leaves looked like a face.
 

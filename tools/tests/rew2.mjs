@@ -1,0 +1,15 @@
+// node rew2.mjs [phone]: points list, going back and forward, a new path, and going on after a refresh
+import {open} from './play.mjs';const ph=process.argv[2]==='phone',{b,p}=await open(ph?390:1000,ph?780:640,ph);p.on('pageerror',e=>console.log('ERR',e.message,(e.stack||'').split('\n')[1]));p.on('console',m=>{if(/warn|error/.test(m.type()))console.log(m.type(),m.text().slice(0,200))});
+const run=s=>p.evaluate(s=>{for(let i=0;i<s*30;i++)__game.step(1/30)},s),st=()=>p.evaluate(()=>{const G=__game,m=G.mission(),h=G.history,o=G.owner?.();return{step:m.step?.id,score:m.score,fines:m.fines.length,list:h.list.map(e=>e.points).join(),at:h.at,tip:!!h.tip,x:+G.me.x.toFixed(1),z:+G.me.z.toFixed(1),left:G.acts.left.length,marks:G.acts.marks.length,mode:document.body.dataset.mode}}),snap=async n=>{await p.evaluate(()=>{__game.camera();__game.render()});await p.screenshot({path:`/tmp/rw${ph?'p':''}-${n}.jpg`,type:'jpeg',quality:84})};
+await p.evaluate(()=>{const G=__game;G.day.on.play(G.make('korban-shelamim',5))});await p.click('button:text-is("Begin")');await run(1);
+const jump=async id=>{await p.evaluate(id=>{const G=__game,m=G.mission();m.fine(-5,'A test loss');for(let n=0;n<30;n++)G.step(1/30);const i=m.def.steps.findIndex(s=>s.id===id);while(m.i<i){const s=m.step;m.busy=false;m.done?m.done(s.points):0;if(m.step===s){m.results.push({id:s.id,title:s.title,got:s.points,of:s.points});G.w.emit('step',{step:s,got:s.points,of:s.points});m.go(m.i+1)}for(let n=0;n<30;n++)G.step(1/30)}},id)};
+await jump('shechitah');await run(1);console.log('START',await st());
+await p.evaluate(()=>{__game.me.x+=2;__game.mission().fine(-20,'Another test loss','x')});await run(1);console.log('A',await st());
+await p.evaluate(()=>document.exitPointerLock?.());await p.click('#score');await snap('list');console.log((await p.innerText('#sheet')).replace(/\n+/g,' / ').slice(0,600));
+await p.click('#sheet .steps button >> nth=2');await p.waitForTimeout(1000);await run(.5);console.log('BACK3',await st());await run(2);
+await p.keyboard.press('t');await snap('fwd');console.log((await p.innerText('#sheet')).replace(/\n+/g,' / ').slice(0,300));await p.click('#sheet .later >> nth=0');await p.waitForTimeout(1000);await run(1);console.log('FORWARD',await st());
+await p.keyboard.press('r');await p.waitForTimeout(1000);await run(1);console.log('R',await st());
+await p.evaluate(()=>__game.mission().fine(-3,'New path'));await run(3);console.log('NEW',await st());
+await p.evaluate(()=>dispatchEvent(new Event('pagehide')));console.log('SIZE',await p.evaluate(()=>Object.entries(localStorage).map(([k,v])=>k+':'+v.length)));
+await p.reload();await p.waitForFunction(()=>window.__game&&document.getElementById('load').hidden,null,{timeout:60000});await p.waitForTimeout(500);await snap('home');console.log('HOME',(await p.innerText('#sheet')).replace(/\n+/g,' / ').slice(0,200),await st());
+await p.click('text=Continue');await run(1);await snap('cont');console.log('CONT',await st());await p.keyboard.press('r');await p.waitForTimeout(1000);await run(1);console.log('R2',await st());await b.close();process.exit();

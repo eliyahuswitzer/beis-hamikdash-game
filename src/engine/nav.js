@@ -24,7 +24,7 @@ export class Nav {
     const l = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.ceil(l * 2)), end = last3 ? n - 3 : n + 1; let last = this.cell(a.x, a.z), y = this.phys.floor(a.x, a.z, 1e5) ?? 0;
     for (let i = 1; i <= n; i++) {
       const x = a.x + (b.x - a.x) * i / n, z = a.z + (b.z - a.z) * i / n, k = this.cell(x, z); if (k < 0 || (this.bad[k] && i < end)) return false; if (k !== last) { if (last >= 0 && i < end && !this.joined(last, k)) return false; last = k; }
-      const f = this.phys.floor(x, z, 1e5); if (i < end && (f == null || f > y + 1.2 || (i > 2 && this.phys.hit(x, z, y)))) return false; y = f ?? y;
+      const f = this.phys.floor(x, z, 1e5); if (f != null && y - f > 1.3) return false; if (i < end && (f == null || f > y + 1.2 || (i > 2 && this.phys.hit(x, z, y)))) return false; y = f ?? y;
     }
     return true;
   }

@@ -1,0 +1,7 @@
+// node game-jug.mjs tag phone|desk good|bad [seed]
+import {boot} from './game-boot.mjs';const [tag,ph,how='good',seed='7']=process.argv.slice(2),{p,step,snap,done,sheet}=await boot('one-jug',tag,ph,+seed);await step(.2);await snap('0');await p.click('#sheet [data-key="1"]');await step(.5);
+const D=()=>p.evaluate(()=>__g.run.debug()),d=await D(),at=async(x,z)=>{const v=await p.evaluate(([x,z])=>{const m=__game.me;m.x=x+(26-x)*.12;m.z=z+(115-z)*.12;__game.step(1/60);__game.step(1/60);const a=__game.games.action;a?.fn();return a?.verb},[x,z]);await step(.1);return v},press=async id=>{await p.evaluate(id=>{__key(id,1);__key(id,0)},id);await step(.1)};
+if(how==='good'){console.log(await at(...d.old));await p.click('#sheet button:has-text("Is there")');await step(.3);await snap('old')}
+for(const [i,[x,z,f]] of d.jugs.entries()){if(how==='good'&&i>2&&f!=='good'&&ph==='desk')continue;const v=await at(x,z);await p.evaluate(()=>__key('right',1));await step(2.15);await p.evaluate(()=>__key('right',0));await snap('j-'+f);if(f==='cut'||f==='patch'){await p.evaluate(()=>__key('right',1));await step(1.65);await p.evaluate(()=>__key('right',0));await snap('k-'+f)}console.log(v,f,(await D()).now);if(how==='bad'&&f!=='good')await press('yes');if(f==='good'){if(how==='good'){await press('yes');await step(2.5);break}}await press('down')}
+if(!await sheet()){const g=d.jugs.find(j=>j[2]==='good');await at(g[0],g[1]);await press('yes');await step(2.5)}
+await done();

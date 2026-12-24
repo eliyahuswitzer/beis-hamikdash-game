@@ -2,6 +2,8 @@ import { DEEDS, CROSSINGS, HANDS_FULL } from '../data/deeds.js';
 import { ISSURIM } from '../data/rules.js';
 // The open world: what the player can choose to do, the warning, and what follows. `on` gives {role, allowed, can(name), act(anim, then), witnesses(show), score(points, rule), outside(why, then), newLamb()}.
 const COURT = ['malkus', 'misah_beisdin'];
+// The researched text without its working notes. A guess is said as one.
+const plain = t => `${t.replace(/ ?(My suggestion|RAV):[^.]*\.?/g, '').replace(/ ?\bRAV\b\.?/g, '').replace(/GUESS: /g, 'Most likely: ').trim().replace(/\.$/, '')}.`;
 export class Deeds {
   constructor(ui, on) { this.ui = ui; this.on = on; }
   here(zone, high) { const z = high ? 'mizbeach' : zone; return DEEDS.filter(d => (!d.role || d.role === this.on.role()) && (d.at.includes(z) || d.at.includes('any')) && (!d.if || this.on.can(d.if))); }
@@ -18,10 +20,10 @@ export class Deeds {
   follow(r, d, answer, then) {
     this.on.event?.('wrong', { rule: Object.keys(ISSURIM).find(k => ISSURIM[k] === r) });
     const lines = [], has = c => r.codes.includes(c), lashes = answer === 'yes' && r.warn.includes('malkus'), src = [...r.src], add = (t, s) => { lines.push(t); if (s) src.push(s); };
-    if (has('none_stated')) add('The source forbids this and states no punishment.'); else add(`${r.on.replace(/ ?(GUESS|RAV)(:[^.]*\.|\.?)/g, '').trim().replace(/\.$/, '')}.`);
+    if (has('none_stated')) add('The source forbids this and states no punishment.'); else add(`${plain(r.on)}`);
     if (lashes) { add('You were warned before two witnesses, and you answered that you would do it anyway. So beis din gives you malkus. It is not shown.', ['Rambam, Sanhedrin 12:1-2, 16:4', 'https://www.sefaria.org/Mishneh_Torah%2C_The_Sanhedrin_and_the_Penalties_within_Their_Jurisdiction.12.1-2']); if (has('kares')) add('Whoever is chayav kares and received malkus is freed from the kares, according to Rabbi Chananya ben Gamliel.', ['Makkos 3:15', 'https://www.sefaria.org/Mishnah_Makkot.3.15']); }
     if (answer === 'silent') add('You did not answer the witnesses, so the warning was not accepted. Beis din does not give you malkus, but it gives you makkas mardus. It is not shown.', ['Rambam, Sanhedrin 12:2, 18:5', 'https://www.sefaria.org/Mishneh_Torah%2C_The_Sanhedrin_and_the_Penalties_within_Their_Jurisdiction.18.5']);
-    if (r.by && r.by !== 'Same' && r.by !== 'None') lines.push(`If it had been by mistake: ${r.by.replace(/ ?GUESS:.*$/, '')}.`.replace('..', '.')); if (d.after === 'newlamb') lines.push('This animal can no longer be your korban. You go back out and bring another.');
+    if (r.by && r.by !== 'Same' && r.by !== 'None') { const by = plain(r.by); if (by.length > 3) lines.push(`If it had been by mistake: ${by}`); } if (d.after === 'newlamb') lines.push('This animal can no longer be your korban. You go back out and bring another.');
     this.on.score(r.points, r.act); const court = answer !== null || has('makkas_mardus');
     const show = done => this.ui.outcome({ title: d.verb || r.act, points: r.points, lines, src, flags: r.flags }, done);
     if (d.after === 'newlamb') show(() => this.on.outside(() => this.on.newLamb())); else if (court) this.on.outside(() => show(() => {})); else show(then);

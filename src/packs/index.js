@@ -1,4 +1,8 @@
 // Every pack that is in the game, one line each. What a pack is: docs/architecture.md.
 export { default as sheini } from './sheini/index.js';
 export { default as mishkan } from './mishkan/index.js';
+export { default as levi } from './levi/index.js';
+export { default as maamad } from './maamad/index.js';
 export { default as rishon } from './rishon/index.js';
+export { default as shlishi } from './shlishi/index.js';
+export { default as gadol } from './gadol/index.js';

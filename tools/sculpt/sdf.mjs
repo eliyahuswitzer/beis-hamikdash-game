@@ -41,28 +41,36 @@ export function mesh(f, lo, hi, h) {
 }
 export const grad = (f, x, y, z, e) => { const a = f(x + e, y, z) - f(x - e, y, z), b = f(x, y + e, z) - f(x, y - e, z), c = f(x, y, z + e) - f(x, y, z - e), l = hypot(a, b, c) || 1; return [a / l, b / l, c / l]; };
 
-// Bakes parts {f, lo, hi, h, mat, skin(x,y,z)->[[bone,weight]..], hide} into one packed figure.
-export function bake(parts, k = 1) { // k > 1 gives the coarser version used from a distance
-  const all = (x, y, z) => { let d = 1e9; for (const p of parts) if (!p.noAO) { const v = boxd(p, x, y, z); if (v < d) d = min(d, v > 4 ? v : p.f(x, y, z)); } return d; };
-  const boxd = (p, x, y, z) => hypot(max(p.lo[0] - x, 0, x - p.hi[0]), max(p.lo[1] - y, 0, y - p.hi[1]), max(p.lo[2] - z, 0, z - p.hi[2]));
-  const out = { P: [], N: [], A: [], M: [], B: [], W: [], I: [] }; const stat = {};
+// Bakes parts {name, f, lo, hi, h, mat, skin(x,y,z)->[[bone,weight]..]}. Each part keeps its own vertices, with three lists of triangles: near, middle and far.
+// `around` are the parts it may be hidden under or shaded by (default: all the others). `cull: false` keeps a part whole, because what covers it can be taken off.
+export function bake(parts, S) {
+  const boxd = (p, x, y, z) => hypot(max(p.lo[0] - x, 0, x - p.hi[0]), max(p.lo[1] - y, 0, y - p.hi[1]), max(p.lo[2] - z, 0, z - p.hi[2])), out = {}; let sum = [0, 0, 0, 0];
   for (const p of parts) {
-    if (p.hiOnly && k > 1) continue;
-    const h = p.h * (k > 1 ? p.k || k : 1), m = p.raw || mesh(p.f, p.lo.map(v => v - h * 1.5), p.hi.map(v => v + h * 1.5), h), n = m.P.length / 3, map = new Int32Array(n).fill(-1), deep = new Uint8Array(n);
-    for (let i = 0; i < n; i++) { const x = m.P[i * 3], y = m.P[i * 3 + 1], z = m.P[i * 3 + 2]; for (const q of parts) if (q !== p && !q.noAO && !(p.keep) && boxd(q, x, y, z) === 0 && q.f(x, y, z) < -(p.sink ?? .5) * (k > 1 ? 2.4 : 1)) { deep[i] = 1; break; } if (p.cut && p.cut(x, y, z)) deep[i] = 1; }
-    let tris = 0;
-    for (let i = 0; i < m.I.length; i += 3) { const t = [m.I[i], m.I[i + 1], m.I[i + 2]]; if (deep[t[0]] && deep[t[1]] && deep[t[2]]) continue; tris++;
-      for (const v of t) { if (map[v] < 0) { map[v] = out.P.length / 3; const x = m.P[v * 3], y = m.P[v * 3 + 1], z = m.P[v * 3 + 2], g = p.raw ? m.N.slice(v * 3, v * 3 + 3) : grad(p.f, x, y, z, max(.06, h * .3)); out.P.push(x, y, z); out.N.push(...g);
-        let o = 0, w = .5; for (const r of [.7, 1.8, 4, 8, 14]) { o += w * clamp((r - all(x + g[0] * r, y + g[1] * r, z + g[2] * r)) / r, 0, 1); w *= .72; } out.A.push(p.noAO ? .72 : clamp(1 - o * .72, .12, 1)); out.M.push(p.raw ? m.M[v] : typeof p.mat === 'function' ? p.mat(x, y, z) : p.mat);
-        const s = p.skin(x, y, z).filter(e => e[1] > .004).sort((a, b) => b[1] - a[1]).slice(0, 4), T = s.reduce((a, e) => a + e[1], 0); for (let j = 0; j < 4; j++) { out.B.push(s[j]?.[0] ?? 0); out.W.push(s[j] ? s[j][1] / T : 0); } } out.I.push(map[v]); } }
-    stat[p.name] = tris;
+    if (p.only === false) continue;
+    const near = parts.filter(q => q !== p && !q.noAO && !(p.not || []).includes(q.name)), all = (x, y, z) => { let d = p.raw ? 1e9 : p.f(x, y, z); for (const q of near) { const v = boxd(q, x, y, z); if (v < d) d = min(d, v > 4 ? v : q.f(x, y, z)); } return d; };
+    const h = p.h, m = p.raw || mesh(p.f, p.lo.map(v => v - h * 1.5), p.hi.map(v => v + h * 1.5), h), n = m.P.length / 3, map = new Int32Array(n).fill(-1), deep = new Uint8Array(n);
+    if (!p.keep) for (let i = 0; i < n; i++) { const x = m.P[i * 3], y = m.P[i * 3 + 1], z = m.P[i * 3 + 2]; if (p.cut?.(x, y, z)) deep[i] = 1; else for (const q of near) if (!q.loose && boxd(q, x, y, z) === 0 && q.f(x, y, z) < -(p.sink ?? .5)) { deep[i] = 1; break; } }
+    const o = { P: [], N: [], A: [], M: [], B: [], W: [], I: [] }, lock = [];
+    for (let i = 0; i < m.I.length; i += 3) { const t = [m.I[i], m.I[i + 1], m.I[i + 2]]; if (deep[t[0]] && deep[t[1]] && deep[t[2]]) continue;
+      for (const v of t) { if (map[v] < 0) { map[v] = o.P.length / 3; const x = m.P[v * 3], y = m.P[v * 3 + 1], z = m.P[v * 3 + 2], g = p.raw ? m.N.slice(v * 3, v * 3 + 3) : grad(p.f, x, y, z, max(.06, h * .3)); o.P.push(x, y, z); o.N.push(...g);
+        let a = 0, w = .5; for (const r of [.7, 1.8, 4, 8, 14]) { a += w * clamp((r - all(x + g[0] * r, y + g[1] * r, z + g[2] * r)) / r, 0, 1); w *= .72; } o.A.push(p.shades ? p.shades[v] : p.noAO ? .85 : clamp(1 - a * .72, .12, 1)); o.M.push(p.raw ? m.M[v] : typeof p.mat === 'function' ? p.mat(x, y, z) : p.mat); lock.push(p.lock?.(x, y, z) ? 1 : 0);
+        const s = p.skin(x, y, z).filter(e => e[1] > .004).sort((a, b) => b[1] - a[1]).slice(0, 4), T = s.reduce((a, e) => a + e[1], 0); for (let j = 0; j < 4; j++) { o.B.push(s[j]?.[0] ?? 0); o.W.push(s[j] ? s[j][1] / T : 0); } } o.I.push(map[v]); } }
+    if (!o.I.length) { console.log('  nothing left of', p.name); continue; }
+    // fewer triangles where the surface is flat. The color number counts as a feature, so that edges between colors stay sharp.
+    const N = o.P.length / 3, at = new Float32Array(N * 5); for (let i = 0; i < N; i++) { at.set(o.N.slice(i * 3, i * 3 + 3), i * 5); at[i * 5 + 3] = o.A[i]; at[i * 5 + 4] = o.M[i] * 3.7 % 1.9; }
+    const pos = new Float32Array(o.P), few = (from, share, err, lk) => S.simplifyWithAttributes(from, pos, 3, at, 5, [.5, .5, .5, .35, 1], lk ? new Uint8Array(lock) : null, Math.max(12, Math.floor(o.I.length * share / 3) * 3), err, ['ErrorAbsolute'])[0], full = new Uint32Array(o.I), q = p.lod || {};
+    const L0 = p.raw && !p.few ? full : few(full, 0, q.near ?? .09, 1), L1 = p.far === 0 ? new Uint32Array(0) : few(L0, 0, q.mid ?? .45), L2 = p.far === 0 || p.far === 1 ? new Uint32Array(0) : few(L1, 0, q.far ?? 1.5);
+    // drop the vertices that no list uses, and put those of the far versions first
+    const re = new Int32Array(N).fill(-1); let c = 0; const use = []; for (const L of [L2, L1, L0]) for (const v of L) if (re[v] < 0) { re[v] = c++; use.push(v); }
+    const pick = (a, k) => { const r = new Array(c * k); for (let i = 0; i < c; i++) for (let j = 0; j < k; j++) r[i * k + j] = a[use[i] * k + j]; return r; };
+    out[p.name] = { P: pick(o.P, 3), N: pick(o.N, 3), A: pick(o.A, 1), M: pick(o.M, 1), B: pick(o.B, 4), W: pick(o.W, 4), I: [L0, L1, L2].map(L => Array.from(L, v => re[v])) };
+    const r = [c, L0.length / 3, L1.length / 3, L2.length / 3]; sum = sum.map((v, i) => v + r[i]); console.log('  ' + p.name.padEnd(10), o.I.length / 3, '->', r.join(' '));
   }
-  console.log(' ', k > 1 ? 'low ' : 'high', out.P.length / 3, 'verts', out.I.length / 3, 'tris', JSON.stringify(stat)); return out;
+  console.log('  total', sum.join(' ')); return out;
 }
-// 26 bytes a vertex: int16 position (1/100 cm), int8 normal, uint8 shade, material, bones, weights; then uint32 or uint16 indices.
+// Per vertex: int16 position (1/100 cm), int8 normal, uint8 shade, material, bones, weights. Then the three uint16 lists.
 export function pack(o) {
-  const n = o.P.length / 3, t = o.I.length, wide = n > 65535, b = Buffer.alloc(8 + n * 6 + n * 4 + n * 2 + n * 8 + 4 + t * (wide ? 4 : 2)); let q = 8; b.writeUInt32LE(n, 0); b.writeUInt32LE(t, 4);
-  for (const v of o.P) { b.writeInt16LE(Math.round(v * 100), q); q += 2; } for (let i = 0; i < n; i++) { for (let j = 0; j < 3; j++) b.writeInt8(Math.round(o.N[i * 3 + j] * 127), q++); q++; }
-  for (let i = 0; i < n; i++) { b[q++] = Math.round(o.A[i] * 255); b[q++] = o.M[i]; } for (const v of o.B) b[q++] = v; for (const v of o.W) b[q++] = Math.round(v * 255); q += (4 - q % 4) % 4;
-  for (const v of o.I) { wide ? b.writeUInt32LE(v, q) : b.writeUInt16LE(v, q); q += wide ? 4 : 2; } return b.subarray(0, q).toString('base64');
+  const n = o.P.length / 3, t = o.I.map(l => l.length); if (n > 65535) throw Error('too many vertices'); const b = Buffer.alloc(16 + n * 20 + 4 + (t[0] + t[1] + t[2]) * 2); let q = 16; b.writeUInt32LE(n, 0); t.forEach((v, i) => b.writeUInt32LE(v, 4 + i * 4));
+  for (const v of o.P) { b.writeInt16LE(clamp(Math.round(v * 100), -32767, 32767), q); q += 2; } for (let i = 0; i < n; i++) { const l = hypot(o.N[i * 3], o.N[i * 3 + 1], o.N[i * 3 + 2]) || 1; for (let j = 0; j < 3; j++) b.writeInt8(Math.round(o.N[i * 3 + j] / l * 127), q++); q++; }
+  for (let i = 0; i < n; i++) { b[q++] = Math.round(o.A[i] * 255); b[q++] = o.M[i]; } for (const v of o.B) b[q++] = v; for (const v of o.W) b[q++] = Math.round(v * 255); q += q % 2; for (const l of o.I) for (const v of l) { b.writeUInt16LE(v, q); q += 2; } return b.subarray(0, q).toString('base64');
 }

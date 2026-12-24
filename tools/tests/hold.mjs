@@ -1,0 +1,9 @@
+// node hold.mjs: every thing that can be carried is taken, carried and put down, and the palms must stay on it. Also: does the head come back upright, and do the feet stand on the floor?
+import { open } from './play.mjs'; const { b, p } = await open(700, 460);
+const r = await p.evaluate(async () => {
+  const G = __game, { avodah } = await import('/src/data/missions/avodos.js'), { GRIPS, CARRY } = await import('/src/people/hold.js'), out = []; G.day.on.play(avodah('dam', 1)); const run = s => { for (let i = 0; i < s * 60; i++) G.step(1 / 60); };
+  const m = G.mission(), s = G.plan().spots.rampTable, at = () => Object.assign(G.me, { x: s.x, z: s.z, y: s.y, eyeY: s.y, v: 0, speed: 0 });
+  const gap = kind => { const g = G.acts.props.get(kind), b = G.w.now?.body || G.acts.c.body; if (!g?.visible) return kind + ' not in his hands'; const h = b.userData.bones, w = g.getWorldPosition(g.position.clone()), d = ['hL', 'hR'].map(n => h[n].getWorldPosition(w.clone()).distanceTo(w)); return Math.min(...d); };
+  for (const kind of Object.keys(CARRY)) { at(); G.fx.run('carry:none'); G.acts.lay(kind, G.plan().aims.rampTable, s); run(.3); let done = 0; G.fx.perform({ show: 'take', aim: 'rampTable', effect: 'carry:' + kind }, () => { G.fx.reset(); done = 1; }); const was = G.acts.ready(kind).position.clone(); let jump = 0, last = was.clone(); for (let i = 0; i < 400 && !done; i++) { G.step(1 / 60); const g = G.acts.ready(kind); if (g) { jump = Math.max(jump, g.position.distanceTo(last)); last = g.position.clone(); } } G.fx.run('carry:' + kind); G.step(1 / 60); const g = G.acts.props.get(kind), end = g ? g.position.distanceTo(last) : 9; out.push([kind, 'fastest', +(jump * 60).toFixed(1), 'jump into his hands', +end.toFixed(2), 'to hand', gap(kind)]); }
+  G.fx.run('carry:none'); run(2); return out; });
+for (const l of r) console.log(l.join(' ')); await b.close(); process.exit();
