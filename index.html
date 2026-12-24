@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Beis Hamikdash game</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<body data-mode="home">
+<canvas id="view" aria-label="3D view of the Beis Hamikdash"></canvas>
+<div id="hush"></div>
+<header id="goal" hidden><strong id="gt"></strong><span id="gh"></span></header>
+<aside id="note" hidden></aside>
+<div id="bubble" hidden></div>
+<nav id="hud"><button id="info" type="button">Sources</button><output id="score">0 points</output><button id="menu" type="button">Preferences</button><button id="keys" type="button" aria-label="Controls">?</button></nav>
+<div id="mark" hidden><i>▼</i><span></span></div>
+<div id="beats" aria-live="polite"></div>
+<div id="stick" hidden><i></i></div>
+<div id="toast" role="status" hidden></div>
+<button id="act" type="button" hidden><kbd>E</kbd><span><small id="how">Press</small><b id="verb"></b></span></button>
+<button id="more" type="button" hidden><kbd>F</kbd> Something else</button>
+<div id="moves"><button id="jump" type="button">Jump</button><button id="crouch" type="button">Crouch</button></div>
+<canvas id="map" aria-label="Map of the area"></canvas>
+<section id="sheet" role="dialog" aria-label="Game panel" hidden></section>
+<section id="help" role="dialog" aria-label="Controls" hidden></section>
+<p id="load">Building the courtyards…</p>
+<script type="module" src="src/main.js"></script>
+<script>addEventListener('error', e => { const l = document.getElementById('load'); if (!l.hidden) l.textContent = 'The game could not start here. It needs a browser with 3D graphics (WebGL) turned on.'; });</script>
+</body></html>

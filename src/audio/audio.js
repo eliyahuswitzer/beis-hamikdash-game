@@ -1,0 +1,117 @@
+// All the sound of the game: effects, the air of the place, spoken lines, and thoughts. No dependencies.
+// It replaces src/engine/sound.js: start, step, water, coins, chime, song, noise and tone still work as they did.
+import { sentences, key } from './text.js';
+
+// Effects that come in several versions, so that they don't repeat, and how loud each one is beside the others.
+const SETS = { step: ['step1', 'step2', 'step3', 'step4', 'step5'], shoe: ['shoe1', 'shoe2'], coins: ['coins1', 'coins2', 'coins3'], baa: ['baa1', 'baa2'] };
+const LEVEL = { step: .34, shoe: .3, baa: .5, goat: .4, coins: .4, birds: .22, wind: .3, crowd: .45, fire: .5, water: .45, trumpets: .55, harp: .5, chime: .55, thought: .5, clap: .4, cheer: .5, swish: .5, cloth: .5, tap: .5 };
+const wait = s => new Promise(r => setTimeout(r, s * 1000));
+
+export class Sound {
+  constructor(o = {}) {
+    this.base = new URL(o.clips || './clips/', import.meta.url); this.cast = o.cast || null;
+    this.volume = { voices: 1, effects: 1, world: 1, music: .5 }; this.muted = false; this.deviceVoice = true; this.held = {}; this.air = {}; this.files = {}; this.ready = {}; this.turn = 0; this.line = null;
+  }
+
+  // Call from a click or a key: browsers allow no sound before that. Calling it again is harmless.
+  start() {
+    try { this.a ||= this.build(new (window.AudioContext || window.webkitAudioContext)()); this.a.resume(); this.playing(); } catch {}
+  }
+  build(a) {
+    const g = (v, to) => { const n = a.createGain(); n.gain.value = v; if (to) n.connect(to); return n; }, f = (type, hz, to) => { const n = a.createBiquadFilter(); n.type = type; n.frequency.value = hz; n.connect(to); return n; };
+    const limit = a.createDynamicsCompressor(); limit.threshold.value = -10; limit.ratio.value = 6; limit.connect(a.destination);
+    const out = g(1, limit), veil = f('lowpass', 20000, out), world = g(1, veil), fx = g(1, veil), voices = g(1, out), music = g(0, veil); // the veil muffles everything else while he thinks
+    // Speech: close and clear, with a little of the stone court around it.
+    const speech = g(1, voices), court = a.createConvolver(); court.buffer = this.room(a, .9, .004, 5); speech.connect(court); court.connect(g(.16, voices));
+    // Thought: far less of the voice itself, and much more of what drifts after it.
+    const body = g(1), mind = f('highpass', 170, f('lowpass', 3600, body)); body.connect(g(.62, voices));
+    const drift = a.createConvolver(); drift.buffer = this.room(a, 3.6, .22, 2.1); body.connect(drift); drift.connect(g(.62, voices));
+    const echo = a.createDelay(1), again = g(.38), dark = f('lowpass', 1700, again); echo.delayTime.value = .34; body.connect(echo); echo.connect(dark); again.connect(echo); again.connect(g(.55, drift)); again.connect(g(.4, voices));
+    for (const [side, ms, hz] of [[-.75, .019, .23], [.75, .027, .31]]) { const d = a.createDelay(.1), o = a.createOscillator(), p = a.createStereoPanner(); d.delayTime.value = ms; o.frequency.value = hz; o.connect(g(.0045, d.delayTime)); o.start(); p.pan.value = side; body.connect(d); d.connect(p); p.connect(g(.33, voices)); } // two wavering doubles, one at each ear
+    this.meter = a.createAnalyser(); this.meter.fftSize = 512; speech.connect(this.meter);
+    this.bus = { out, veil, world, music, effects: fx, voices, speech, mind }; this.mix({}, a);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { a.suspend(); this.tune?.pause(); } else { a.resume(); this.playing(); } });
+    this.effectsReady = this.load(a, 'effects.json').then(async i => { this.fxIndex = i; await this.bytes('effects.mp3'); }).catch(() => {});
+    return a;
+  }
+  room(a, len, rise, fall) { // the echo of a room, from noise: `rise` is how slowly it swells
+    const n = a.sampleRate * len | 0, b = a.createBuffer(2, n, a.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { const t = i / a.sampleRate, k = .25 + .6 * Math.exp(-t * 1.5); y += ((Math.random() * 2 - 1) - y) * k; d[i] = y * Math.min(1, t / rise) * Math.exp(-t * fall); } } return b;
+  }
+
+  // Volumes from 0 to 1: { voices, effects, world, music }, and `muted`.
+  mix(v, a = this.a) { const { muted, ...rest } = v; Object.assign(this.volume, rest); if (muted !== undefined) this.muted = muted; if (!a) return; const t = a.currentTime; for (const k of ['voices', 'effects', 'world']) this.bus[k].gain.setTargetAtTime(this.volume[k], t, .05); this.bus.music.gain.setTargetAtTime(this.volume.music * (this.low || 1), t, .3); this.playing(); this.bus.out.gain.setTargetAtTime(this.muted ? 0 : 1, t, .03); if (this.muted) try { speechSynthesis.cancel(); } catch {} }
+
+  // A pack may start with a tag (ID3), such as the note saying that a file was made with AI. Places are counted from after it.
+  // --- music: two calm pieces that take turns, with a rest between them. They are streamed, and nothing is fetched while the music is off.
+  playing() {
+    if (!this.a) return; const on = this.volume.music > 0 && !this.muted && !document.hidden; if (!on) { clearTimeout(this.rest); this.tune?.pause(); return; }
+    if (!this.tune) { const m = this.tune = new Audio(); this.piece = Math.random() * 2 | 0; m.src = new URL(`music-${this.piece + 1}.mp3`, this.base); this.a.createMediaElementSource(m).connect(this.bus.music); m.onended = () => { this.piece = 1 - this.piece; m.src = new URL(`music-${this.piece + 1}.mp3`, this.base); this.rest = setTimeout(() => this.playing(), 7000); }; }
+    if (this.tune.paused) this.tune.play().catch(() => {});
+  }
+  under(low) { this.low = low; this.bus.music.gain.setTargetAtTime(this.volume.music * low, this.a.currentTime, .25); } // softer while someone talks
+
+  // --- files: each pack is fetched once, and each clip in it is decoded when it is first needed
+  async load(a, name) { const r = await fetch(new URL(name, this.base)); if (!r.ok) throw Error(name); return r.json(); }
+  bytes(name) { return this.files[name] ||= fetch(new URL(name, this.base)).then(r => { if (!r.ok) throw Error(name); return r.arrayBuffer(); }).then(b => { const h = new Uint8Array(b, 0, 10); return h[0] === 73 && h[1] === 68 && h[2] === 51 ? b.slice(10 + (h[6] << 21 | h[7] << 14 | h[8] << 7 | h[9])) : b; }).catch(e => { delete this.files[name]; throw e; }); }
+  clip(pack, at, len) { return this.ready[pack + at] ||= this.bytes(pack).then(b => this.a.decodeAudioData(b.slice(at, at + len))); }
+  async effect(name) { await this.effectsReady; const e = this.fxIndex?.[name]; return e && { buffer: await this.clip('effects.mp3', e[0], e[1]), loop: e[2] }; }
+  play(buffer, to, { vol = 1, rate = 1, pan = 0, when = 0 } = {}) { const a = this.a, s = a.createBufferSource(), g = a.createGain(), p = a.createStereoPanner(); s.buffer = buffer; s.playbackRate.value = rate; g.gain.value = vol; p.pan.value = pan; s.connect(g).connect(p).connect(to); s.start(when || a.currentTime); s.gain = g; return s; }
+
+  // --- effects. `pan` is -1 for the left ear to 1 for the right; `far` is the distance in amos.
+  async fx(name, { vol = 1, pan = 0, far = 0, rate = 1 } = {}) {
+    if (!this.a || this.muted) return; const set = SETS[name], pick = set ? set[Math.random() * set.length | 0] : name;
+    try { const e = await this.effect(pick); if (e) return this.play(e.buffer, this.bus.effects, { vol: vol * (LEVEL[name] ?? .6) / (1 + far / 9), pan, rate: rate * (set ? .94 + Math.random() * .12 : 1) }); } catch {}
+  }
+  // A sound that lasts as long as it is asked for: call this on every frame while the water runs, and it fades by itself afterward.
+  hold(name, vol = 1) {
+    if (!this.a) return; const h = this.held[name] ||= {}; h.vol = vol; clearTimeout(h.end); h.end = setTimeout(() => { h.on = false; this.fade(h); }, 340); if (h.on) { h.g?.gain.setTargetAtTime(vol * (LEVEL[name] ?? .6), this.a.currentTime, .08); return; }
+    h.on = true; this.loop(name, this.bus.effects).then(s => { if (!s) return; if (h.s) this.fade(h); h.s = s; h.g = s.gain; if (!h.on) return this.fade(h); h.g.gain.setTargetAtTime(h.vol * (LEVEL[name] ?? .6), this.a.currentTime, .08); });
+  }
+  fade(h, s = .16) { if (!h.s) return; const t = this.a.currentTime; h.g.gain.setTargetAtTime(0, t, s); h.s.stop(t + s * 6); h.s = h.g = null; }
+  async loop(name, to) { try { const e = await this.effect(name); if (!e) return; const s = this.play(e.buffer, to, { vol: 0 }); s.loop = true; s.loopStart = .12; s.loopEnd = .12 + (e.loop || e.buffer.duration - .15); return s; } catch {} }
+  // What is heard all around: place({ crowd: .5, fire: .8, wind: .3, birds: .4 }). Anything left out fades away. Fine to call often.
+  place(now) {
+    if (!this.a) return; for (const n of new Set([...Object.keys(this.air), ...Object.keys(now)])) {
+      const h = this.air[n] ||= {}, v = (now[n] || 0) * (LEVEL[n] ?? .4); h.want = v; if (h.g) h.g.gain.setTargetAtTime(v, this.a.currentTime, .7); else if (v > .002 && !h.busy) { h.busy = true; this.loop(n, this.bus.world).then(s => { h.busy = false; if (s) { h.s = s; h.g = s.gain; h.g.gain.setTargetAtTime(h.want, this.a.currentTime, .7); } }); }
+    }
+  }
+
+  // --- voices. Both answer with a promise that ends when the line does. A new line takes the place of the last one.
+  say(l) { return this.voice(l, false); }
+  think(l) { return this.voice(l, true); }
+  prepare(lang) { if (this.a) return this.index().then(i => Promise.all(i.packs.filter(p => p.includes(`-${lang}-`)).map(p => this.bytes(p)))).catch(() => {}); }
+  index() { return this.voices ||= Promise.all([this.load(this.a, 'index.json'), this.cast || fetch(new URL('../cast.json', this.base)).then(r => r.json())]).then(([i, c]) => { this.cast = c; return i; }).catch(e => { this.voices = null; throw e; }); }
+  voiceOf(who, mind) { const c = this.cast; return mind || who === 'me' ? c.me : c.names[who] || c.others[parseInt(key(who || ''), 16) % c.others.length]; }
+  hush() { this.turn++; const t = this.a?.currentTime; for (const s of this.line || []) { s.gain.gain.setTargetAtTime(0, t, .05); try { s.stop(t + .4); } catch {} } this.line = null; if (this.a) this.lift(); try { speechSynthesis.cancel(); } catch {} }
+  veil(on) { const t = this.a.currentTime, v = this.bus; v.veil.frequency.setTargetAtTime(on ? 700 : 20000, t, on ? .18 : .5); v.world.gain.setTargetAtTime(this.volume.world * (on ? .4 : 1), t, .3); }
+  lift() { this.veil(false); this.under(1); }
+  async voice({ text, lang = 'en', who, pan = 0, far = 0 }, mind) {
+    if (!this.a || !text) return; this.hush(); if (this.muted || !this.volume.voices) return; const turn = this.turn, a = this.a, parts = sentences(text); let clips = [];
+    try {
+      const i = await this.index(), v = this.voiceOf(who, mind), found = parts.map(s => { const all = i.clips[lang]?.[key(s)]; return all && (all[v] || (!mind && all[Object.keys(all).find(n => n !== this.cast.me)])); });
+      if (found.every(Boolean)) clips = await Promise.all(found.map(c => this.clip(i.packs[c[0]], c[1], c[2])));
+    } catch {}
+    if (turn !== this.turn) return; this.under(mind ? .35 : .5); if (mind) { this.veil(true); this.fx('thought'); }
+    if (clips.length) {
+      let t = a.currentTime + (mind ? .32 : .04); this.line = clips.map(b => { const s = this.play(b, mind ? this.bus.mind : this.bus.speech, { when: t, vol: mind ? 1 : 1 / (1 + far / 14), pan: mind ? 0 : pan }); t += b.duration + (mind ? .34 : .16); return s; });
+      await wait(t - a.currentTime + (mind ? .9 : 0));
+    } else await this.device(text, lang, mind);
+    if (turn === this.turn) { this.line = null; this.lift(); }
+  }
+  // The device's own voice, for a line that has no recording yet. It can't be given an echo, so a thought is only softer and slower.
+  device(text, lang, mind) {
+    const synth = window.speechSynthesis, voices = synth?.getVoices() || [], v = voices.find(q => (lang === 'he' ? /^(he|iw)/i : /^en/i).test(q.lang)); if (!this.deviceVoice || !v) return Promise.resolve();
+    return new Promise(done => { const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = mind ? .82 : .95; u.volume = this.volume.voices * (mind ? .55 : 1); u.onend = u.onerror = done; synth.speak(u); });
+  }
+  // How loud the speaker is right now, from 0 to 1, to move a mouth or a head with it.
+  get talking() { if (!this.meter || !this.line) return 0; const d = this.scope ||= new Uint8Array(512); this.meter.getByteTimeDomainData(d); let m = 0; for (const x of d) m = Math.max(m, Math.abs(x - 128)); return Math.min(1, m / 60); }
+
+  // --- the names the game already uses
+  step(kind = 'step') { this.fx(kind); }
+  water() { this.hold('water'); }
+  coins() { this.fx('coins'); }
+  chime() { this.fx('chime'); }
+  song() { this.fx('harp'); }
+  noise(len, type, f0, f1, vol, q = 1) { const a = this.a; if (!a) return; const n = a.sampleRate * len | 0, b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(i / n * Math.PI); const f = a.createBiquadFilter(), t = a.currentTime; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.linearRampToValueAtTime(f1, t + len); f.connect(this.bus.effects); this.play(b, f, { vol }); }
+  tone(f, len, vol, type = 'sine') { const a = this.a; if (!a) return; const o = a.createOscillator(), g = a.createGain(), t = a.currentTime; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0003, t + len); o.connect(g).connect(this.bus.effects); o.start(t); o.stop(t + len); }
+}

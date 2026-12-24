@@ -1,0 +1,16 @@
+// What the start screen offers. To add a building, role or day: write its data file, then set `ready`.
+import * as sheini from './buildings/bayis-sheini.js';
+import { olahNedavah } from './missions/yisrael-olah.js';
+import { kohenKorban } from './missions/kohen-korban.js';
+export const BUILDINGS = [
+  { id: 'mishkan', name: 'Mishkan' }, { id: 'rishon', name: 'Bayis Rishon' },
+  { id: 'sheini', name: 'Bayis Sheini', ready: true, module: sheini }, { id: 'shlishi', name: 'Bayis Shlishi' } ];
+// `enter` lists zone ids open to the role at any time. Zones with `needs` open only while the mission grants that flag.
+export const ROLES = [
+  { id: 'yisrael', name: 'Yisrael', ready: true, enter: ['har', 'cheil', 'nashim', 'yisrael'] },
+  { id: 'levi', name: 'Levi' }, { id: 'kohen', name: 'Kohen', ready: true, enter: ['har', 'cheil', 'nashim', 'yisrael', 'kohanim', 'south', 'between', 'ulam', 'gazis'] }, { id: 'gadol', name: 'Kohen Gadol' } ];
+export const DAYS = [
+  { id: 'chol', name: 'Ordinary weekday', ready: true, sun: { az: 28, el: 36 } },
+  { id: 'shabbos', name: 'Shabbos' }, { id: 'pesach', name: 'Erev Pesach' }, { id: 'yk', name: 'Yom Kippur' }, { id: 'sukkos', name: 'Sukkos' } ];
+export const MISSIONS = [ { building: 'sheini', role: 'yisrael', day: 'chol', mission: () => olahNedavah },
+  { building: 'sheini', role: 'kohen', day: 'chol', mission: kohenKorban } ]; // called with a random seed, so a mission may differ each time

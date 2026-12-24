@@ -1,0 +1,57 @@
+import { KORBAN } from '../rules.js';
+// A Kohen brings a Yisrael's korban. Each time it is played, the korban, its owner and (for a chatas or asham) the sin are drawn again.
+// The four steps with `mind` are the ones where a thought counts. What a thought does comes from KORBAN.thoughts.
+const OWNERS = ['Elazar ben Shimon', 'Yehuda ben Levi', 'Chananya ben Yosef', 'Matisyahu ben Dan'];
+const CASES = { olah: { animal: 'a male lamb', why: 'I promised it as a gift.' }, shelamim: { animal: 'a lamb', why: 'I want to eat of it with my family, and be thankful.' }, todah: { animal: 'a lamb, with its forty breads', why: 'I came home safely from a journey at sea.' },
+  chatas: { animal: 'a female lamb', sins: ['eating chelev', 'eating blood'], tell: s => `I must bring it for ${s} by mistake.` }, asham: { animal: 'a ram', sins: ['using hekdesh', 'a false oath about money'], tell: s => s === 'using hekdesh' ? 'I must bring it because I used hekdesh by mistake.' : 'I must bring it for a false oath about money, and I have paid the money back.' } };
+const SWAP = { olah: 'shelamim', shelamim: 'olah', todah: 'olah', chatas: 'olah', asham: 'shelamim' };
+const shuffle = (l, r) => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+const src = (...ids) => ids.flatMap(i => KORBAN.steps[i].src);
+
+export function kohenKorban(seed, want) {
+  let s = seed % 2147483646 + 1; const r = () => (s = s * 16807 % 2147483647) / 2147483647, pick = l => l[Math.floor(r() * l.length)]; r();
+  const type = want || pick(Object.keys(CASES)), k = KORBAN.types[type], c = CASES[type], owner = pick(OWNERS), other = pick(OWNERS.filter(o => o !== owner)), sin = c.sins && pick(c.sins), wrongSin = c.sins?.find(x => x !== sin), first = owner.split(' ')[0], kind = type, corners = type === 'chatas';
+  const right = `“This is ${first}'s ${kind}${sin ? `, for ${sin}` : ''}. I do it for Hashem.”`, base = `“This is ${first}'s ${kind}. `;
+  const wrong = { other_korban: `“This is ${first}'s ${SWAP[type]}. I do it for Hashem.”`, other_owner: type === 'chatas' ? `“This is for ${other.split(' ')[0]}, who also owes a chatas. I do it for Hashem.”` : `“This is ${other.split(' ')[0]}'s ${kind}. I do it for Hashem.”`, other_sin: type === 'chatas' && `“This is ${first}'s ${kind}, for ${wrongSin}. I do it for Hashem.”`,
+    time_blood: base + 'I will put its blood on the Mizbeach after sunset.”', place_blood: base + 'I will put its blood outside the Azarah.”', time_burn: `${base}I will burn ${type === 'olah' ? 'its meat' : 'its emurim'} tomorrow, after dawn.”`, place_burn: `${base}I will burn ${type === 'olah' ? 'its meat' : 'its emurim'} outside the Azarah.”`,
+    time_eat: base + 'I will eat of it after its time is over.”', place_eat: base + `I will eat of it outside ${k.eat_place === 'Yerushalayim' || !k.eat_place ? 'Yerushalayim' : 'the Azarah'}.”` };
+  const his = [`${first}'s`, kind], burn = `I will burn ${type === 'olah' ? 'its meat' : 'its emurim'}`, eat = [...his, ...(type === 'olah' ? [] : ['I will eat of it'])];
+  const good = { other_korban: [`${first}'s`, 'for Hashem'], other_owner: [kind, 'for Hashem'], other_sin: [...his, 'for Hashem'], time_blood: [...his, 'I will put its blood on the Mizbeach'], place_blood: [...his, 'I will put its blood'], time_burn: [...his, burn], place_burn: [...his, burn], time_eat: eat, place_eat: eat };
+  const groups = [['other_korban', 'other_owner', 'other_sin'], ['time_burn', 'time_eat', 'time_blood'], ['place_burn', 'place_eat', 'place_blood']];
+  const mind = step => [{ text: right, id: null, mark: [`${first}'s`, kind, ...(sin ? [`for ${sin}`] : []), 'for Hashem'] }, ...shuffle(groups.map(g => pick(g.filter(i => wrong[i] && !(step === 'zerikah' && i.endsWith('blood'))))).map(id => ({ text: wrong[id], id, mark: good[id] })), r)]; // the right one is always first. The right parts are marked in all of them, so what is wrong stays plain
+  const think = (id, o) => ({ id, type: 'do', points: 20, mind: true, ask: 'What do you have in mind?', choices: mind(id), src: src(id), ...o });
+  const steps = [
+    { id: 'kiyor', type: 'do', points: 10, title: 'Wash your hands and feet at the Kiyor', at: 'kiyor', verb: 'Wash hands and feet', hold: 3, anim: 'wash', show: 'kiyor', aim: 'kiyor', src: src('ready'), done: 'A kohen washes his hands and feet before any avodah.' },
+    { id: 'meet', type: 'do', points: 10, title: 'Meet the Yisrael who is waiting in the Ezras Yisrael', at: 'meet', verb: 'Greet him', hold: .8, show: 'greet', aim: 'owner', talk: { who: owner, text: `“Shalom. I am ${owner}. I have brought ${c.animal} as ${{ olah: 'an olah', asham: 'an asham', chatas: 'a chatas', todah: 'a todah', shelamim: 'shelamim' }[type]}. ${sin ? c.tell(sin) : c.why}”`, note: 'Remember what he said. You will need it.', geo: true, town: ['Lod', 'Tzippori', 'Yavneh', 'Chevron', 'Yericho'][seed % 5], seed }, effect: 'ownerNorth', src: src('meet'), done: 'He takes the animal to the north of the Mizbeach. Follow the arrows there.' },
+    { id: 'check', type: 'do', points: 10, title: 'Look the animal over for a blemish', at: 'kohenSide', verb: 'Check the animal', hold: 2.6, anim: 'lean', show: 'check', aim: 'lamb', src: src('check'), done: 'It has no blemish.' },
+    { id: 'semichah', type: 'watch', points: 5, seconds: 5, title: 'Stand by while the owner leans on it', at: 'kohenSide', src: src('semichah'), effect0: 'ownerLeans', effect: 'ownerStands', during: `The owner leans both hands on its head with all his strength${['olah', 'chatas', 'asham'].includes(type) ? ', and says viduy' : ', and gives praise'}.`, done: 'The shechitah comes right after the semichah.' },
+    think('shechitah', { title: 'Do the shechitah, right here and right away', at: 'kohenSide', verb: 'Do the shechitah', effect: 'slaughtered' }),
+    think('kabbalah', { title: 'Catch the blood in a kli shares, with your right hand', at: 'kohenSide', verb: 'Catch the blood', auto: 2.4, rush: true, perform: 1.9, anim: 'reach', show: 'fill', aim: 'lamb', effect: 'bowl' }),
+    think('holachah', { title: 'Carry the blood to the Mizbeach', at: 'kohenSide', verb: 'Start walking with the blood' }),
+    corners ? think('zerikah', { title: 'Go up the ramp and put the blood on the four upper corners with your finger', at: 'rampFoot', verb: 'Go up to the sovev', effect: 'fourCorners', settle: true }) : think('zerikah', { title: 'Throw the blood on the northeast corner', at: 'neCorner', verb: 'Throw the blood', perform: 1.5, anim: 'reach', show: 'throwBlood', aim: 'neCorner' }),
+    ...(corners ? [] : [{ id: 'zerikah2', type: 'do', points: 10, title: 'Throw the blood on the southwest corner', at: 'swCorner', verb: 'Throw the blood', hold: 1.5, anim: 'reach', show: 'throwBlood', aim: 'swCorner', src: k.src.slice(0, 2), done: 'Two throws from the bowl, which reach all four sides.', settle: true }]),
+    { id: 'shirayim', type: 'do', points: 5, title: 'Pour out the rest of the blood on the southern yesod', at: 'yesod', verb: 'Pour it out', hold: 1.8, anim: 'reach', show: 'yesod', aim: 'yesod', effect: 'noBowl', src: src('shirayim'), done: 'A wrong thought here would do nothing.' },
+    ...(['shelamim', 'todah'].includes(type) ? [{ id: 'tenufah', type: 'do', points: 5, title: 'Do tenufah together with the owner, east of the Mizbeach', at: 'tenufah', verb: 'Wave it together', hold: 3, anim: 'reach', show: 'tenufah', aim: 'east', effect0: 'ownerEast', src: src('tenufah'), done: 'Out and back, up and down, with your hands under his.' }] : []),
+    { id: 'haktarah', type: 'do', points: 15, title: `Go up the ramp and burn ${type === 'olah' ? 'the olah' : 'the emurim'} on the fire`, at: 'fireSide', verb: 'Put it on the fire', ask: 'How do you put it on?', choices: [{ text: 'Salt it first, then put it on the fire', id: null, mark: ['Salt it first', 'put it on the fire'] }, { text: 'Put it on with no salt', mark: ['Put it on'], rule: 'kohen-16' }], perform: 2.4, anim: 'reach', show: 'toFire', aim: 'fire', effect: 'rise', src: src('haktarah'), done: 'It goes up on the Mizbeach.' },
+    ...(k.nesachim ? [{ id: 'nesachim', type: 'do', points: 10, title: 'Pour the wine of the nesachim', at: 'wineCorner', verb: 'Pour the wine', hold: 2.4, anim: 'reach', show: 'wine', aim: 'wine', src: src('nesachim'), done: 'The flour and oil are burned and the wine is poured.' }] : []),
+  ];
+  for (const st of steps) if (st.choices && !st.done) st.done = 'That is what you had in mind.';
+  const note = { after: 'meet', title: owner, text: `${c.animal[0].toUpperCase()}${c.animal.slice(1)}, ${kind}${sin ? `, for ${sin}` : ''}` };
+  return { id: 'kohen-korban', note, title: "Bring a Yisrael's korban", type, owner, sin, right, seed, start: 'kohenStart', finished: `${first}'s ${kind} is complete`,
+    intro: 'You are a kohen on duty today, tahor and in your four garments. A Yisrael is coming with a korban. Listen to him well, do the avodah, and choose what to have in mind. A wrong thought has its real result.', introSrc: src('ready', 'shechitah'), steps, settle: picks => settle(type, picks, k, first) };
+}
+// The result is fixed when the blood reaches the Mizbeach, from everything he had in mind until then.
+export function settle(type, picks, k, first) {
+  const bad = picks.filter(p => p.id && KORBAN.thoughts[p.id].results[type] !== 'valid_credited'), has = p => bad.some(b => b.id.startsWith(p)), time = has('time'), place = has('place'), other = has('other'), lines = [], srcs = []; let code = 'valid_credited';
+  if (time && (place || (type === 'chatas' && other))) code = 'pasul'; else if (time) code = 'pigul'; else if (place) code = 'pasul'; else if (other) code = type === 'chatas' ? 'pasul' : 'valid_not_credited';
+  for (const p of picks) if (p.id) { const t = KORBAN.thoughts[p.id], harmless = !bad.includes(p); lines.push(`${STEP[p.step]}: ${p.text} ${t.name}. ${harmless ? 'Nobody eats an olah, so this thought does nothing to it.' : ''}`.trim()); srcs.push(...t.src.slice(0, 2)); }
+  if (code === 'pasul' && time) lines.push('One wrong thought was about time, but another one also spoiled it. So it is pasul, and not pigul.');
+  const A = KORBAN.after, rule = i => { lines.push(A[i].rule); srcs.push(...A[i].src.slice(0, 1)); };
+  if (code === 'pigul') lines.push(`You broke a lav. There is no malkus for it, because a thought is not an action. You did it on purpose, so you pay ${first}.`), srcs.push(...A[3].src, ...A[4].src), rule(5);
+  if (code === 'pasul') lines.push('You broke a lav. There is no malkus for it, because a thought is not an action.'), srcs.push(...A[3].src);
+  if (code === 'pigul' || code === 'pasul') rule(1);
+  if (code !== 'valid_credited') lines.push('Had you honestly mixed up which korban or whose it was, it would have been valid.');
+  const title = { valid_credited: 'The korban is valid, and counts for its owner', valid_not_credited: `The korban is valid, but ${first} has not fulfilled his duty and must bring another`, pasul: 'The korban is pasul', pigul: 'The korban is pigul' }[code];
+  return { code, title, lines, src: srcs.filter((s, i) => srcs.findIndex(q => q[0] === s[0]) === i), points: code === 'pigul' || code === 'pasul' ? -100 : code === 'valid_not_credited' ? -30 : 0, stop: code === 'pigul' || code === 'pasul' };
+}
+const STEP = { shechitah: 'At the shechitah', kabbalah: 'Catching the blood', holachah: 'Carrying it', zerikah: 'At the Mizbeach' };

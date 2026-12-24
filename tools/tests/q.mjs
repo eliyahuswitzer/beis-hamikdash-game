@@ -1,0 +1,6 @@
+import {open} from './play.mjs';for(const ph of [0,1]){const {b,p}=await open(ph?390:1280,ph?780:760,!!ph);const err=[];p.on('pageerror',e=>err.push(e.message));p.on('requestfailed',r=>err.push(r.url()));
+const st=()=>p.evaluate(()=>[!document.getElementById('help').hidden,!document.getElementById('sheet').hidden,__game.ctl.on]);
+await p.keyboard.press('?');console.log('home',await st());await p.keyboard.press('?');await p.click('text=Go up');if(await p.isVisible('.big'))await p.click('.big');await p.click('button:text-is("Begin")');console.log('play',await st());
+await p.keyboard.press('?');await p.evaluate(()=>__game.render());console.log('open',await st());await p.screenshot({path:'/tmp/help'+ph+'.jpg',type:'jpeg'});await p.keyboard.press('Escape');console.log('shut',await st());
+if(ph){await p.click('#keys');console.log('tap',await st());await p.click('#help .go')}else{await p.keyboard.press('f');await p.keyboard.press('?');await p.keyboard.press('1');console.log('over menu',await st());await p.keyboard.press('?');console.log('menu back',await st())}
+console.log(await p.evaluate(()=>[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family).join()),err);await b.close()}process.exit()

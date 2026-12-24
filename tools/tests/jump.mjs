@@ -1,0 +1,3 @@
+// node jump.mjs tag: jumps off the top of the Mizbeach
+import {open} from './play.mjs';const {b,p}=await open(900,560);await p.evaluate(async()=>{const m=await import('/src/data/missions/kohen-korban.js');__game.day.on.play(m.kohenKorban(5,'olah'))});await p.click('button:text-is("Begin")');
+console.log(await p.evaluate(()=>{const G=__game,q=G.plan().spots.fireSide,o=[];Object.assign(G.me,{x:q.x,z:q.z,y:q.y,eyeY:q.y});G.ctl.yaw=-Math.PI/2;for(let i=0;i<240;i++){G.ctl.keys.add('KeyW');G.ctl.keys.add('Shift');if(i===20)G.ctl.jump=true;G.step(1/60);if(i%12===0)o.push([G.me.x,G.me.y,G.me.up,G.me.eyeY].map(v=>+v.toFixed(1)).join(' '))}return o}));await b.close();process.exit()

@@ -1,0 +1,3 @@
+// node v.mjs tag role x,z,yaw,pitch[,zoom] ... : stands somewhere and takes a picture
+import {open} from './play.mjs';const [tag,role,...at]=process.argv.slice(2),{b,p}=await open(1000,640);await p.click(`#sheet button:text-is("${role}")`);await p.click('text=Go up');if(await p.isVisible('.big'))await p.click('.big');await p.click('button:text-is("Begin")');
+let i=0;for(const a of at){await p.evaluate(a=>{const G=__game,[x,z,yaw,pitch,zoom]=a.split(',').map(Number);const y=G.floor(x,z);Object.assign(G.me,{x,z,y,eyeY:y,v:0,face:yaw});G.ctl.yaw=yaw;G.ctl.pitch=pitch||0;G.ctl.zoom=zoom||8.4;for(let n=0;n<90;n++){G.step(1/60);G.camera()}G.render()},a);await p.screenshot({path:`/tmp/${tag}-${i++}.jpg`,type:'jpeg',quality:82})}await b.close();process.exit()

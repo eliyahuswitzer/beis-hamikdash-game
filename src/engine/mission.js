@@ -1,0 +1,71 @@
+// Runs a mission's steps in order and keeps the score. Knows nothing about any one building or korban.
+const near = (p, s) => s.hw ? Math.abs(p.x - s.x) < s.r && Math.abs(p.z - s.z) < s.hw : Math.hypot(p.x - s.x, p.z - s.z) < s.r;
+const SPILT = [['Rambam, Pesulei Hamukdashin 1:26', 'https://www.sefaria.org/Mishneh_Torah%2C_Sacrifices_Rendered_Unfit.1.26'], ["Ma'aseh Hakorbanos 4:8", 'https://www.sefaria.org/Mishneh_Torah%2C_Sacrificial_Procedure.4.8']];
+const LATE = [['Zevachim 2:1', 'https://www.sefaria.org/Mishnah_Zevachim.2.1'], ["Rambam, Pesulei Hamukdashin 1:25-26", 'https://www.sefaria.org/Mishneh_Torah%2C_Sacrifices_Rendered_Unfit.1.25-26']];
+export class Mission {
+  constructor(def, plan, ui, fx) { Object.assign(this, { def, plan, ui, fx, i: -1, results: [], flags: new Set(), missed: false, busy: false, held: 0, fines: [], picks: [] }); }
+  get step() { return this.def.steps[this.i]; }
+  get spots() { return this.plan.spots; }
+  get score() { return this.results.reduce((a, r) => a + (r.hidden ? 0 : r.got), 0) + this.fines.reduce((a, f) => a + f.points, 0); }
+  get max() { return this.def.steps.reduce((a, s) => a + s.points, 0); }
+  save() { return { i: this.i, id: this.step?.id, results: this.results, flags: [...this.flags], fines: this.fines, picks: this.picks }; }
+  load(d) { const i = this.def.steps.findIndex(s => s.id === d.id); if (i < 0) return false; this.results = d.results; this.flags = new Set(d.flags); this.fines = d.fines || []; this.picks = d.picks || []; this.go(i); return true; }
+  go(i) {
+    Object.assign(this, { i, missed: false, way: null, turned: 0, wait: 0, held: 0, leg: 0, seenVia: false, told: false }); const s = this.step;
+    this.ui.goal(s, this); const n = this.def.note, past = n && this.def.steps.findIndex(q => q.id === n.after); this.ui.note(s && n && i > past && this.fx.easy() ? n : null); if (!s) { this.ui.finish(this); return; }
+    if (s.grant) this.flags.add(s.grant); if (s.revoke) this.flags.delete(s.revoke); if (s.effect0) this.fx.run(s.effect0);
+  }
+  rewind(id) { const i = this.def.steps.findIndex(s => s.id === id); if (this.i <= i) return; this.results.length = i; this.flags.clear(); this.ui.score(this); this.go(i); } // when the korban is lost, that part starts again
+  fine(points, act) { this.fines.push({ points, act }); this.ui.score(this); }
+  // The turns still ahead of the player, ending at the target. When something is in the way of the next one, `nav` finds a way there first.
+  route(p) {
+    const rest = this.ahead(p); if (!rest.length || !this.nav) return rest; const q = rest[0], c = this.way; if (!c || c.q.x !== q.x || c.q.z !== q.z || Math.hypot(c.x - p.x, c.z - p.z) > 1.5) this.way = { q, x: p.x, z: p.z, pts: this.nav.path(p, q) }; while (this.way.pts.length && Math.hypot(this.way.pts[0].x - p.x, this.way.pts[0].z - p.z) < 1.2) this.way.pts.shift(); return [...this.way.pts, ...rest];
+  }
+  ahead(p) {
+    const s = this.step; if (!s) return []; const pts = [...(this.plan.routes[s.id] || []), this.spots[s.at]].map(q => Array.isArray(q) ? { x: q[0], z: q[1] } : q);
+    while (this.leg < pts.length - 1 && Math.hypot(p.x - pts[this.leg].x, p.z - pts[this.leg].z) < 9) this.leg++;
+    for (let i = this.leg; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], l = Math.hypot(b.x - a.x, b.z - a.z), t = ((p.x - a.x) * (b.x - a.x) + (p.z - a.z) * (b.z - a.z)) / l / l; if (t > .04 && t < 1 && Math.hypot(a.x + (b.x - a.x) * t - p.x, a.z + (b.z - a.z) * t - p.z) < 14) this.leg = i + 1; }
+    return pts.slice(this.leg);
+  }
+  finish(say) {
+    const s = this.step, got = this.lost ? 0 : this.missed ? Math.round(s.points / 2) : s.points, hidden = !!s.src && !!s.choices && s.mind; this.lost = false; this.results.push({ id: s.id, got, of: s.points, hidden, mind: s.mind }); this.ui.score(this);
+    this.ui.say(say || (this.missed && s.wrongSay) || s.done, say ? SPILT : s.src || s.source, hidden ? null : got); this.fx.run('chime'); if (s.effect) this.fx.run(s.effect);
+    if (s.settle) { // the blood is on the Mizbeach, so the result is fixed
+      const r = this.outcome = this.def.settle(this.picks); for (const q of this.results) q.hidden = false; if (r.points) this.fines.push({ points: r.points, act: r.title }); this.ui.score(this);
+      const next = () => this.go(r.stop ? this.def.steps.length : this.i + 1), show = () => this.ui.outcome({ title: r.title, points: this.results.filter(q => q.mind).reduce((a, q) => a + q.got, 0) + r.points, lines: r.lines, src: r.src }, next); this.busy = true; this.fx.after(() => { this.busy = false; show(); }); return;
+    }
+    this.go(this.i + 1);
+  }
+  // Some steps end with a talk or a choice. A wrong thought costs that step; what it does to the korban is settled later.
+  close() {
+    const s = this.step; if (!s.talk && !s.choices) return this.finish(); this.busy = true; const end = spilt => { this.busy = false; this.finish(this.spill(spilt)); }, done = skip => s.perform && !skip ? this.fx.perform(s, end, () => this.tooLate()) : end(); // the thought comes first, and then the player sees himself do it
+    if (s.talk) return this.fx.speak(s.talk.who, s.talk.text), this.ui.ask(s.talk.who, s.talk.text, [{ text: 'I will remember', go: done }, ...(s.talk.geo && !this.met ? [{ text: 'Play Jewish geography', go: () => { this.met = true; this.fx.geo(s.talk, () => this.talkAgain(s, done)); } }] : [])], this.fx.easy() ? 'What he said will stay in the corner of your screen.' : s.talk.note);
+    const pick = c => { if (s.mind) this.fx.think(c.text); if (c.rule || c.id) { if (!this.fx.allowed()) { this.missed = true; this.ui.ask('Not like that', 'That would be assur, and it is turned off in your settings. Pick another.', s.choices.filter(o => !o.rule && !o.id && !o.miss).map(o => ({ text: o.text, mark: o.mark, go: () => pick(o) }))); return; } }
+      if (c.miss) { this.lost = true; return this.ui.ask('Not like that', c.miss, [{ text: 'Do it the right way', go: () => done() }]); }
+      if (c.rule) { this.busy = false; this.fx.wrong(c.rule, c.text, () => { this.lost = true; done(true); }); return; } this.lost = !!c.id; if (s.mind) this.picks.push({ step: s.id, id: c.id, text: c.text }); done(); };
+    this.ui.ask(s.ask, s.title + '.', s.choices.map(c => ({ text: c.text, mark: c.mark, go: () => pick(c) })));
+  }
+  // Blood that ran out before the bowl was there. The first moment is free, and some loss costs points.
+  spill(t) { if (!(t > 1.6)) return; this.fine(-2 * Math.ceil(t - 1.6), 'Let some of the blood spill'); return 'Some of it spilled. It is still kosher, since you caught the main blood, but try to catch it all.'; }
+  tooLate() {
+    const s = this.step; this.busy = false; this.results.push({ id: s.id, got: 0, of: s.points }); for (const q of this.results) q.hidden = false; const r = this.outcome = { stop: true, title: 'The blood spilled, and the korban is pasul', points: -50, lines: ['The dam hanefesh, the main blood that comes out at the shechitah, ran onto the floor before you held the bowl there. What drips afterward is dam hatamtzis, and it does not count.', 'Gathering the blood up from the floor does not help.', 'Next time, have the bowl ready.'], src: LATE };
+    this.fines.push({ points: r.points, act: r.title }); this.ui.score(this); this.busy = true; this.ui.outcome(r, () => { this.busy = false; this.go(this.def.steps.length); });
+  }
+  talkAgain(s, done) { this.busy = true; this.fx.speak(s.talk.who, 'So, back to the korban.'); this.ui.ask(s.talk.who, `“So, back to the korban.” ${s.talk.text}`, [{ text: 'I will remember', go: done }], this.fx.easy() ? 'What he said will stay in the corner of your screen.' : s.talk.note); }
+  ready(p) { const s = this.step; return !!s && !this.busy && !!s.verb && near(p, this.spots[s.at]); }
+  // `press` is true while the action key is down. Short actions fire once; longer ones fill a ring.
+  tick(p, yaw, dt, moved, press) {
+    const s = this.step, S = this.spots; if (!s || this.busy) return;
+    if (s.type === 'do') {
+      if (s.auto && this.ready(p) && (this.wait += dt) > s.auto) return this.close(); // some things can't wait for the player
+      if (!this.ready(p)) { this.held = 0; this.fx.pose(null); return; }
+      if (!press) { this.fresh = true; this.held = 0; return; }
+      if (!this.fresh) return; this.held += dt; if (this.held < .06) return; this.fresh = false; this.held = 0; if (s.face) this.fx.face(s.face);
+      if ((s.show || s.anim) && s.hold) { this.busy = true; this.fx.perform(s, spilt => { this.busy = false; if (spilt > 1.6) this.finish(this.spill(spilt)); else this.close(); }, () => this.tooLate()); } else this.close(); // one press, and the player sees himself do it
+    }
+    else if (s.type === 'gate' || s.type === 'exit') { if (s.via && near(p, S[s.via])) this.seenVia = true; const l = near(p, S[s.at]), w = near(p, S[s.wrongAt]); if (l || w) { if (w || (s.via && !this.seenVia)) this.missed = true; this.finish(); } }
+    else if (s.type === 'reach') { if (near(p, S[s.at])) this.finish(); }
+    else if (s.type === 'watch') { if (near(p, S[s.at])) { this.wait += dt; if (!this.told) { this.told = true; if (!s.quiet) this.fx.run('rise'); this.ui.say(s.during, s.src || s.source); } } if (this.wait > s.seconds) this.finish(); }
+    else if (s.type === 'backout') { if (moved && p.x < S[s.at].x && Math.sin(yaw) < -.2 && moved.x > 0) this.turned += moved.x; if (near(p, S[s.at])) { if (this.turned > 3) this.missed = true; this.finish(); } }
+  }
+}
