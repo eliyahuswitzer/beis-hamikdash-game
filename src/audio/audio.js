@@ -89,8 +89,8 @@ export class Sound {
   async load(a, name) { const r = await fetch(new URL(name, this.base)); if (!r.ok) throw Error(name); return r.json(); }
   bytes(name) { return this.files[name] ||= fetch(new URL(name, this.base)).then(r => { if (!r.ok) throw Error(name); return r.arrayBuffer(); }).then(b => { const h = new Uint8Array(b, 0, 10); return h[0] === 73 && h[1] === 68 && h[2] === 51 ? b.slice(10 + (h[6] << 21 | h[7] << 14 | h[8] << 7 | h[9])) : b; }).catch(e => { delete this.files[name]; throw e; }); }
   // One recording out of a pack. When the pack is not here yet, only that part of it is fetched, so that a line starts at once even on a slow phone. A server that can't send a part sends the whole pack, once.
-  async part(pack, at, len) {
-    if (!this.files[pack] && !this.wholeOnly) try { const r = await fetch(new URL(pack, this.base), { headers: { Range: `bytes=${at}-${at + len - 1}` } }); if (r.status === 206) { const b = await r.arrayBuffer(); if (b.byteLength === len && new Uint8Array(b, 0, 1)[0] === 255) return b; } else { this.wholeOnly = true; r.body?.cancel(); } } catch {}
+  async part(pack, at, len) { const skip = (await this.index()).heads?.[pack] || 0;
+    if (!this.files[pack] && !this.wholeOnly) try { const r = await fetch(new URL(pack, this.base), { headers: { Range: `bytes=${at + skip}-${at + skip + len - 1}` } }); if (r.status === 206) { const b = await r.arrayBuffer(); if (b.byteLength === len && new Uint8Array(b, 0, 1)[0] === 255) return b; } else { this.wholeOnly = true; r.body?.cancel(); } } catch {}
     return (await this.bytes(pack)).slice(at, at + len);
   }
   clip(pack, at, len) { return this.ready[pack + at] ||= this.part(pack, at, len).then(b => this.a.decodeAudioData(b)).catch(e => { delete this.ready[pack + at]; throw e; }); }
