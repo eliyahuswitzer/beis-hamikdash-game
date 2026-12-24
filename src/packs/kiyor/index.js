@@ -10,13 +10,21 @@ const spread = c => c.aim.single ? 0 : .68;
 const tap = (a, c, s) => V(c.aim.x, c.aim.y, c.aim.z).addScaledVector(a.right, s * spread(c)).addScaledVector(a.fwd, .2).add(V(0, .3, 0));
 const open = (k, s) => part(k, s > 0 ? .13 : .2, s > 0 ? .18 : .25) * (1 - part(k, s > 0 ? .86 : .79, s > 0 ? .91 : .84));
 
+// The top of his foot, where the hand lies on it.
+const instep = (a, body, s) => { const b = body.userData.bones; return (s > 0 ? b.ftR : b.ftL).getWorldPosition(V()).addScaledVector(a.fwd, .13 * a.s).addScaledVector(a.right, .02 * s); };
+
+let F = null; // where he stands while he washes, for the view
+const FEET = v => F.at.clone().addScaledVector(F.f, v[0] * F.s).addScaledVector(F.r, v[2] * F.s).add(V(0, v[1] * F.s, 0));
+
 const scenes = {
-  kiyor: { len: 8.6, beats: [[.08, 'He opens the spouts'], [.3, 'Hand and foot together'], [.77, 'And closes them']], pose: k => k > .25 && k < .76 ? 'wash' : null,
-    shots: [[0, [-.7, 3.6, 2.5], [1.2, 2.5, 0], { to: [-.4, 3.3, 2.2] }], [.27, [.4, 1.8, 3.2], [.8, 1.1, 0], { to: [-.2, .8, 2.2] }], [.75, [-.8, 3.5, -2.4], [1.2, 2.5, 0], { to: [-.6, 3.2, -2.2] }], [.93, [1.1, 3.1, 2.7], [0, 2.3, 0]]],
+  kiyor: { len: 8.6, beats: [[.08, 'He opens the spouts'], [.3, 'Hand and foot together'], [.77, 'And closes them']], pose: k => k > .25 && k < .76 ? 'feet' : null,
+    shots: [[0, [-.7, 3.6, 2.5], [1.2, 2.5, 0], { to: [-.4, 3.3, 2.2] }], [.27, [1.3, 1.5, 3], [.3, .95, 0], { of: FEET, to: [1.3, 1, 2.4] }], [.42, [1.1, .85, 1.5], [.15, .4, 0], { of: FEET, to: [1.15, .75, 1.15] }], [.75, [-.8, 3.5, -2.4], [1.2, 2.5, 0], { to: [-.6, 3.2, -2.2] }], [.93, [1.1, 3.1, 2.7], [0, 2.3, 0]]],
     // He steps up to the spouts, back a little so that the water comes down on his feet, and up again to close them.
-    root(a, c, k) { const dx = c.aim.x - a.S.x, dz = c.aim.z - a.S.z, l = Math.hypot(dx, dz) || 1, near = max(on(k, -1, .28, .05), on(k, .74, .95, .04)), d = l - (1.45 - .45 * near) * 1, t = part(k, 0, .06), w = Math.atan2(-dx, -dz); return { x: a.S.x + dx / l * d * t, z: a.S.z + dz / l * d * t, face: a.S.face + Math.atan2(sin(w - a.S.face), Math.cos(w - a.S.face)) * t }; },
+    root(a, c, k) { const dx = c.aim.x - a.S.x, dz = c.aim.z - a.S.z, l = Math.hypot(dx, dz) || 1, near = max(on(k, -1, .28, .05), on(k, .74, .95, .04)), d = l - (1.72 - .72 * near) * 1, t = part(k, 0, .06), w = Math.atan2(-dx, -dz), f = V(dx / l, 0, dz / l); F = { at: V(c.aim.x - f.x * 1.72, a.S.y, c.aim.z - f.z * 1.72), f, r: V(-f.z, 0, f.x), s: a.s }; return { x: a.S.x + dx / l * d * t, z: a.S.z + dz / l * d * t, face: a.S.face + Math.atan2(sin(w - a.S.face), Math.cos(w - a.S.face)) * t }; },
     hands(a, c, k) { const w = sin(a.t * 26) * .1; return k > .93 && { L: a.B(.95 + w, 2.15 + w, -.35), R: a.B(.95 + w, 2.15 - w, .35), k: on(k, .935, 1.1, .02) }; },
     tick(a, c, k) { turnTaps(a, c, k); for (const [i, s, from, to] of [[0, 1, .07, .85], [1, -1, .14, .78]]) for (const [f, t] of [[from, from + .13], [to, to + .13]]) if (k > f && k < t) { const p = tap(a, c, s), o = open(k, s); palm(a, s > 0 ? 'R' : 'L', p.add(V(0, .05, 0)).addScaledVector(a.right, .1 * sin(o * 1.4) * s), V(0, -1, 0).addScaledVector(a.fwd, .3), a.fwd.clone().addScaledVector(a.right, -1.1 * o * s), on(k, f, t, .035), .6); }
+      // Right hand on right foot, left on left, standing and bowed (Zevachim 19b; Rambam, Bi'as HaMikdash 5:16).
+      const held = on(k, .28, .79, .05); if (held) { c.body.updateMatrixWorld(true); const rub = sin(a.t * 7) * .035; for (const s of [1, -1]) palm(a, s > 0 ? 'R' : 'L', instep(a, c.body, s).addScaledVector(a.fwd, rub).add(V(0, -.06 * a.s, 0)), V(0, -1, 0).addScaledVector(a.fwd, -.35), a.fwd.clone().addScaledVector(a.right, -.12 * s).add(V(0, -.45, 0)), held, .12); }
       a.at(.13, 'o1', () => a.sound.fx?.('spout', { vol: .5 })); a.at(.2, 'o2', () => a.sound.fx?.('spout', { vol: .5 })); a.at(.8, 'c1', () => a.sound.fx?.('spout', { vol: .5 })); a.at(.87, 'c2', () => a.sound.fx?.('spout', { vol: .5 }));
       if (k > .94 && k < .985) for (const h of [a.L, a.R]) for (let i = 0; i < 2; i++) a.drop(h, V((Math.random() - .5) * 7, 1.5 + Math.random() * 3, (Math.random() - .5) * 7), WATER, .02 + Math.random() * .025, { life: .7 }); } },
   // The wheel of Ben Katin: he turns it hand over hand, and the Kiyor comes up out of the water.
@@ -28,10 +36,10 @@ const scenes = {
 };
 const shows = {
   // The kohen holds each hand on its foot, and the water runs over both together.
-  kiyor: { run(a, c, dt) { const j = c.aim, y = a.y, k = c.k; let runs = 0; for (const [i, s] of [[0, 1], [1, -1]]) { const o = open(k, s); if (o < .05) continue; runs = 1; const h = s > 0 ? a.R : a.L, from = V(j.x, j.y, j.z).addScaledVector(a.right, s * spread(c)), foot = V(c.me.x, y + .12, c.me.z).addScaledVector(a.fwd, .42 * a.s).addScaledVector(a.right, .3 * s), low = k > .27 && k < .75, to = low ? h : foot, T = .4, v = V((to.x - from.x) / T, (to.y + .08 - from.y - G * T * T / 2) / T, (to.z - from.z) / T).multiplyScalar(.75 + .25 * o);
-      const e = a.flow(i, from, v, to.y + .06, .06 * o, WATER, true); a.splash(e, WATER, 420 * o, dt, .017, 3.2 * o); const f = V(to.x, y, to.z).addScaledVector(a.fwd, .1); a.splash(f, WATER, 130 * o, dt, .015, 1.8); a.mark('w' + i, f, V(0, 1, 0), '#6d8790', 1.5, { opacity: .42, stay: 12 }); }
+  kiyor: { run(a, c, dt) { const j = c.aim, y = a.y, k = c.k; let runs = 0; for (const [i, s] of [[0, 1], [1, -1]]) { const o = open(k, s); if (o < .05) continue; runs = 1; const from = V(j.x, j.y, j.z).addScaledVector(a.right, s * spread(c)), to = instep(a, c.body, s).addScaledVector(a.fwd, .1), T = .4, v = V((to.x - from.x) / T, (to.y + .08 - from.y - G * T * T / 2) / T, (to.z - from.z) / T).multiplyScalar(.75 + .25 * o);
+      const e = a.flow(i, from, v, to.y + .06, .06 * o, WATER, true); a.splash(e, WATER, 360 * o, dt, .011, 2.6 * o); const f = V(to.x, y, to.z).addScaledVector(a.fwd, .1); a.splash(f, WATER, 130 * o, dt, .01, 1.8); a.mark('w' + i, f, V(0, 1, 0), '#6d8790', 1.5, { opacity: .42, stay: 12 }); }
     if (runs && a.t > (a.trickle || 0)) { a.trickle = a.t + .11; a.sound.water(); } },
-  limbs(b, k, t, q) { const w = sin(t * 9) * .07 * q * on(k, .3, .74); b.fL.rotation.z += w; b.fR.rotation.z -= w; b.hL.rotation.z += w * 2; b.hR.rotation.z -= w * 2; b.spine.rotation.y += sin(t * 4.5) * .03 * q; b.spine.rotation.z -= .22 * q * max(on(k, .06, .27), on(k, .77, .93)); } },
+  limbs(b, k, t, q) { const w = sin(t * 9) * .07 * q * on(k, .3, .74); b.spine.rotation.y += w * .3; b.spine.rotation.z -= .22 * q * max(on(k, .06, .27), on(k, .77, .93)); } },
   muchni: { run() {} },
 };
 

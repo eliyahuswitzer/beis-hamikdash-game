@@ -55,7 +55,9 @@ The crowd that calls "Yes!" and "Reap!" is made of shouts from the computer-made
 ## Music
 Two original pieces, `clips/music-1.mp3` and `clips/music-2.mp3`, written and played by `tools/music.py`. They quote no known melody and use no recordings.
 
-The music of the small games, `clips/theme-race.mp3`, `theme-rush.mp3`, `theme-hands.mp3` and `theme-puzzle.mp3`, is original too, and made the same way by `tools/themes.py`.
+Of the music of the small games, `clips/theme-hands.mp3` and `theme-puzzle.mp3` are original too, and made the same way by `tools/themes.py`.
+
+`clips/theme-race.mp3`, `theme-rush.mp3`, `theme-reap.mp3` and `theme-solemn.mp3` were made with AI: Google's Lyria 4, from written descriptions. Google claims no ownership of what it makes. They carry its inaudible SynthID watermark.
 
 ## Voices
 The spoken lines are made by a computer. Say so in the game's credits. Suggested words: "The voices are computer-made with Fish Audio S3 Pro, and are no real person's."

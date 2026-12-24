@@ -4,7 +4,7 @@ import { sefaria, el, looks, pads as makePads, later, night, tally, tall, ease }
 export const SRC = { harvest: ['Rambam, Temidin Umusafin 7:11', sefaria('Mishneh_Torah%2C_Daily_Offerings_and_Additional_Offerings', '7.11')], crowd: ['Mishnah Menachos 10:3', sefaria('Mishnah_Menachot', '10.3')] };
 const ASK = ['Has the sun set?', 'Is this a sickle?', 'Is this a basket?', 'Should I reap?'], YES = ['Yes!', 'Yes!', 'YES!'], REAP = ['Reap!', 'Reap!', 'REAP!'], BASKETS = 3, EACH = 12, PACE = [.74, .62, .52], HALVES = [[], [5, 9], [3, 6, 9]], GREAT = .1, GOOD = .22, LEAD = 2.4;
 export default {
-  id: 'three-sickles', music: 'race', name: 'Three sickles', what: 'Ask on the beat, and swing on the beat. The whole valley answers', goal: 'Reap the barley for the omer', kind: 'skill', role: 'yisrael',
+  id: 'three-sickles', music: 'reap', name: 'Three sickles', what: 'Ask on the beat, and swing on the beat. The whole valley answers', goal: 'Reap the barley for the omer', kind: 'skill', role: 'yisrael',
   start(api) {
     looks(api); const { THREE } = api, wait = later(), r = api.rand, X = -45, Z = 446, Y = api.floor(X, Z), D = Math.PI, own = [], mat = (color, o = {}) => { const m = new THREE.MeshStandardMaterial({ color, roughness: .95, ...o }); own.push(m); return m; }, STEP = 1.15, x0 = X - EACH * STEP / 2, add = (geo, m, x, y, z, to = api.group) => { const q = new THREE.Mesh(geo, m); q.position.set(x, y, z); q.castShadow = q.receiveShadow = true; to.add(q); return q; };
     const earth = mat('#5b452e'), straw = mat('#c9a95c', { side: THREE.DoubleSide }), ear = mat('#d8b866'), tie = mat('#7b5a2c'), iron = mat('#aab0b8', { metalness: .6, roughness: .35 }), wood = mat('#6a4527'), reed = mat('#a88446', { side: THREE.DoubleSide });

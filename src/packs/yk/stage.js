@@ -68,7 +68,7 @@ function way(w, c, run, r) {
   // Two men sit in each booth over Yom Kippur. One is a helper of the mission where he has something to say, and the others are here.
   const pairs = WAY.booths.map(([leg], b) => [0, 1].map(k => { const q = booth(b, k ? 3 : -3, V0 + 4); return Object.assign(c.add('man', 40 + b * 2 + k, q.x, q.z, leg ? 0 : PI / 2, 0), { b, home: q }); })), first = Array.from({ length: 6 }, (_, i) => { const f = c.add('man', 8 + i, 246 + r(i) * 3, MID + (i - 2.5) * 1.3, 0, 0); f.bob = 0; return f; });
   let walking = []; const turn = l => { for (const f of walking) if (!l.includes(f)) { const h = f.home || { x: 262, z: MID + 4 }; f.path = []; f.go([[h.x, h.z, 0]], 5); f.act(null); } walking = l; };
-  Object.assign(run, { walkers(i) { turn(i === 'first' ? first : i === 'none' ? [] : pairs[+i]); if (c.jump) walking.forEach((f, k) => f.put(w.me.x - 2, w.me.z + k, 0, 0)); }, tired() { S.tired = true; }, lift() { S.held = true; S.led = false; }, down() { S.held = false; S.led = true; const g = S.azazel; g.g.rotation.x = 0; g.put(w.me.x + 1.4, 0, w.me.z + 1.6); } });
+  Object.assign(run, { walkers(i) { turn(i === 'first' ? first : i === 'none' ? [] : pairs[+i]); if (c.jump) walking.forEach((f, k) => f.put(w.me.x - 2, w.me.z + k, 0, 0)); }, tired() { S.tired = true; }, lift() { S.held = true; S.led = S.tired = false; }, down() { S.held = false; S.led = true; const g = S.azazel; g.g.rotation.x = 0; g.put(w.me.x + 1.4, 0, w.me.z + 1.6); } });
   const was = run.night; run.night = () => { was(); turn([]); };
   S.road = (dt, t) => {
     if (S.tired && S.led && w.me.z > 176) { const q = along(1, 192.4); S.led = false; S.azazel.speed = 9; S.azazel.path = [[q.x, q.z, 0, 0]]; } // it stands still, and waits to be carried

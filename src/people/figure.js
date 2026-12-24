@@ -53,16 +53,16 @@ const GLSL_FACE = `
   vec3 k = h - vec3(9.9, -2.6, 0.); h.x += shA.z * exp(-dot(k * vec3(.6, 1., 1.), k) / 5.) ; h.z *= 1. + hd * (shA.x + shA.y * smoothstep(-2.5, -9., h.y) * smoothstep(-20., -12., h.y)); h.y *= 1. + hd * shA.w * .5; q = mix(q, h + vec3(${HEAD[0].toFixed(1)}, ${HEAD[1].toFixed(1)}, 0.), 1.);
  } else if (cloth) {
   float belly = exp(-pow((q.y - 112.) / 15., 2.)) * smoothstep(0., 12., q.x) * (1. - smoothstep(15., 24., abs(q.z))); q.x += shB.z * belly; q.z *= 1. + shB.z * .012 * exp(-pow((q.y - 110.) / 22., 2.)) * step(abs(q.z), 24.);
-  float dn = clamp((97. - q.y) / 90., 0., 1.); dn *= dn; float th = atan(q.z, q.x); if (abs(q.z) < 38.) { q.xz += sway.xy * dn; q.xz *= 1. + dn * (sway.z + .02 * sin(sway.w * 2.3 + th * 3. + q.y * .06)); }
+  float dn = clamp((97. - q.y) / 90., 0., 1.); dn *= dn; float th = atan(q.z, q.x); if (abs(q.z) < 38.) { if (q.y < 62.) { q.y = 62. - (62. - q.y) * (1. - hitch * .4); q.xz *= (1. + hitch * .06 * sin(q.y * .32 + th)) * (1. - .8 * hitch * (1. - smoothstep(60., 110., look.x))); } q.xz += sway.xy * dn; q.xz *= 1. + dn * (sway.z + .02 * sin(sway.w * 2.3 + th * 3. + q.y * .06)); }
  }
  vec3 transformed = q * ${CM.toFixed(7)};`;
 // `look` holds the baked shade and a color number. `pal` holds that person's colors, and in its fourth number what the thing is made of:
 // 0 skin, 1 cloth, 1.3 the kesones, woven in boxes, 2 hair, 3 wet or hard, 4 wool, 5 metal, 6 the five-colored weave of the ephod
 export function dressed(pal, o = {}) {
-  const m = new THREE.MeshStandardMaterial({ roughness: .85, metalness: 0 }), u = m.userData.u = { pal: { value: pal }, exA: { value: new THREE.Vector4() }, exB: { value: new THREE.Vector4() }, shA: { value: new THREE.Vector4() }, shB: { value: new THREE.Vector4() }, sway: { value: new THREE.Vector4() } };
+  const m = new THREE.MeshStandardMaterial({ roughness: .85, metalness: 0 }), u = m.userData.u = { pal: { value: pal }, exA: { value: new THREE.Vector4() }, exB: { value: new THREE.Vector4() }, shA: { value: new THREE.Vector4() }, shB: { value: new THREE.Vector4() }, sway: { value: new THREE.Vector4() }, hitch: { value: 0 } };
   m.onBeforeCompile = s => { Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 look; uniform vec4 pal[34]; uniform vec4 exA, exB, shA, shB, sway; varying vec3 vPal; varying vec3 vCm; varying float vShade; varying float vKind; varying float vAge;')
-      .replace('#include <begin_vertex>', (o.beast ? `int id = int(look.y + .5); vec3 q = position * ${(1 / CM).toFixed(2)}; vec3 transformed = position;` : GLSL_FACE) + `\n vPal = pal[id].rgb; vKind = pal[id].a; vShade = look.x / 255.; vCm = position * ${(1 / CM).toFixed(2)}; vAge = shB.w; if (id == 14 && look.x < 60.) { vPal = vec3(.012, .007, .005); vKind = 3.; }`);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 look; uniform vec4 pal[34]; uniform vec4 exA, exB, shA, shB, sway; uniform float hitch; varying vec3 vPal; varying vec3 vCm; varying float vShade; varying float vKind; varying float vAge;')
+      .replace('#include <begin_vertex>', (o.beast ? `int id = int(look.y + .5); vec3 q = position * ${(1 / CM).toFixed(2)}; vec3 transformed = position;` : GLSL_FACE) + `\n vPal = pal[id].rgb; vKind = pal[id].a; vShade = look.x / 255.; ${o.beast ? '' : 'if (id == 0 && q.y < 26.) vShade = mix(vShade, max(vShade, .85), hitch);'} vCm = position * ${(1 / CM).toFixed(2)}; vAge = shB.w; if (id == 14 && look.x < 60.) { vPal = vec3(.012, .007, .005); vKind = 3.; }`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vPal; varying vec3 vCm; varying float vShade; varying float vKind; varying float vAge;
       float hs(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }

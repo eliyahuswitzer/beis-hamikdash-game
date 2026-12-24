@@ -123,3 +123,8 @@ a.go{display:inline-flex;align-items:center;background:var(--tech);color:#fff;bo
 .quotes{display:grid;gap:16px}.quotes>div{display:grid;gap:6px}.quotes blockquote{margin:0;padding:4px 14px 6px;border-inline-start:3px solid var(--tech);font:400 20px/1.6 "Frank Ruhl Libre",Georgia,serif;text-align:start}@media(pointer:coarse){.srcb{padding:8px 11px!important}}
 /* Doing it where it doesn't belong: the button is there, but it doesn't call for him. */
 #act.odd{opacity:.72;padding-block:5px;box-shadow:none}#act.odd:hover,#act.odd:focus-visible{opacity:1}
+#tellers{width:44px;padding:0;display:grid;place-items:center}#tellers.off{color:#6b7280}#tellers.off::after{content:"";position:absolute;width:26px;height:2px;background:#a5281b;transform:rotate(-45deg)}
+#tellbox{position:fixed;z-index:7;display:grid;gap:6px;padding:8px;background:var(--linen);border-radius:8px;box-shadow:0 4px 18px #1d243350}#tellbox[hidden],[data-mode=home] #tellbox,.sheeted #tellbox{display:none}#tellbox button{display:flex;align-items:center;gap:12px;min-width:210px;min-height:48px;text-align:start}#tellbox span{flex:1}#tellbox [aria-pressed=false] b{color:#a5281b}
+@media(pointer:coarse){#tellbox kbd{display:none}}
+@media(max-width:760px){#hud #tellers{position:fixed;left:12px;bottom:max(24px,env(safe-area-inset-bottom));height:44px;width:44px}}
+@media(min-width:761px){body:not([data-mode=home]) #hud{left:auto;max-width:calc(100% - var(--main,130px) - 402px)}#hud button{flex:none}#hud #info{flex:0 1 auto;min-width:60px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}

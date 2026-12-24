@@ -24,9 +24,9 @@ export class Film {
     });
   }
   seek({ mission, step, seed = 1 }) {
-    const o = this.o; if (this.id !== mission || this.seed !== seed || o.index(step) < o.mission().i) { o.clear(); o.load(mission, seed); this.id = mission; this.seed = seed; this.first = true; }
-    const to = o.index(step); if (to < 0) throw Error(`${mission} has no step called "${step}".`); const m = o.mission(); if (m.i === to) return; o.clear();
-    while (m.i < to) { const s = m.step; if (m.i >= 0 && s.effect) o.run(s.effect); m.go(m.i + 1); } o.stand(m.step); for (let i = 0; i < 3; i++) o.step(1 / 60); // the people and animals of the mission come to their places
+    const o = this.o; let fresh = false; if (this.id !== mission || this.seed !== seed || o.index(step) < o.mission().i) { o.clear(); o.load(mission, seed); this.id = mission; this.seed = seed; this.first = fresh = true; o.step(1 / 60); }
+    const to = o.index(step); if (to < 0) throw Error(`${mission} has no step called "${step}".`); const m = o.mission(); if (m.i === to && !fresh) return; o.clear();
+    while (m.i < to) { const s = m.step; if (m.i >= 0 && s.effect) o.run(s.effect); m.go(m.i + 1); if (m.i < to) { o.stand(m.step); o.step(.05); } } const here = m.step; o.stand({ ...here, aim: here.aim || here.at }); for (let i = 0; i < 100; i++) o.step(.05); // the people and animals of the mission come to their places
   }
   look(v) { const p = this.o.place(v.at), a = v.from, b = v.to || a, n = new THREE.Vector3(...p), l = v.look || [0, 0, 0]; return { a: n.clone().add(new THREE.Vector3(...a)), b: n.clone().add(new THREE.Vector3(...b)), at: n.add(new THREE.Vector3(...l)) }; }
   // How far a scene may go now, called by the game for every bit of time.

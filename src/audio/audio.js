@@ -60,7 +60,7 @@ export class Sound {
 
   // A pack may start with a tag (ID3), such as the note saying that a file was made with AI. Places are counted from after it.
   // --- music. `calm` is two pieces that take turns, with a rest between them. They are streamed, and nothing is fetched while the music is off.
-  // A game has a theme of its own, a short piece that goes around: race, rush, hands or puzzle, or none for a game that makes its own music.
+  // A game has a theme of its own, a short piece that goes around: race, rush, reap, solemn, hands or puzzle, or none for a game that makes its own music.
   theme(name = 'calm') { if (name === this.scene) return; this.scene = name; this.pace = 1; this.playing(); }
   // Faster and faster: 1 is the usual speed, and a game may go up to about 2.5. The music itself speeds up less, so that it stays music.
   tempo(v = 1) { this.pace = Math.min(3, Math.max(.5, v || 1)); this.round?.s && this.round.s.playbackRate.setTargetAtTime(this.rate(), this.a.currentTime, .5); }

@@ -3,11 +3,11 @@ import { cries } from '../mentor/owner.js';
 // The viduy over the korban, heard in full. The words are those of the Rambam (Maaseh HaKorbanos 3:14-15): the owner names what he did, says that he has done teshuvah, and that this is his kaparah.
 // On shelamim and a todah there is no viduy. He gives praise.
 const DID = {
-  'eating chelev': ['ואכלתי חלב בשגגה', 'I ate chelev by mistake'], 'eating blood': ['ואכלתי דם בשגגה', 'I ate blood by mistake'], 'using hekdesh': ['ונהניתי מן ההקדש בשגגה', 'I used hekdesh by mistake'], 'a false oath about money': ['ונשבעתי לשקר על ממון', 'I swore falsely about money'],
+  'eating chelev': ['ואכלתי חֵלֶב בשגגה', 'I ate forbidden fats by mistake'], 'eating blood': ['ואכלתי דם בשגגה', 'I ate blood by mistake'], 'using hekdesh': ['ונהניתי מן ההקדש בשגגה', 'I used something holy, which belonged to the Beis Hamikdash, by mistake'], 'a false oath about money': ['ונשבעתי לשקר על ממון', 'I swore falsely about money'],
   olah: ['ולא קיימתי מצות עשה', 'There was a mitzvah that I had to do, and I did not do it'],
 };
 const PRAISE = [['בואו שעריו בתודה, חצרותיו בתהילה', 'Come into His gates with thanks, into His courtyards with praise']];
-export const linesOf = def => ['shelamim', 'todah'].includes(def.type) ? PRAISE : [['חטאתי, עויתי, פשעתי', 'I have sinned, I have done wrong, I have rebelled'], DID[def.sin] || DID.olah, ['וחזרתי בתשובה לפניך, וזו כפרתי', 'I have come back to You in teshuvah, and this is my kaparah']];
+export const linesOf = def => ['shelamim', 'todah'].includes(def.type) ? PRAISE : [['חטאתי, עויתי, פשעתי', 'I have sinned, I have done wrong, I have rebelled'], DID[def.sin] || DID.olah, ['וחזרתי בתשובה לפניך, וזו כפרתי', 'I have repented and come back to You, and this is my atonement']];
 let at = null, sorry = 0, weeps = false; // where the owner stands, and how moved he is
 // Close to his face, down to his hands on its head, and back up to him.
 const near = v => at.g.position.clone().add({ x: -v[0] * at.s, y: v[1] * at.s, z: v[2] * at.s });
