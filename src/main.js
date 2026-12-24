@@ -136,7 +136,7 @@ const homeCam = q => { const a = -.13 + Math.sin(q * .05) * .2; return { pos: [-
 
 const v = new THREE.Vector3(), look = new THREE.Vector3();
 function step(dt) {
-  t += dt; const wasX = me.x, wasZ = me.z, live = mode === 'play' && !ui.modal && !help.open && !acting && !glide && !goral.on; ui.more(live && assur()); if (glide && !ui.modal && !help.open) follow(dt);
+  t += dt; const wasX = me.x, wasZ = me.z, live = mode === 'play' && !ui.modal && !help.open && !acting && !glide && !goral.on; ui.more(live && assur() && other); if (glide && !ui.modal && !help.open) follow(dt);
   if (live) {
     const zoneNow = phys.zone(me.x, me.z)?.id; if (pass.size) { if (!choice.role.enter.includes(zoneNow)) wentIn = true; else if (wentIn) { pass.clear(); wentIn = false; } }
     const c = pose ? { f: 0, s: 0 } : ctl.read(dt), back = mission?.step?.type === 'backout', want = Math.hypot(c.f, c.s) * (c.run && me.low < .3 ? 28 : 13.5) * pace() * (1 - .45 * me.low) * (me.sore > 0 ? .4 : 1); if (me.sore > 0) me.sore -= dt; me.v += (want - me.v) * Math.min(1, dt * 9); if (want === 0 && me.v < .3) me.v = 0;
@@ -151,7 +151,7 @@ function step(dt) {
   }
   if (me.up && !help.open) { me.vy -= 30 * dt; me.up = Math.max(0, me.up + me.vy * dt); if (!me.up) { const h = me.vy * me.vy / 60; me.vy = 0; sound.fx('thud', { vol: Math.min(1, .4 + h * .12) }); landed(h); } } if (!live) ctl.jump = false;
   me.low += ((live && ctl.low ? 1 : 0) - me.low) * Math.min(1, dt * 10); if (perf || mode !== 'play') ctl.low = false; const cb = document.getElementById('crouch'); if (cb.ariaPressed !== String(ctl.low)) cb.ariaPressed = String(ctl.low);
-  if ((airAt -= dt) < 0) { airAt = .8; sound.place(mode === 'play' ? AIR[phys.zone(me.x, me.z)?.id] || AIR.har : {}); }
+  if ((airAt -= dt) < 0) { airAt = .8; other = !!mission && live && deeds.here(phys.zone(me.x, me.z)?.id, high()).length > 0; sound.place(mode === 'play' ? AIR[phys.zone(me.x, me.z)?.id] || AIR.har : {}); }
   if (perf && !help.open) { // a scene plays by itself, and another press of the key hurries it along
     const p = perf, down = ctl.keys.has('KeyE') || ctl.keys.has('Space') || ctl.btn; if (!down) p.held = false; else if (!p.held) { if (p.rush != null) { p.spilt = p.rush; p.rush = null; p.held = true; ui.prompt(null); sound.fx('swish'); } else p.fast = true; }
     if (p.rush != null && !ui.modal) { p.rush += dt; const say = p.rush > 4.2 ? 'It is slowing down. Hurry!' : p.rush > 1.6 ? 'It is spilling on the floor!' : 'Catch it now!'; if (p.cry !== say) { p.cry = say; ui.beat(null); ui.beat(say); sound.fx('tick'); } if (p.rush > RUSH) { const f = p.fail; perf = act = pose = null; acting = 0; ui.beat(null); ui.prompt(null); document.body.classList.remove('scene'); f?.(); return; } } else if (p.rush == null) p.t += dt * (p.fast ? 3 : 1); const k = Math.min(1, p.t / p.len); actK = k; act = p.s; pose = p.z?.pose ? p.z.pose(k) || 'none' : p.s.anim || 'none';
@@ -232,7 +232,7 @@ function staged() {
   if (perf.shot !== s.i) { perf.shot = s.i; acts.eyeAt = null; perf.flip = !s.free && clear(s.look, s.from) < .75 && clear(s.look, s.other) > clear(s.look, s.from); } const p = perf.flip ? s.other : s.from, q = s.free ? 1 : clear(s.look, p); eyeFrom.copy(s.look).lerp(p, Math.max(.35, q)); const mix = s.i || calm ? 1 : Math.min(1, (perf.t + (perf.rush ?? perf.spilt ?? 0)) / .5), m = mix * mix * (3 - 2 * mix);
   if (m < 1 && perf.was) { eyeFrom.lerpVectors(perf.was, eyeFrom, m); eyeTo.lerpVectors(perf.wasTo, s.look, m); } else eyeTo.copy(s.look); cam.position.copy(eyeFrom); cam.lookAt(eyeTo); return true;
 }
-let side = 0, lift = 0, zoomTo = 6.6; const eyes = () => first || ctl.zoom < 2; // zoomed all the way in, the view is through his own eyes
+let other = false; let side = 0, lift = 0, zoomTo = 6.6; const eyes = () => first || ctl.zoom < 2; // zoomed all the way in, the view is through his own eyes
 function camera() {
   { const el = document.getElementById('sheet'), edge = innerWidth > 760 && el.classList.contains('edge'), low = mode === 'play' && !el.hidden && el.classList.contains('low') && !edge; side += ((!el.hidden && edge ? 195 : 0) - side) * (calm ? 1 : .12); const fov = goral.on && cam.aspect < 1 ? 98 : cam.aspect < .8 ? 80 : 66; if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); } lift += ((low ? Math.min(.36, el.offsetHeight / innerHeight * .62) : 0) - lift) * (calm ? 1 : .12); } // the view moves up so that a low panel does not cover the player
   const w = tour?.view || (tour ? tour.at : mode === 'home' ? homeCam(calm ? 0 : t) : null), wide = innerWidth > 760, open = document.body.classList.contains('sheeted') && (mode === 'home' || tour);
@@ -254,16 +254,16 @@ function camera() {
   const want = inside === 'heichal' && !w ? 1.02 : inside && !w ? .95 : roofed ? 1.5 : .92; post.exposure += (want - post.exposure) * (w ? 1 : .06); // eyes adjust under the roof
   if (bark) { cam.updateMatrixWorld(); v.copy(bark.p.position); v.y += 3.9 * scale; v.project(cam); const b = document.getElementById('bubble'), w = b.offsetWidth / 2 + 10; b.style.transform = `translate(${Math.max(10, Math.min(innerWidth - 2 * w + 10, (v.x + 1) / 2 * innerWidth - w + 10))}px,${Math.max(80, (1 - v.y) / 2 * innerHeight - b.offsetHeight - 8)}px)`; b.style.visibility = v.z > 1 ? 'hidden' : ''; }
   const e = document.getElementById('mark'); if (!guide.group.visible) { e.hidden = true; return; }
-  cam.updateMatrixWorld(); const m = guide.drop.position, q = v.copy(m).project(cam), behind = q.z > 1, mx = 1 - 70 / innerWidth, out = behind || Math.abs(q.x) > mx || Math.abs(q.y) > .9; let x = behind ? -Math.sign(q.x || 1) * mx : Math.max(-mx, Math.min(mx, q.x)), y = behind ? 0 : Math.max(-.5, Math.min(.72, q.y + .17));
+  cam.updateMatrixWorld(); const m = guide.drop.position, q = v.copy(m).project(cam), behind = q.z > 1, mx = 1 - 70 / innerWidth, out = behind || Math.abs(q.x) > mx || Math.abs(q.y) > .9; let x = behind ? -Math.sign(q.x || 1) * mx : Math.max(-mx, Math.min(mx, q.x)), y = behind ? 0 : Math.max(-.5, Math.min(innerWidth <= 760 ? 1 - 400 / innerHeight : .72, q.y + .17));
   e.hidden = false; e.style.transform = `translate(${(x + 1) / 2 * innerWidth}px,${(1 - y) / 2 * innerHeight}px)`; e.lastElementChild.textContent = `${Math.round(Math.hypot(m.x - me.x, m.z - me.z))} ${Math.round(Math.hypot(m.x - me.x, m.z - me.z)) === 1 ? 'amah' : 'amos'}`; e.firstElementChild.textContent = out ? (x < 0 ? '◀' : '▶') : '';
 }
 function size() { gl.setPixelRatio(ratio); gl.setSize(innerWidth, innerHeight, false); post.size(innerWidth, innerHeight, ratio); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < .8 ? 80 : 66; cam.updateProjectionMatrix(); }
 addEventListener('resize', size); size(); build(); newMission(); spawn();
 
-let last = 0, slow = 0;
+let last = 0, slow = 0, seen = 0;
 function frame(now) { const raw = (now - last) / 1000; last = now; post.time = calm ? 0 : t; const dt = Math.min(.05, raw); step(dt); camera(); post.render();
   // Slower machines step down one thing at a time: contact shadows, then glow, then sharpness.
-  if (++frames > 40 && raw < .5) { slow = slow * .95 + raw * .05; if (slow > .03 && frames % 90 === 0) { if (post.quality) post.quality--; else if (ratio > .8) ratio *= .82; else if (sun.shadow.mapSize.x > 1024) { sun.shadow.mapSize.setScalar(1024); sun.shadow.map?.dispose(); sun.shadow.map = null; } size(); } } }
+  frames++; if (mode !== 'play') { seen = 0; slow = 0; } else if (++seen > 60 && raw < .5) { slow = slow * .95 + raw * .05; if (slow > .03 && frames % 90 === 0) { if (post.quality) post.quality--; else if (ratio > .8) ratio *= .82; else if (sun.shadow.mapSize.x > 1024) { sun.shadow.mapSize.setScalar(1024); sun.shadow.map?.dispose(); sun.shadow.map = null; } size(); } } }
 const api = window.__game = { fire: () => fire, people, talkTo, folk: () => folk, walkers: () => walkers, perf: () => perf, acts, sheep: () => sheep, goral, day, fx: Object.assign(fx, { reset() { perf = act = pose = null; acting = 0; } }), choice, deeds, nav: () => nav, def: () => def, glide: () => glide, seed: v => { seed = v; drawMission(); build(); newMission(); spawn(); }, post, me, ctl, prefs, step, plan: () => plan, mission: () => mission, camera, tour(v) { tour = v && { view: v }; }, floor: (x, z) => phys.floor(x, z, 200, 0) ?? 0, render() { camera(); post.render(); }, stop() { gl.setAnimationLoop(null); }, info: gl.info };
 const boot = d => { if (d?.role && (d.role !== choice.role.id || d.seed !== seed)) { choice.role = ROLES.find(r => r.id === d.role); seed = d.seed; drawMission(); build(); newMission(); spawn(); } home(); if (d?.mission && d.mission.i >= 0) { mode = 'play'; document.body.dataset.mode = 'play'; ui.close(); Object.assign(me, d.me); me.eyeY = me.y; ctl.yaw = me.face = d.yaw; if (mission.load(d.mission)) { sheepAt = d.sheepAt; placeLamb(); } else { spawn(); mission.go(0); } ui.score(mission); dress(); } mats.ready.then(() => { document.getElementById('load').hidden = true; }); if (!location.hash.includes('still')) gl.setAnimationLoop(frame); };
 self.claude?.hot?.snapshot?.(() => ({ role: choice.role.id, seed, me: { x: me.x, y: me.y, z: me.z }, yaw: ctl.yaw, sheepAt, mission: mission?.save() }));

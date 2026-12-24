@@ -52,7 +52,7 @@ export class Mission {
     this.fines.push({ points: r.points, act: r.title }); this.ui.score(this); this.busy = true; this.ui.outcome(r, () => { this.busy = false; this.go(this.def.steps.length); });
   }
   talkAgain(s, done) { this.busy = true; this.fx.speak(s.talk.who, 'So, back to the korban.'); this.ui.ask(s.talk.who, `“So, back to the korban.” ${s.talk.text}`, [{ text: 'I will remember', go: done }], this.fx.easy() ? 'What he said will stay in the corner of your screen.' : s.talk.note); }
-  ready(p) { const s = this.step; return !!s && !this.busy && !!s.verb && near(p, this.spots[s.at]); }
+  ready(p) { const s = this.step; return !!s && !this.busy && !!s.verb && (near(p, this.spots[s.at]) || (this.spots[s.at].any && Math.hypot(p.x - this.plan.aims[s.aim].x, p.z - this.plan.aims[s.aim].z) < 4.4)); }
   // `press` is true while the action key is down. Short actions fire once; longer ones fill a ring.
   tick(p, yaw, dt, moved, press) {
     const s = this.step, S = this.spots; if (!s || this.busy) return;
