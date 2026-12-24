@@ -1,13 +1,14 @@
 import { moked } from './moked.js';
 import { life } from './life.js';
 import { nightMission, effects } from './night.js';
+import { telaim, lechem, stones, more } from './chambers.js';
 import { scenes, shows, props } from './scenes.js';
 // Rooms of the Beis Hamikdash that the player can walk into. What is a guess, and what needs a rav, is in NOTES.md.
 const s = (book, at) => `https://www.sefaria.org/${book}.${at}`;
 export default {
-  id: 'rooms', missions: [nightMission], effects, scenes, shows, props,
+  id: 'rooms', missions: [nightMission, telaim, lechem, stones], effects: { ...effects, ...more }, scenes, shows, props,
   rooms: [{ building: 'sheini', place(p, prefs, w) { moked(p, prefs, w); torchlight(p, w); } }],
-  systems: [life, { id: 'rooms-torches', tick(dt, w) { if (w.def?.id !== 'moked-night') return; for (const id of ['east', 'west']) { const q = w.helper(id); if (!q?.g.userData.torch) continue; let t = q.g.userData.flame; if (!t) { t = q.g.userData.flame = props['rooms-torch'](); t.position.set(.72, 2.35, .5); q.g.add(t); } w.acts.reach(q.g, 'R', q.g.localToWorld(new w.THREE.Vector3(.72, 2.2, .5)), 1); } } }],
+  systems: [life, { id: 'rooms-torches', tick(dt, w) { if (!['moked-night', 'rooms-telaim'].includes(w.def?.id)) return; for (const id of ['east', 'west', 'torch']) { const q = w.helper(id); if (!q || id !== 'torch' && !q.g.userData.torch) continue; let t = q.g.userData.flame; if (!t) { t = q.g.userData.flame = props['rooms-torch'](); t.position.set(.72, 2.35, .5); q.g.add(t); } w.acts.reach(q.g, 'R', q.g.localToWorld(new w.THREE.Vector3(.72, 2.2, .5)), 1); } } }],
   sources: {
     mokedrooms: { ref: 'Middos 1:6; Rambam 5:10', status: 'read', say: 'Four chambers opened into the Beis HaMoked, two on the holy side and two not: the lambs in the southwest, the makers of the lechem hapanim in the southeast, the stones of the Mizbeach in the northeast, and the way down to the immersion in the northwest. Tamid 3:3 lists them differently.' },
     mokedline: { ref: 'Middos 1:6 with Rambam’s commentary', status: 'read', say: 'Something called pispasin showed where the holy half of the hall began. The Rambam explains it as a pattern set into the floor, and the Bartenura as the ends of beams.' },

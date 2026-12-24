@@ -17,14 +17,14 @@ const scenes = {
     root(a, c, k) { const dx = c.aim.x - a.S.x, dz = c.aim.z - a.S.z, l = Math.hypot(dx, dz) || 1, near = max(on(k, -1, .28, .05), on(k, .74, .95, .04)), d = l - (1.45 - .45 * near) * 1, t = part(k, 0, .06), w = Math.atan2(-dx, -dz); return { x: a.S.x + dx / l * d * t, z: a.S.z + dz / l * d * t, face: a.S.face + Math.atan2(sin(w - a.S.face), Math.cos(w - a.S.face)) * t }; },
     hands(a, c, k) { const w = sin(a.t * 26) * .1; return k > .93 && { L: a.B(.95 + w, 2.15 + w, -.35), R: a.B(.95 + w, 2.15 - w, .35), k: on(k, .935, 1.1, .02) }; },
     tick(a, c, k) { turnTaps(a, c, k); for (const [i, s, from, to] of [[0, 1, .07, .85], [1, -1, .14, .78]]) for (const [f, t] of [[from, from + .13], [to, to + .13]]) if (k > f && k < t) { const p = tap(a, c, s), o = open(k, s); palm(a, s > 0 ? 'R' : 'L', p.add(V(0, .05, 0)).addScaledVector(a.right, .1 * sin(o * 1.4) * s), V(0, -1, 0).addScaledVector(a.fwd, .3), a.fwd.clone().addScaledVector(a.right, -1.1 * o * s), on(k, f, t, .035), .6); }
-      a.at(.13, 'o1', () => a.sound.fx?.('tap', { vol: .5 })); a.at(.2, 'o2', () => a.sound.fx?.('tap', { vol: .5 })); a.at(.8, 'c1', () => a.sound.fx?.('tap', { vol: .5 })); a.at(.87, 'c2', () => a.sound.fx?.('tap', { vol: .5 }));
+      a.at(.13, 'o1', () => a.sound.fx?.('spout', { vol: .5 })); a.at(.2, 'o2', () => a.sound.fx?.('spout', { vol: .5 })); a.at(.8, 'c1', () => a.sound.fx?.('spout', { vol: .5 })); a.at(.87, 'c2', () => a.sound.fx?.('spout', { vol: .5 }));
       if (k > .94 && k < .985) for (const h of [a.L, a.R]) for (let i = 0; i < 2; i++) a.drop(h, V((Math.random() - .5) * 7, 1.5 + Math.random() * 3, (Math.random() - .5) * 7), WATER, .02 + Math.random() * .025, { life: .7 }); } },
   // The wheel of Ben Katin: he turns it hand over hand, and the Kiyor comes up out of the water.
   muchni: { len: 7.5, beats: [[.1, 'They hear the sound of the wood'], [.5, 'The Kiyor comes up out of the water']], shots: [[0, [-2.2, 3.7, -4.6], [1.5, 2.1, 1.1], { to: [-1.6, 3.4, -5] }], [.46, [-6.4, 4.6, 1.4], [1.9, 1.7, 2.3], { to: [-6.9, 4.2, 3.2] }]],
     root(a, c, k) { const t = part(k, 0, .08), p = c.spot || a.S; return { x: a.S.x + (p.x - a.S.x) * t, z: a.S.z + (p.z - a.S.z) * t, face: a.S.face + Math.atan2(sin(PI / 2 - a.S.face), Math.cos(PI / 2 - a.S.face)) * t }; },
     limbs(b, k, t, q) { const w = on(k, .08, .92, .05) * q; b.spine.rotation.z -= (.16 + .14 * sin(k * 46)) * w; b.lL.rotation.z += .2 * w; b.lR.rotation.z -= .25 * w; },
     tick(a, c, k) { if (!K?.wheel) return; K.up = part(k, .1, .9); const ang = K.up * 11; for (const [i, s] of [[0, 'L'], [1, 'R']]) { const r = (ang * .8 / (PI / 2) + i * .5) % 1, th = .75 - 1.5 * r, p = K.hub.clone().add(V(Math.cos(th) * 1.08, sin(th) * 1.08, i ? -.14 : .16)); palm(a, s, p, V(-Math.cos(th), -sin(th), 0), V(-.5, .3, 0), on(k, .06, .93, .04) * (.45 + .55 * on(r, .04, .96, .12)), .8); }
-      if (k > .1 && k < .9 && a.t > (a.trickle || 0)) { a.trickle = a.t + .52; a.sound.fx?.('logs', { vol: .5, rate: .7 }); } if (k > .35 && k < .97) a.sound.water?.(); } },
+      if (k > .1 && k < .9) a.sound.hold?.('woodwheel', .9); if (k > .35 && k < .97) a.sound.water?.(); } },
 };
 const shows = {
   // The kohen holds each hand on its foot, and the water runs over both together.
@@ -64,5 +64,5 @@ const system = { id: 'kiyor', start(w) { W = w; w.on('build', () => { W = w; mak
   tick(dt, w) { W = w; if (!K) { if (w.plan) make(w); return; } const name = w.acts.name; if (name !== 'kiyor' && K.taps.list.some(t => t.o)) { K.taps.list.forEach(t => { t.o = 0; }); setTaps(); }
     if (!K.wheel) return; const s = w.def?.steps, m = w.mission, i = s ? s.findIndex(q => q.show === 'muchni') : -1; let want = 1; if (m && i >= 0) want = m.i > i ? 1 : 0; else if (m && !s?.some(q => q.show === 'kiyor') && night(w.hour)) want = 0;
     if (name === 'muchni') return lift(K.up); if (K.want === undefined || K.def !== w.def || i >= 0) { K.want = want; K.up = want; K.def = w.def; lift(want); return; }
-    if (K.up !== want) { const near = Math.hypot(w.me.x - K.hub.x, w.me.z - K.hub.z); K.up = near > 60 ? want : K.up < want ? min(want, K.up + dt / 7) : max(want, K.up - dt / 7); if (near < 60 && w.clock !== 0 && (K.beat = (K.beat || 0) - dt) < 0) { K.beat = .55; w.sound?.fx?.('logs', { vol: .5, rate: .7, far: near }); } lift(ease(K.up)); } } };
+    if (K.up !== want) { const near = Math.hypot(w.me.x - K.hub.x, w.me.z - K.hub.z); K.up = near > 60 ? want : K.up < want ? min(want, K.up + dt / 7) : max(want, K.up - dt / 7); if (near < 60) w.sound?.hold?.('woodwheel', .5 / (1 + near / 9)); lift(ease(K.up)); } } };
 export default { id: 'kiyor', scenes, shows, systems: [system] };

@@ -1,9 +1,9 @@
 import { T } from '../days/kit.js';
 import { animal, trot } from '../../engine/actors.js';
 // The two goats and the bull, with what this day needs from them: a way to walk, a head that bends under his hands, and the red wool. They face +x like everybody else.
-const HEAD = { goat: [.06, .16], bull: [.1, .22] };
+const HEAD = { goat: [.06, .16], bull: [.1, .22], ram: [.06, .16], lamb: [.06, .14] };
 export function beast(kind, s, i = 0) {
-  const g = animal(kind, s, 0), u = g.userData, bones = u.bones, big = kind === 'bull', [cx, cy] = HEAD[kind]; u.phase = 3 + i * 11.3; // the two goats look the same, and don't move at the same moment
+  const g = animal(kind, s, kind === 'goat' ? 0 : i), u = g.userData, bones = u.bones, big = kind === 'bull', [cx, cy] = HEAD[kind]; u.phase = 3 + i * 11.3; // the two goats look the same, and don't move at the same moment
   const f = { g, bones, kind, k: 0, path: [], speed: 4, turn: 0, low: 0, then: null,
     put(x, y, z, turn) { g.position.set(x, y, z); if (turn != null) f.turn = g.rotation.y = turn; f.path = []; return f; },
     crown: () => bones[2].localToWorld(new T.Vector3(cx, cy, 0)), // the top of the head, between the horns

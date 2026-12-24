@@ -8,7 +8,7 @@ const from = (name, book) => (c, h) => [`${name} ${c}:${h}`, sef(book, c, String
 export const R = { // the Rambam
   tem: from('Rambam, Temidin Umusafin', 'Mishneh Torah, Daily Offerings and Additional Offerings'), pes: from('Rambam, Korban Pesach', 'Mishneh Torah, Paschal Offering'), yk: from('Rambam, Avodas Yom Hakippurim', 'Mishneh Torah, Service on the Day of Atonement'),
   klei: from('Rambam, Klei Hamikdash', 'Mishneh Torah, Vessels of the Sanctuary and Those Who Serve Therein'), lulav: from('Rambam, Shofar Sukkah Velulav', 'Mishneh Torah, Shofar, Sukkah and Lulav'), beis: from('Rambam, Beis Habechirah', 'Mishneh Torah, The Chosen Temple'), bias: from('Rambam, Bias Hamikdash', 'Mishneh Torah, Admission into the Sanctuary'), psul: from('Rambam, Pesulei Hamukdashin', 'Mishneh Torah, Sacrifices Rendered Unfit') };
-export const M = { pes: from('Mishnah Pesachim', 'Mishnah Pesachim'), yoma: from('Mishnah Yoma', 'Mishnah Yoma'), suk: from('Mishnah Sukkah', 'Mishnah Sukkah'), shek: from('Mishnah Shekalim', 'Mishnah Shekalim'), tam: from('Mishnah Tamid', 'Mishnah Tamid'), zev: from('Mishnah Zevachim', 'Mishnah Zevachim') };
+export const M = { pes: from('Mishnah Pesachim', 'Mishnah Pesachim'), yoma: from('Mishnah Yoma', 'Mishnah Yoma'), suk: from('Mishnah Sukkah', 'Mishnah Sukkah'), shek: from('Mishnah Shekalim', 'Mishnah Shekalim'), tam: from('Mishnah Tamid', 'Mishnah Tamid'), zev: from('Mishnah Zevachim', 'Mishnah Zevachim'), mid: from('Mishnah Middos', 'Mishnah Middot') };
 export const G = (book, daf) => [`${book} ${daf}`, `https://www.sefaria.org/${book}.${daf}`];
 
 // ---- steps

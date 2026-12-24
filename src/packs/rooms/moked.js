@@ -33,7 +33,8 @@ export function moked(p, prefs, w) {
   // Lishkas HaTelaim, in the southwest: a fence, straw and a trough.
   B('cedar', -IN, -14.6, K + 1.5, K + 1.7, -9.5, -9.3); for (const x of [-IN + .1, -19.9, -17.3, -14.8]) B('cedar', x, x + .22, K, K + 1.9, -9.5, -9.28); B('cedar', -IN, -14.6, K + .7, K + .9, -9.5, -9.3); p.solid.push({ x0: X - IN, x1: X - 14.6, z0: -9.6, z1: -9.2, y0: K, y1: K + 1.9 }); B('cedar', -21.8, -18.6, K, K + .7, -6.1, -5.3); B('dark', -21.6, -18.8, K + .7, K + .71, -5.95, -5.45);
   // The makers of the lechem hapanim, in the southeast: a table, an oven and shelves.
-  B('cedar', 15.4, 19.8, K + 1.6, K + 1.8, -9.8, -8.2, { solid: 1 }); for (const x of [15.6, 19.3]) for (const z of [-9.7, -8.5]) B('cedar', x, x + .25, K, K + 1.6, z, z + .25); B('redstone', 18.6, IN, K, K + 2.6, -6.9, S, { solid: 1 }); B('dark', 19.8, 21.3, K + .5, K + 1.7, -6.94, -6.9); for (const y of [2.2, 3.6]) B('cedar', 13.2, 17.6, K + y, K + y + .15, -6, S);
+  B('cedar', 15.4, 19.8, K + 1.6, K + 1.8, -9.8, -8.2, { solid: 1 }); for (const x of [15.6, 19.3]) for (const z of [-9.7, -8.5]) B('cedar', x, x + .25, K, K + 1.6, z, z + .25); B('stone', 18.7, 22.4, K, K + .7, -7.1, S, { solid: 1 }); p.solid.push({ x0: X + 18.7, x1: X + 22.4, z0: -7.1, z1: S, y0: K, y1: K + 3.4 }); // the oven stands on it, and life.js draws it
+  for (const y of [.8, 2.2, 3.6]) B('cedar', 13.2, 17.6, K + y, K + y + .15, -6.1, S); B('cedar', 13.1, 13.2, K, K + 4.6, -6.1, S); B('cedar', 17.6, 17.7, K, K + 4.6, -6.1, S);
   // The stones of the Mizbeach that the kings of Greece defiled, put away in the northeast.
   for (const [x, y, z, a, b, c] of [[18.4, 0, -21.6, 2.4, 1.1, 1.6], [20.6, 0, -19.4, 1.5, 1.2, 2.2], [15.6, 0, -21.9, 1.9, .9, 1.4], [18.7, 1.1, -21.5, 1.7, .9, 1.3], [20.7, 1.2, -19, 1.2, .8, 1.4], [17.2, 0, -19.6, 1.3, .8, 1.2], [20.6, 0, -16.6, 1.4, 1, 1.5]]) B('marble', x, x + a, K + y, K + y + b, z, z + c, { solid: 1 });
   // ---- under the floor

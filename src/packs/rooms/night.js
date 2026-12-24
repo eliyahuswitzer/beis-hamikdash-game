@@ -12,7 +12,7 @@ export const nightMission = {
         const X = p.moked.x, K = p.levels.EK, EY = p.levels.EY, MID = 67.5;
         Object.assign(p.spots, { 'moked-memuneh': { x: X + 22, z: -25.7 }, 'moked-e1': { x: X - 7, z: -14.6, y: K }, 'moked-w1': { x: X + 2.4, z: -14.4, y: K }, 'moked-w2': { x: X + 9.8, z: -15.6, y: K }, 'moked-baker': { x: -5.6, z: MID + 15, y: EY }, 'moked-meet': { x: -9.6, z: MID + 12, r: 4.6 }, 'moked-torch': { x: X, z: 6, r: 3.2 } });
         p.aims['moked-meet'] = { x: -5, y: EY + 3, z: MID + 15 };
-        Object.assign(p.routes, { immerse: [...down(X, K), ...tunnel(X)], dress: [...back(tunnel(X)), ...back(down(X, K))] });
+        Object.assign(p.routes, { torch: [{ x: X, z: -6.4, near: 1.6 }, { x: X, z: 2, near: 2, door: true }], immerse: [...down(X, K), ...tunnel(X)], dress: [...back(tunnel(X)), ...back(down(X, K))] });
       },
       helpers: [{ id: 'memuneh', kind: 'kohen', at: 'moked-memuneh', face: 180, name: 'The memuneh', hidden: true }, { id: 'east', kind: 'kohen', at: 'moked-e1', face: 0, name: 'A Kohen of your beis av', hidden: true }, { id: 'west', kind: 'kohen', at: 'moked-w1', face: 0, name: 'A Kohen with a torch', hidden: true }, { id: 'west2', kind: 'kohen', at: 'moked-w2', face: 0, name: 'A Kohen of your beis av', hidden: true }, { id: 'baker', kind: 'kohen', at: 'moked-baker', face: 180, name: 'The maker of the chavitin', hidden: true }],
       steps: [

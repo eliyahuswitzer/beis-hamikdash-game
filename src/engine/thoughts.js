@@ -18,7 +18,7 @@ export class Thoughts {
   draw() { this.ui.thoughts(this.shown ? this.list : null, this.m?.thought, c => this.pick(c)); }
   // Every frame. `can` is false while a panel is open or a scene plays by itself.
   tick(m, me, can) {
-    const s = m?.step; let show = false; if (can && s) { const at = `${m.i} ${s.id} ${this.on.easy()} ${this.on.allowed()}`; if (this.m !== m || this.at !== at) { this.m = m; this.at = at; this.list = this.offer(m); this.shown = false; } show = !!this.list && m.soon(me); }
+    const s = m?.step; let show = false; if (can && s) { const at = `${m.i} ${s.id} ${this.on.easy()} ${this.on.allowed()}`; if (this.m !== m || this.at !== at) { this.m = m; this.at = at; this.list = this.offer(m); if (this.shown) { this.shown = false; this.draw(); } } show = !!this.list && m.soon(me); }
     if (show !== this.shown || (show && this.was !== m.thought)) { this.shown = show; this.was = m?.thought; this.draw(); }
   }
 }

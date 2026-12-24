@@ -47,7 +47,8 @@ export class Mission {
   // The turns still ahead of the player, ending at the target. When something is in the way of the next one, `nav` finds a way there first.
   route(p) {
     const rail = this.rail(p); if (rail) return rail;
-    const rest = this.ahead(p); if (!rest.length || !this.nav || this.nav.phys.under(p.x, p.z, p.y) != null) return rest; const q = rest[0], c = this.way; if (!c || c.q.x !== q.x || c.q.z !== q.z || Math.hypot(c.x - p.x, c.z - p.z) > 1.5) this.way = { q, x: p.x, z: p.z, pts: this.nav.path(p, q) }; while (this.way.pts.length && Math.hypot(this.way.pts[0].x - p.x, this.way.pts[0].z - p.z) < 1.2) this.way.pts.shift(); return [...this.way.pts, ...rest];
+    const rest = this.ahead(p); if (!rest.length || !this.nav || this.nav.phys.under(p.x, p.z, p.y) != null || (rest[0].door && Math.hypot(rest[0].x - p.x, rest[0].z - p.z) < 16)) return rest; // a turn with `door` leads through a door that is too narrow for nav
+    const q = rest[0], c = this.way; if (!c || c.q.x !== q.x || c.q.z !== q.z || Math.hypot(c.x - p.x, c.z - p.z) > 1.5) this.way = { q, x: p.x, z: p.z, pts: this.nav.path(p, q) }; while (this.way.pts.length && Math.hypot(this.way.pts[0].x - p.x, this.way.pts[0].z - p.z) < 1.2) this.way.pts.shift(); return [...this.way.pts, ...rest];
   }
   // The way along the sovev, which is one amah wide: up the ramp, over the small ramp, and around. Null when it is not needed.
   rail(p) {
@@ -78,7 +79,7 @@ export class Mission {
   // Some steps end with a talk or a choice. A wrong thought costs that step; what it does to the korban is settled later.
   close() {
     const s = this.step; if (!s.talk && !s.choices) return this.finish(); this.busy = true; const end = spilt => { this.busy = false; if (s.mind) this.mind(s); this.finish(this.spill(spilt)); }, done = skip => s.perform && !skip ? this.fx.perform(s, end, () => this.tooLate()) : end(); // the thought comes first, and then the player sees himself do it
-    if (s.talk) return this.fx.speak(s.talk.who, s.talk.text), this.ui.ask(s.talk.who, s.talk.text, [{ text: 'I will remember', go: () => { this.fx.think('I will remember'); done(); } }, ...(s.talk.geo && !this.met ? [{ text: 'Play Jewish geography', go: () => { this.met = true; this.fx.geo(s.talk, () => this.talkAgain(s, done)); } }] : [])], this.fx.easy() ? 'What he said will stay in the corner of your screen.' : s.talk.note);
+    if (s.talk) return this.fx.speak(s.talk.who, s.talk.text), this.ui.ask(s.talk.who, s.talk.text, [{ text: 'I will remember', go: () => { this.fx.think('I will remember'); done(); } }, ...this.asks(s, done)], this.fx.easy() ? 'What he said will stay in the corner of your screen.' : s.talk.note);
     if (s.mind) return done(); // what he has in mind he picked at the side, before he began
     const pick = c => { if (c.rule) { if (!this.fx.allowed()) { this.missed = true; this.ui.ask('Not like that', 'That would be assur, and it is turned off in your settings. Pick another.', s.choices.filter(o => !o.rule && !o.miss).map(o => ({ text: o.text, go: () => pick(o) }))); return; } }
       if (c.miss) { this.lost = true; return this.ui.ask('Not like that', c.miss, [{ text: 'Do it the right way', go: () => done() }]); }
@@ -93,14 +94,22 @@ export class Mission {
     const s = this.step; this.busy = false; this.wrongAt = this.i; this.results.push({ id: s.id, got: 0, of: s.points }); for (const q of this.results) q.hidden = false; const r = this.outcome = { stop: true, title: 'The blood spilled, and the korban is pasul', points: -50, lines: ['The dam hanefesh, the main blood that comes out at the shechitah, ran onto the floor before you held the bowl there. What drips afterward is dam hatamtzis, and it does not count.', 'Gathering the blood up from the floor does not help.', 'Next time, have the bowl ready.'], src: LATE };
     this.fx.emit?.('settled'); this.fine(r.points, r.title, r.src); this.busy = true; this.ui.outcome(r, () => { this.busy = false; this.go(this.def.steps.length); });
   }
-  talkAgain(s, done) { this.busy = true; this.fx.speak(s.talk.who, 'So, back to the korban.'); this.ui.ask(s.talk.who, `“So, back to the korban.” ${s.talk.text}`, [{ text: 'I will remember', go: () => { this.fx.think('I will remember'); done(); } }], this.fx.easy() ? 'What he said will stay in the corner of your screen.' : s.talk.note); }
+  talkAgain(s, done) { this.busy = true; this.fx.speak(s.talk.who, 'So, back to the korban.'); this.ui.ask(s.talk.who, `“So, back to the korban.” ${s.talk.text}`, [{ text: 'I will remember', go: () => { this.fx.think('I will remember'); done(); } }, ...this.asks(s, done)], this.fx.easy() ? 'What he said will stay in the corner of your screen.' : s.talk.note); }
+  // What else he can talk about with the owner, each of them once.
+  asks(s, done) {
+    const back = () => this.talkAgain(s, done), list = [], asked = this.kind?.has('asked');
+    if (s.talk.story && !asked) list.push({ text: s.talk.story, go: () => { (this.kind ||= new Set()).add('asked'); this.fx.ask(s.talk, back); } });
+    if (s.talk.geo && !this.met) list.push({ text: 'Play Jewish geography', go: () => { this.met = true; this.fx.geo(s.talk, back); } });
+    return list;
+  }
   // At the corners he may also go to one whose turn hasn't come.
   early(p) { const s = this.step; return s?.corner == null ? -1 : this.order.findIndex((c, i) => i > s.corner && near(p, this.spots[`corner${c}`])); }
   ready(p) { const s = this.step; return !!s && !this.busy && !!s.verb && (this.early(p) > 0 || near(p, this.spots[s.at]) || (this.spots[s.at].any && Math.hypot(p.x - this.plan.aims[s.aim].x, p.z - this.plan.aims[s.aim].z) < 4.4)); }
   // Close enough to the next action to be thinking about it.
   soon(p) { const s = this.step, q = s && this.spots[s.at], o = s?.show === 'throwBlood' && s.at === 'neCorner' && !this.flags.has('swap') && this.spots.swCorner; return this.ready(p) || (!!o && near(p, { ...o, r: o.r + 3 })) || (!!q && (q.y == null || p.y == null || Math.abs(p.y - q.y) < 2.4) && Math.hypot(p.x - q.x, p.z - q.z) < (q.r || 2) + 5); }
+  script(s) { this.busy = true; this.fx.pose(null); this.fx.script(s).then(left => { if (left || this.step?.id !== s.id || !this.fx.running(this)) return; this.busy = false; this.close(); }); }
   act(s) {
-    if (s.face) this.fx.face(s.face);
+    if (s.face) this.fx.face(s.face); if (s.script) return this.script(s);
       if ((s.show || s.anim) && s.hold) { this.busy = true; this.fx.perform(s, spilt => { this.busy = false; if (spilt > 1.6) this.finish(this.spill(spilt)); else this.close(); }, () => this.tooLate()); } else this.close(); // one press, and the player sees himself do it
   }
   // `press` is true while the action key is down. Short actions fire once; longer ones fill a ring.
@@ -115,6 +124,7 @@ export class Mission {
     else if (s.type === 'gate' || s.type === 'exit') { if (s.via && near(p, S[s.via])) this.seenVia = true; const l = near(p, S[s.at]), w = near(p, S[s.wrongAt]); if (l || w) { if (w || (s.via && !this.seenVia)) this.missed = true; this.finish(); } }
     else if (s.type === 'reach') { if (near(p, S[s.at])) this.finish(); }
     else if (s.type === 'game') { if (!s.at || near(p, S[s.at])) { this.busy = true; this.fx.game(s.game).then(r => { this.busy = false; if (r.part < (s.pass ?? 0)) this.missed = true; this.finish(r.say, r.part); }); } }
+    else if (s.type === 'watch' && s.script) { if (near(p, S[s.at])) this.script(s); }
     else if (s.type === 'watch' && s.show) { if (near(p, S[s.at])) { this.busy = true; if (s.during) this.ui.say(s.during, s.src || s.source); this.fx.perform(s, () => { this.busy = false; this.finish(); }); } }
     else if (s.type === 'watch') { if (near(p, S[s.at])) { this.wait += dt; if (!this.told) { this.told = true; if (!s.quiet) this.fx.run('rise'); if (s.aim) this.fx.turn?.(s.aim); this.ui.say(s.during, s.src || s.source); } } if (this.wait > s.seconds) this.finish(); }
     else if (s.type === 'backout') { if (moved && p.x < S[s.at].x && Math.sin(yaw) < -.2 && moved.x > 0) this.turned += moved.x; if (near(p, S[s.at])) { if (this.turned > 3) this.missed = true; this.finish(); } }
