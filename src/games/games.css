@@ -13,6 +13,6 @@
 .g-card i{height:7px;border-radius:4px;background:linear-gradient(var(--tech),var(--tech)) 0/calc(var(--v,1)*100%) 100% no-repeat,#dfe5f2}.g-card.low i{background:linear-gradient(var(--red),var(--red)) 0/calc(var(--v,1)*100%) 100% no-repeat,#dfe5f2}
 @media(max-width:760px){.g-card{top:150px;font-size:18px}}
 @media(max-height:480px){.g-card{top:66px}.g-meter{top:66px}.g-track{top:66px;bottom:120px}}
-/* four pens */
+/* a game drawn on a flat page */
 .g-page{position:absolute;inset:0;background:#e9ddc0;display:block;width:100%;height:100%}
 .driven #note,.driven #score{display:none!important}.driven #toast{top:auto;bottom:210px;left:50%;right:auto;transform:translateX(-50%)}
