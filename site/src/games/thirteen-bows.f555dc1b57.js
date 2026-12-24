@@ -1,0 +1,34 @@
+// Thirteen breaches in the soreg were repaired, and people bowed at each one. The player finds them by the newer wood, and plans a short way around.
+import { ease, lie, sefaria, looks, pads as makePads, deck } from './kit.js';
+export const SRC = { soreg: ['Mishnah Middos 2:3', sefaria('Mishnah_Middot', '2.3')], bows: ['Mishnah Shekalim 6:1-3', sefaria('Mishnah_Shekalim', '6.1-3')] };
+const SAID = [{ id: 'thirteen-bows-1', text: 'My grandfather’s grandfather carried the wood for this one. He carried it twice, because he measured it once.' }, { id: 'thirteen-bows-2', text: 'Which way around are you going? Everybody has an opinion.' }, { id: 'thirteen-bows-3', text: 'I lost count at nine. I am starting again.' }, { id: 'thirteen-bows-4', text: 'They broke it, and we fixed it, and here we are.' }];
+// The shortest way to visit points on a ring, starting at `s`: he always holds one stretch of the ring, so it is enough to know its two ends and where he stands.
+export function shortest(points, s, ring) {
+  const p = points.map(v => ((v - s) % ring + ring) % ring).sort((a, b) => a - b), n = p.length; let best = Infinity;
+  for (let right = 0; right <= n; right++) { const a = right ? p[right - 1] : 0, b = right < n ? ring - p[right] : 0; best = Math.min(best, a + b + Math.min(a, b)); } return best;
+}
+export default {
+  id: 'thirteen-bows', music: 'puzzle', name: 'Thirteen bows', what: 'Find the thirteen repaired places in the soreg, and bow at each', goal: 'Find the newer wood in the soreg', kind: 'puzzle', role: 'yisrael',
+  start(api) {
+    looks(api); const marks = api.plan.lattices.filter(l => l.kind === 'new').map(l => l.axis === 'z' ? { x: l.at, z: (l.a + l.b) / 2, side: l.at > 0 ? 'e' : 'w' } : { x: (l.a + l.b) / 2, z: l.at, side: l.at > 0 ? 's' : 'n' }), xs = api.plan.lattices.filter(l => l.axis === 'z').map(l => l.at), zs = api.plan.lattices.filter(l => l.axis === 'x').map(l => l.at);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), W = x1 - x0, H = z1 - z0, ring = 2 * (W + H), at = m => ({ n: m.x - x0, e: W + m.z - z0, s: W + H + x1 - m.x, w: 2 * W + H + z1 - m.z })[m.side], from = { x: x1 + 9, z: 67.5 }, par = shortest(marks.map(at), at({ ...from, side: 'e' }), ring), said = deck(SAID, api.rand);
+    let n = 0, walked = 0, last = null, bowing = 0, near = null, extra = false, story = false, on = false, nod = 0, over = false; const D = Math.PI;
+    api.put(from.x, from.z, D / 2); const wood = { x: 126, z: z0 }, elder = api.person('man', 7, { x: wood.x, z: z0 - 3.4, face: D }), folk = [[x1 + 5, 108], [40, z1 + 6], [x0 - 6, 70], [-60, z0 - 7]].map(([x, z], i) => ({ f: api.person('man', i * 3 + 1, { x, z, face: 0 }), told: false }));
+    makePads(api, [{ id: 'which', text: 'Show me the nearest', key: 'KeyH', side: 'hint', press: () => { const m = left().sort((a, b) => Math.hypot(a.x - api.me.x, a.z - api.me.z) - Math.hypot(b.x - api.me.x, b.z - api.me.z))[0]; if (m && on) { api.arrow({ x: m.x, z: m.z, r: 5 }); shown = 5; } } }]); let shown = 0; const left = () => marks.filter(m => !m.done);
+    api.ask('Thirteen bows', 'Greek kings broke through the soreg in thirteen places. The breaches were repaired, and it was decided to bow facing each one. The newer wood is lighter. Find all thirteen, and choose a short way around.', [{ text: 'Begin', go: () => { on = true; } }], 'Nobody is timing you. This is a walk of thanks. Only the length of your way counts. We don’t know where along the soreg the breaches were, so these places are a guess.', [SRC.soreg, SRC.bows]);
+    function bow(p, then) { bowing = 2; api.walk(false); api.button(null); near = null; api.put(api.me.x, api.me.z, Math.atan2(-(p.x - api.me.x), -(p.z - api.me.z))); api.pose('bow', 1); api.fx('cloth', { vol: .6 }); bow.then = then; }
+    function ask() { story = true; elder.act(null); lie(elder, 0); elder.face(D * .5); api.ask('A man from the house of Rabban Gamliel', 'Thirteen? In our family we bow fourteen times. The last is here, facing the wood store. We have it from our fathers that the Aron was hidden there. Where exactly? Nobody will tell you that, and I am not going to be the first.', [{ text: 'Bow there with him', go: () => bow(wood, () => { extra = true; api.fx('chime'); api.say('The fourteenth bow.', [SRC.bows]); }) }, { text: 'Thank him and go on', go() {} }], null, SRC.bows); }
+    function tick(dt) {
+      const me = api.me; if (over || !on) return; if (bowing > 0) { bowing -= dt; if (bowing < .5) api.pose('bow', 0); if (bowing <= 0) { api.pose(null); api.walk(true); last = null; bow.then(); } return; }
+      if (last) { const d = Math.hypot(me.x - last.x, me.z - last.z); if (d < 6) walked += d; } last = { x: me.x, z: me.z }; if (shown > 0 && (shown -= dt) <= 0) api.arrow(null);
+      nod += dt; if (!story) { const k = nod % 9; elder.act(k < 4 ? 'bow' : null); lie(elder, ease(k / .7) * (1 - ease((k - 4) / .9))); } for (const q of folk) if (!q.told && Math.hypot(q.f.x - me.x, q.f.z - me.z) < 9) { q.told = true; q.f.face(Math.atan2(-(me.x - q.f.x), -(me.z - q.f.z))); q.f.say(said().text); }
+      const m = marks.find(q => !q.done && Math.hypot(Math.max(0, Math.abs((q.side === 'n' || q.side === 's' ? me.x - q.x : me.z - q.z)) - 3), q.side === 'n' || q.side === 's' ? me.z - q.z : me.x - q.x) < 4.5), e = !extra && !story && Math.hypot(elder.x - me.x, elder.z - me.z) < 5, now = m || (e ? elder : extra || !story ? null : Math.hypot(wood.x - me.x, z0 - me.z) < 5 ? wood : null);
+      if (now !== near) { near = now; if (!now) api.button(null); else if (now === elder) api.button('Ask him why he bows here', ask); else if (now === wood) api.button('Bow facing the wood store', () => bow(wood, () => { extra = true; api.fx('chime'); api.say('The fourteenth bow.', [SRC.bows]); })); else api.button('Bow here', () => { m.done = true; api.arrow(null); shown = 0; bow(m, () => { n++; api.fx('chime', { vol: .5 }); if (n === marks.length) end(); }); }); }
+      api.banner('Thirteen bows', `${n} of ${marks.length}. You walked ${Math.round(walked)} amos`);
+    }
+    function end() {
+      over = true; api.button(null); const k = walked / par, medal = k <= 1.1 ? 'gold' : k <= 1.35 ? 'silver' : 'bronze'; api.finish({ medal, title: 'Thirteen bows', lines: [`You walked ${Math.round(walked)} amos. A short way around is about ${Math.round(par)}.`, extra ? 'And you found the fourteenth, the one that only two families bowed.' : 'Two families bowed fourteen times. Somebody on the north side knows why.', 'Another opinion counts the thirteen bows toward the thirteen gates of the Azarah.'], src: [SRC.soreg, SRC.bows], score: Math.round(walked), lower: true, show: `${Math.round(walked)} amos` });
+    }
+    return { tick, debug: () => ({ n, walked, par, near: !!near, elder: [elder.x, elder.z], extra, left: left().map(m => [m.x, m.z, m.side]), ends: [x0, x1, z0, z1] }) };
+  },
+};
