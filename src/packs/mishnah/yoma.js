@@ -5,11 +5,106 @@
 const SEED = 1;
 // What a line shows, from one mission. of('yk-bull')('lots', 0, .5) is half of the scene of that step. of('yk-bull').look('lots', place, from, to, up) looks at a place while the step waits: `up` is how much higher than the place, or [east, up, south] from it.
 const of = mission => { const at = (step, more) => ({ mission, seed: SEED, step, ...more }), f = (step, a, b) => at(step, { part: [a, b] }); f.look = (step, place, from, to, up = 0) => at(step, { view: { at: place, from, to, look: Array.isArray(up) ? up : [0, up, 0] } }); return f; };
-const scene = of('yk-bull'), look = scene.look, blood = of('yk-blood'), goat = of('yk-goat'), lead = of('yk-lead'), end = of('yk-end');
+const scene = of('yk-bull'), look = scene.look, blood = of('yk-blood'), goat = of('yk-goat'), lead = of('yk-lead'), end = of('yk-end'), week = of('yk-week'), night = of('yk-night');
 const OUTSIDE = 'He is behind the paroches. The film stays outside.';
 const ORDER = 'The order of the words is a machlokes. This mishnah says “avisi, pashati, chatasi”. The game follows the Rambam, who has “chatasi, avisi, pashati”.';
 export default { name: 'Yoma', sefaria: 'Mishnah_Yoma', chapters: {
+  1: {
+    1: [
+      { he: 'שבעת ימים קודם יום הכפורים מפרישין כהן גדול.', en: 'Seven days before Yom Kippur they separate the Kohen Gadol', say: 'His son in the film is our own idea.', ...week('bye', 0, 1) },
+      { he: 'מביתו ללשכת פלהדרין', en: 'from his house, to Lishkas Palhedrin,', say: 'This was his room in the Beis Hamikdash.', game: 'The Rambam puts it in the north. What stood in the room is our guess.', ...week.look('sub', 'yk-floor', [-10, 6.5, 6.5], [-9, 5, 5.5], 2) },
+      { he: 'ומתקינין לו כהן אחר תחתיו שמא יארע בו פסול.', en: 'and prepare another kohen in his place, in case he becomes pasul.', say: 'If he becomes tamei, for example, the other one goes on from where he stopped (Rambam 1:3).', ...week('sub', 0, 1) },
+      { he: "רבי יהודה אומר אף אשה אחרת מתקינין לו. שמא תמות אשתו. שנאמר (ויקרא טז, ו) וכפר בעדו ובעד ביתו. ביתו זו אשתו.", en: 'Rabbi Yehuda says: they also prepare another wife for him, in case his wife dies. Because it says: “and he will atone for himself and for his house.” His house is his wife.', say: 'So on Yom Kippur the Kohen Gadol has to be married.' },
+      { he: 'אמרו לו אם כן אין לדבר סוף:', en: 'They said to him: if so, there is no end to it.', say: 'The other wife could die too. Becoming tamei is common, and a sudden death is not (Bartenura). The halacha follows them.' },
+    ],
+    2: [
+      { he: 'כל שבעת הימים הוא זורק את הדם.', en: 'All seven days he throws the blood,', say: 'The blood of the tamid. He practices, so that on Yom Kippur he will be used to it.', ...night('zerika', 0, 1) },
+      { he: 'ומקטיר את הקטורת.', en: 'offers the ketores,', ...week('ketores', 0, 1) },
+      { he: 'ומטיב את הנרות', en: 'prepares the lamps,', say: 'He takes out the ash of the wicks that went out (Bartenura).', game: 'The film shows the lighting.', ...end('lamps', 0, 1) },
+      { he: 'ומקריב את הראש ואת הרגל.', en: 'and offers the head and the leg.', say: 'These are the first limbs of the tamid that are brought up to the fire.', ...week('burn', 0, 1) },
+      { he: 'ושאר כל הימים אם רצה להקריב מקריב.', en: 'On all other days, if he wants to offer, he offers.', ...week.look('burn', 'fire', [24, 14, 26], [32, 19, 30]) },
+      { he: 'שכהן גדול מקריב חלק בראש. ונוטל חלק בראש:', en: 'Because the Kohen Gadol is first to offer a part, and first to take a part.', say: 'He may choose any korban to offer, and he chooses his portion before the others (Bartenura).' },
+    ],
+    3: [
+      { he: 'מסרו לו זקנים מזקני בית דין וקורין לפניו בסדר היום.', en: 'They gave him elders from the elders of beis din, who read before him the order of the day.', say: 'That is parshas Acharei Mos (Bartenura).', ...week.look('elder', 'yk-elderAt', [-9, 4.4, 5], [-6.6, 3.6, 3.6], 1.8) },
+      { he: 'ואומרים לו אישי כהן גדול. קרא אתה בפיך שמא שכחת. או שמא לא למדת.', en: 'They say to him: “My master, Kohen Gadol, read it with your own mouth. Perhaps you forgot, or perhaps you never learned it.”', say: 'In the second Beis Hamikdash some became Kohen Gadol through the government, and not because they were fit for it (Bartenura).', ...week('elder', 0, 1) },
+      { he: 'ערב יום כפורים שחרית מעמידין אותו בשער מזרח.', en: 'On the morning before Yom Kippur they stand him at the eastern gate,', game: 'The mishnah doesn’t say which eastern gate. The film shows Ezras Nashim.', ...week.look('parade', 'yk-parade', [-19, 8, 9], [-14, 6, 6.5], 1) },
+      { he: 'ומעבירין לפניו פרים ואילים וכבשים. כדי שיהא מכיר ורגיל בעבודה:', en: 'and lead bulls, rams and lambs past him, so that he will know the avodah and be used to it.', say: 'Looking at the animals, he thinks over the halachos of the day (Bartenura).', game: 'How many animals there were is our guess.', ...week('parade', 0, 1) },
+    ],
+    4: [
+      { he: 'כל שבעת הימים לא היו מונעין ממנו מאכל ומשתה.', en: 'All seven days they did not hold back food or drink from him.', ...night.look('eat', 'yk-elderAt', [-9, 4.4, 5], [-6.6, 3.6, 3.6], 1.8) },
+      { he: 'ערב יום הכפורים עם חשיכה לא היו מניחים אותו לאכול הרבה. מפני שהמאכל מביא את השינה:', en: 'On the day before Yom Kippur, toward dark, they did not let him eat much, because food brings sleep.', say: 'And that night he may not sleep.', ...night('eat', 0, 1) },
+    ],
+    5: [
+      { he: 'מסרוהו זקני בית דין לזקני כהונה.', en: 'The elders of beis din handed him over to the elders of the kehunah.', say: 'They teach him how to take the ketores in his hands, which is a difficult avodah (Bartenura).', ...night.look('oath', 'yk-oathAt', [-9, 4.6, 4.6], [-7, 3.8, 3.4], 1.8) },
+      { he: 'והעלוהו לעליית בית אבטינס.', en: 'They took him up to the upper room of Beis Avtinas,', say: 'Here the ketores was made.', game: 'What stood in the room is our guess.', ...night.look('oath', 'yk-lesson', [7, 4.6, 4], [5, 3.6, 3], [-3, 1.6, 0]) },
+      { he: 'והשביעוהו ונפטרו והלכו להם.', en: 'made him swear, and left him and went away.', say: 'The Tzedokim said that the ketores should be put on the coals outside the paroches. They were afraid that he might secretly be one of them (Rambam 1:7).', ...night.look('oath', 'yk-oathAt', [-6, 3.8, -4.6], [-4.8, 3.2, -3.6], 1.9) },
+      { he: 'ואמרו לו אישי כהן גדול. אנו שלוחי בית דין. ואתה שלוחנו ושליח בית דין', en: 'This is what they said to him: “My master, Kohen Gadol, we are the messengers of beis din, and you are our messenger and the messenger of beis din.', ...night('oath', 0, .25) },
+      { he: 'משביעין אנו עליך במי ששכן שמו בבית הזה. שלא תשנה דבר מכל מה שאמרנו לך.', en: 'We make you swear by Him who rested His Name in this house, that you will not change anything of all that we told you.”', ...night('oath', .25, .5) },
+      { he: 'הוא פורש ובוכה והן פורשין ובוכין:', en: 'He turns aside and cries, and they turn aside and cry.', say: 'He cries because they suspected him. They cry because perhaps they suspected a man who did nothing wrong.', ...night('oath', .5, 1) },
+    ],
+    6: [
+      { he: 'אם היה חכם דורש ואם לאו תלמידי חכמים דורשין לפניו.', en: 'If he was a chacham, he teaches. If not, talmidei chachamim teach before him.', say: 'All night long, so that he won’t fall asleep.', ...night.look('book', 'yk-floor', [-7, 6, 5.5], [-5, 4.6, 4], 2) },
+      { he: 'ואם רגיל לקרות קורא. ואם לאו קורין לפניו.', en: 'If he is used to reading, he reads. If not, they read before him.', ...night.look('book', 'yk-table', [-6.4, 4.6, 5], [-5, 3.8, 4], [.6, 1.8, -.6]) },
+      { he: 'ובמה קורין לפניו. באיוב ובעזרא ובדברי הימים.', en: 'And what do they read before him? Iyov, Ezra and Divrei Hayamim.', say: 'These draw the heart of the listener, so that sleep doesn’t catch him (Bartenura).', ...night.look('book', 'yk-table', [-3.6, 4, 3.4], [-2.4, 3.2, 2.2], [0, 1.4, -2.6]) },
+      { he: 'זכריה בן קבוטל אומר. פעמים הרבה קריתי לפניו בדניאל:', en: 'Zecharyah ben Kevutal says: “Many times I read before him from Daniel.”' },
+    ],
+    7: [
+      { he: 'בקש להתנמנם. פרחי כהונה מכין לפניו באצבע צרדה.', en: 'If he began to doze, young kohanim snap their fingers before him.', say: 'The thumb with the finger beside it (Rashi, Bartenura), or with the middle finger (Rambam, on this mishnah).', game: 'The Rambam’s Mishneh Torah has young Leviim. The film shows young kohanim, but not yet how they snap.', ...night.look('awake', 'yk-floor', [6, 4.6, 5], [4.6, 3.6, 3.8], 2) },
+      { he: 'ואומרים לו אישי כהן גדול עמוד והפג אחת על הרצפה.', en: 'They say to him: “My master, Kohen Gadol, stand up, and drive it away once on the floor!”', say: 'The floor is stone, and cold feet drive away sleep (Bartenura).', ...night.look('awake', 'yk-floor', [3.4, 2.6, -4], [2.6, 1.8, -3], .9) },
+      { he: 'ומעסיקין אותו עד שיגיע זמן השחיטה:', en: 'And they keep him busy until the time of the shechitah comes.', say: 'The shechitah of the morning tamid, at dawn.', ...night.look('awake', 'yk-floor', [-7, 6, 5.5], [-8, 7, 6], 2) },
+    ],
+  },
   3: {
+    1: [
+      { he: 'אמר להם הממונה צאו וראו אם הגיע זמן השחיטה.', en: 'The one in charge said to them: “Go out and see if the time of the shechitah has come.”', say: 'At night a shechitah is pasul.', ...night('barkai', 0, .2) },
+      { he: 'אם הגיע. הרואה אומר ברקאי.', en: 'If it has come, the one who sees it says: “Barkai!”', say: 'The dawn is shining.', game: 'In the film he already calls as Matisya ben Shmuel says, in the next line.', ...night.look('barkai', 'yk-lookout', [-10, 2, 8], [-7.4, 1.6, 6], .6) },
+      { he: 'מתתיא בן שמואל אומר האיר פני כל המזרח.', en: 'Matisya ben Shmuel says: “The whole east is lit up.”', say: 'This is a little later than barkai, and the halacha follows him (Bartenura).', ...night('barkai', .2, .44) },
+      { he: 'עד שבחברון. והוא אומר הן:', en: '“As far as Chevron?” And he says: “Yes.”', say: 'Those who stand below ask him. They mention Chevron to recall the merit of the Avos, who are buried there (Bartenura).', ...night('barkai', .44, 1) },
+    ],
+    2: [
+      { he: 'ולמה הוצרכו לכך.', en: 'And why did they need this?', ...night.look('barkai', 'yk-lookout', [-17, 5, 12], [-13, 4, 9.5], -1) },
+      { he: 'שפעם אחת עלה מאור הלבנה ודימו שהאיר מזרח ושחטו את התמיד. והוציאוהו לבית השריפה.', en: 'Because once the light of the moon came up, and they thought that the east was lit up. They shechted the tamid, and had to take it out to the place of burning.', say: 'That wasn’t on Yom Kippur. The moon comes up shortly before dawn only at the end of a month (Bartenura).', game: 'The moon of that day is not in the picture.' },
+      { he: 'הורידו כהן גדול לבית הטבילה.', en: 'They took the Kohen Gadol down to the place of tevilah.', say: 'This goes on from “Yes” in the mishnah before.', ...night.look('tevilah', 'yk-sheet2', [-13, 6.4, -9], [-10, 5, -7], 0) },
+      { he: 'זה הכלל היה במקדש. כל המיסך את רגליו טעון טבילה. וכל המטיל מים טעון קדוש ידים ורגלים:', en: 'This was the rule in the Mikdash: whoever relieved himself needs tevilah, and whoever passed water needs to wash his hands and feet.', say: 'The mishnah says it in clean words, “covers his feet”.' },
+    ],
+    3: [
+      { he: 'אין אדם נכנס לעזרה לעבודה. אפילו טהור עד שיטבול.', en: 'Nobody goes into the Azarah for the avodah, even if he is tahor, until he immerses.', say: '“For the avodah” is not exact. Whoever goes in needs it (Bartenura).', ...night.look('tamid', 'fire', [60, 34, 40], [48, 27, 32]) },
+      { he: 'חמש טבילות. ועשרה קדושין. טובל כהן גדול ומקדש בו ביום.', en: 'Five times the Kohen Gadol immerses on that day, and ten times he washes his hands and feet.', say: 'Each time he changes between gold and white he immerses once, and washes before and after.', ...look('tevilah', 'yk-sheet', [-9, 5, -7], [-7, 4, -5.4], 0) },
+      { he: 'וכולן בקדש על בית הפרוה.', en: 'All of them are in a holy place, on top of Beis Haparvah,', say: 'Beis Haparvah was one of the chambers of the Azarah.', game: 'The film shows the sheet down in the Azarah, and not on the roof.' },
+      { he: 'חוץ מזו בלבד:', en: 'except this one alone.', say: 'The first one was in a place that is not holy, above Shaar Hamayim, beside his chamber (Yoma 31a).', ...night.look('tevilah', 'yk-sheet2', [-9, 5, -7], [-7, 4, -5.4], 0) },
+    ],
+    4: [
+      { he: 'פרסו סדין של בוץ. בינו לבין העם.', en: 'They spread a linen sheet between him and the people.', say: 'It is linen, so that he will remember that the avodah of this day is done in linen garments (Yoma 31b).', ...night('tevilah', 0, .34) },
+      { he: 'פשט ירד וטבל. עלה ונסתפג.', en: 'He undressed, went down and immersed, came up and dried himself.', ...night('tevilah', .34, .68) },
+      { he: 'הביאו לו בגדי זהב ולבש. וקדש ידיו ורגליו.', en: 'They brought him the golden garments, he put them on, and washed his hands and feet.', say: 'The tamid is offered in gold, as on every day. Before this first tevilah he doesn’t wash, because he takes off only his own clothes (Bartenura).', ...night('tevilah', .68, 1) },
+      { he: 'הביאו לו את התמיד. קרצו.', en: 'They brought him the tamid. He made the main cut,', ...night('tamid', 0, .34) },
+      { he: 'ומרק אחר שחיטה על ידו.', en: 'and another finished the shechitah for him.', say: 'So that he can hurry to receive the blood, which only he may do today (Bartenura).', game: 'The other kohen is not in the picture yet.', ...night('tamid', .34, 1) },
+      { he: 'קבל את הדם וזרקו.', en: 'He received the blood and threw it.', ...night('zerika', 0, 1) },
+      { he: 'נכנס להקטיר קטורת של שחר', en: 'He went in to offer the morning ketores,', ...week('ketores', 0, 1) },
+      { he: 'ולהטיב את הנרות.', en: 'and to prepare the lamps,', ...end('lamps', 0, 1) },
+      { he: 'ולהקריב את הראש. ואת האברים. ואת החביתין. ואת היין:', en: 'and to offer the head, the limbs, the chavitin and the wine.', say: 'Chavitin is the flour offering that the Kohen Gadol brings every day.', game: 'The film shows the limbs.', ...week('burn', 0, 1) },
+    ],
+    5: [
+      { he: 'קטורת של שחר היתה קריבה בין דם לאברים.', en: 'The morning ketores was offered between the blood and the limbs.', say: 'The lamps are in between too. The mishnah only means that the limbs didn’t come right after the blood (Bartenura).', ...week.look('ketores', 'innerAltar', [8, 4, 4.4], [5.4, 3, 3], .6) },
+      { he: 'של בין הערבים בין אברים לנסכים.', en: 'That of the afternoon, between the limbs and the nesachim.', say: 'Nesachim is the wine that goes with the korban.', ...week.look('burn', 'fire', [24, 14, 26], [18, 10, 20]) },
+      { he: 'אם היה כהן גדול זקן. או אסטניס. מחמין לו חמין. ומטילין לתוך הצונן. כדי שתפיג צנתן:', en: 'If the Kohen Gadol was old or sensitive to cold, they heat water for him, and pour it into the cold water, to take away its chill.', say: 'They heat it on the day before (Bartenura).', game: 'You see the place. The hot water is not in the picture.', ...look('tevilah', 'yk-sheet', [-7, 4, -5.4], [-9, 5, -7], 0) },
+    ],
+    6: [
+      { he: 'הביאוהו לבית הפרוה ובקדש היתה.', en: 'They brought him to Beis Haparvah, and it was in a holy place.', say: 'After the morning avodah in gold, he now changes to white for the avodah of the day itself.', game: 'In the film the sheet stands down in the Azarah.', ...look('tevilah', 'yk-sheet', [-15, 8, -12], [-10, 5.4, -8], 0) },
+      { he: 'פרסו סדין של בוץ בינו לבין העם.', en: 'They spread a linen sheet between him and the people.', ...scene('tevilah', 0, .34) },
+      { he: 'קדש ידיו ורגליו. ופשט.', en: 'He washed his hands and feet, and undressed.', say: 'Today he washes from a golden pitcher, in his honor (Rambam 2:5).', ...scene('wash1', 0, 1) },
+      { he: "ר' מאיר אומר פשט. קדש ידיו ורגליו.", en: 'Rabbi Meir says: he undressed, and then washed his hands and feet.', game: 'The film follows the first opinion, as the Rambam does.' },
+      { he: 'ירד וטבל עלה ונסתפג.', en: 'He went down and immersed, came up and dried himself.', ...scene('tevilah', .34, .68) },
+      { he: 'הביאו לו בגדי לבן.', en: 'They brought him white garments:', say: 'A kesones, trousers, a belt and a mitznefes, all of linen.', ...scene('tevilah', .68, 1) },
+      { he: 'לבש וקדש ידיו ורגליו:', en: 'he put them on, and washed his hands and feet.', ...scene('wash2', 0, 1) },
+    ],
+    7: [
+      { he: 'בשחר היה לובש פלוסין של שנים עשר מנה.', en: 'In the morning he wore linen of Pelusium, worth twelve maneh,', say: 'Fine linen from Egypt. A maneh is a hundred zuz.', ...look('wash2', 'yk-pour', [5, 3.6, 5], [3.6, 3, 3.8], 2) },
+      { he: 'ובין הערבים הנדוין של שמונה מאות זוז דברי רבי מאיר', en: 'and in the afternoon linen of India, worth eight hundred zuz. These are the words of Rabbi Meir.', say: 'In the afternoon he wears white once more, to bring out the kaf and the pan.', ...end.look('fetch', 'yk-paroches', [10, 3.4, 5], [7, 2.6, 3.6], -.2) },
+      { he: 'וחכמים אומרים בשחר היה לובש של שמונה עשר מנה. ובין הערבים של שנים עשר מנה. הכל שלשים מנה.', en: 'And the Chachamim say: in the morning he wore linen worth eighteen maneh, and in the afternoon worth twelve maneh, thirty maneh in all.', say: 'What counts is the sum. The morning ones may cost less and the afternoon ones more (Bartenura).' },
+      { he: 'אלו משל צבור. ואם רצה להוסיף. מוסיף משלו:', en: 'This is from the money of the public. If he wants to add, he adds from his own.', say: 'He gives what he adds to hekdesh (Bartenura).' },
+    ],
     8: [
       { he: 'בא לו אצל פרו. ופרו היה עומד בין האולם ולמזבח.', en: 'He came to his bull. His bull was standing between the Ulam and the Mizbeach.', say: 'He has just changed into white linen. The bull is his own korban, a chatas for himself and his household.', ...look('viduy1', 'yk-bull', [30, 17, 20], [17, 9, 13]) },
       { he: 'ראשו לדרום ופניו למערב', en: 'Its head was to the south, and its face to the west.', say: 'It stands from north to south, and its head is turned to face the Heichal.', ...look('viduy1', 'yk-bull', [8, 4.5, 8], [5.5, 2.6, 7]) },
@@ -57,7 +152,7 @@ export default { name: 'Yoma', sefaria: 'Mishnah_Yoma', chapters: {
     2: [
       { he: 'קשר לשון של זהורית בראש שעיר המשתלח', en: 'He tied a strip of red wool on the head of the goat that is sent away,', ...scene('wool', 0, 1) },
       { he: 'והעמידו כנגד בית שלוחו', en: 'and stood it facing the place from which it will be sent,', say: 'Toward the gate by which it will leave.', ...look('viduy2', 'yk-azazel', [-7, 4.4, 5], [-5.4, 3, 4]) },
-      { he: 'ולנשחט כנגד בית שחיטתו.', en: 'and the one to be shechted, at the place of its shechitah.', say: 'The Gemara asks what this is about, and answers: about tying. This goat has wool too, tied at the place of shechitah, the neck, so that the goats don’t get mixed up (Yoma 41b, with Rashi).', game: 'The wool on this goat is not in the picture yet.', ...look('viduy2', 'yk-goat', [6, 4, 6], [4.6, 2.8, 4.8]) },
+      { he: 'ולנשחט כנגד בית שחיטתו.', en: 'and the one to be shechted, at the place of its shechitah.', say: 'The Gemara asks what this is about, and answers: about tying. This goat has wool too, tied at the place of shechitah, the neck, so that the goats don’t get mixed up (Yoma 41b, with Rashi).', ...look('viduy2', 'yk-goat', [6, 4, 6], [4.6, 2.8, 4.8]) },
       { he: 'בא לו אצל פרו שנייה. וסומך שתי ידיו עליו ומתודה.', en: 'He came to his bull a second time, leaned both his hands on it, and said viduy.', ...scene('viduy2', 0, .3) },
       { he: 'וכך היה אומר. אנא השם. עויתי. פשעתי. חטאתי לפניך אני וביתי. ובני אהרן עם קדושך.', en: 'This is what he said: “Ana Hashem, I have done wrong, I have rebelled, I have sinned before You, I and my household and the sons of Aharon, Your holy people.', say: 'The first viduy was for himself and his household. Now he adds all the kohanim.', game: ORDER, ...scene('viduy2', .3, .42) },
       { he: "אנא השם. כפר נא לעונות. ולפשעים. ולחטאים. שעויתי. ושפשעתי. ושחטאתי לפניך אני וביתי. ובני אהרן עם קדושך. ככתוב בתורת משה עבדך (ויקרא טז, ל) כי ביום הזה יכפר עליכם לטהר אתכם מכל חטאתיכם לפני ה' תטהרו", en: 'Ana Hashem, please forgive the wrongs, the rebellions and the sins that I have done before You, I and my household and the sons of Aharon, Your holy people. As it is written in the Torah of Moshe Your servant: “For on this day He will atone for you, to purify you; from all your sins you will be pure before Hashem.”', ...scene('viduy2', .42, .51) },
@@ -65,20 +160,20 @@ export default { name: 'Yoma', sefaria: 'Mishnah_Yoma', chapters: {
     ],
     3: [
       { he: 'שחטו וקבל במזרק את דמו.', en: 'He shechted it and received its blood in a mizrak.', say: 'A mizrak is the bowl for the blood.', ...scene('dam', 0, 1) },
-      { he: 'ונתנו למי שהוא ממרס בו על הרובד הרביעי שבהיכל כדי שלא יקרוש', en: 'He gave it to the one who stirs it on the fourth terrace of the Heichal, so that it would not thicken.', say: 'The blood has to wait, because the ketores comes first.', game: 'The words “of the Heichal” can’t mean inside, because nobody may be in there during the ketores. The Rambam writes “of the Heichal, on the outside”, and that is what you see.', ...scene('give', 0, 1) },
+      { he: 'ונתנו למי שהוא ממרס בו על הרובד הרביעי שבהיכל כדי שלא יקרוש', en: 'He gave it to the one who stirs it on the fourth row of paving of the Heichal, so that it would not thicken.', say: 'The blood has to wait, because the ketores comes first.', game: 'The words “of the Heichal” can’t mean inside, because nobody may be in there during the ketores. The Rambam writes “of the Heichal, on the outside”, and that is what you see.', ...scene('give', 0, 1) },
       { he: 'נטל מחתה ועלה לראש המזבח.', en: 'He took a pan, and went up to the top of the Mizbeach.', ...look('coals', 'fire', [16, 9, 20], [9, 5, 12]) },
       { he: 'ופנה גחלים אילך ואילך. וחותה מן המעוכלות הפנימיות.', en: 'He moved the coals to this side and that, and scooped from the inner ones that had burned through.', say: 'The Rambam adds from which side: near the west, “from before Hashem”.', ...scene('coals', 0, 1) },
-      { he: 'וירד והניחה על הרובד הרביעי שבעזרה:', en: 'He came down, and put it on the fourth terrace in the Azarah.', game: 'Putting the pan down is not shown yet. Here you see the place.', ...look('in', 'yk-stirAt', [16, 7, 10], [11, 4.6, 7]) },
+      { he: 'וירד והניחה על הרובד הרביעי שבעזרה:', en: 'He came down, and put it on the fourth row of paving in the Azarah.', game: 'Putting the pan down is not shown yet. Here you see the place.', ...look('in', 'yk-stirAt', [16, 7, 10], [11, 4.6, 7]) },
     ],
   },
   5: {
     1: [
-      { he: 'הוציאו לו את הכף ואת המחתה.', en: 'They brought out to him the kaf and the pan.', say: 'The kaf is a spoon for the ketores. In the pan are the coals that he scooped before.', ...look('in', 'yk-paroches', [3.4, 1, 7], [3.2, .7, 5], [2.8, -.4, 0]) },
-      { he: 'וחפן מלא חפניו. ונתן לתוך הכף.', en: 'He filled both his hands, and put it into the kaf.', say: 'He fills his hands with the ketores of this day, which is ground finer than on other days.', game: 'The film doesn’t show him filling his hands yet.' },
-      { he: 'הגדול לפי גדלו. והקטן לפי קטנו. וכך היתה מדתה.', en: 'A man with large hands by his size, and a man with small hands by his. That was its measure.' },
-      { he: 'נטל את המחתה בימינו. ואת הכף בשמאלו.', en: 'He took the pan in his right hand, and the kaf in his left.', say: 'The ketores is the main thing, and should be in the right hand. But the pan is heavy and hot (Rambam, Avodas Yom Hakippurim 4:1).' },
+      { he: 'הוציאו לו את הכף ואת המחתה.', en: 'They brought out to him the kaf and the pan.', say: 'The kaf is an empty spoon. This pan isn’t the pan of coals: it is heaped with ketores, and from it he fills his hands (Yoma 47a).', ...scene('kaf', 0, .3) },
+      { he: 'וחפן מלא חפניו. ונתן לתוך הכף.', en: 'He filled both his hands, and put it into the kaf.', say: 'He fills his hands with the ketores of this day, which is ground finer than on other days.', ...scene('kaf', .3, .6) },
+      { he: 'הגדול לפי גדלו. והקטן לפי קטנו. וכך היתה מדתה.', en: 'A man with large hands by his size, and a man with small hands by his. That was its measure.', ...scene('kaf', .6, .9) },
+      { he: 'נטל את המחתה בימינו. ואת הכף בשמאלו.', en: 'He took the pan in his right hand, and the kaf in his left.', say: 'The ketores is the main thing, and should be in the right hand. But the pan is heavy and hot (Rambam, Avodas Yom Hakippurim 4:1).', ...look('in', 'yk-paroches', [3.4, 1, 7], [3.2, .7, 5], [2.8, -.4, 0]) },
       { he: 'היה מהלך בהיכל עד שמגיע לבין שתי הפרוכת המבדילות בין הקדש ובין קדש הקדשים. וביניהן אמה.', en: 'He walked through the Heichal until he came between the two curtains that divide the Kodesh from the Kodesh Hakodashim, with one amah between them.', ...look('in', 'yk-paroches', [40, 5, 1.6], [16, 3.4, 1.6], [0, .6, 1.6]) },
-      { he: "ר' יוסי אומר לא היתה שם אלא פרוכת אחת בלבד. שנאמר (שמות כו, לג) והבדילה הפרוכת לכם בין הקדש ובין קדש הקדשים.", en: 'Rabbi Yose says: there was only one curtain there, because it says: “and the paroches will divide for you between the Kodesh and the Kodesh Hakodashim.”', game: 'The film looks from the Heichal, so you see only the outer side. It doesn’t decide between the two opinions.' },
+      { he: "ר' יוסי אומר לא היתה שם אלא פרוכת אחת בלבד. שנאמר (שמות כו, לג) והבדילה הפרוכת לכם בין הקדש ובין קדש הקדשים.", en: 'Rabbi Yose says: there was only one curtain there, because it says: “and the paroches will divide for you between the Kodesh and the Kodesh Hakodashim.”', game: 'The film looks from the Heichal, so you see only the outer side. The Rambam rules that there were two in Bayis Sheini (Beis Habechirah 4:2).' },
       { he: 'החיצונה היתה פרופה מן הדרום והפנימית מן הצפון', en: 'The outer one was folded open at the south, and the inner one at the north.', say: 'So nobody could see in, even where the curtains were open.', game: 'The folded edge is not in the picture yet.', ...look('in', 'yk-paroches', [13, 2.6, 3], [9, 2, 6], [0, .4, 8]) },
       { he: 'מהלך ביניהן עד שמגיע לצפון. הגיע לצפון. הופך פניו לדרום. מהלך לשמאלו עם הפרוכת עד שהוא מגיע לארון', en: 'He walks between them until he comes to the north. At the north he turns his face to the south, and walks with the curtain on his left until he comes to the Aron.', game: 'From here only the text tells what happens. The film stays outside the paroches, because the Kodesh Hakodashim is never shown.', ...end('fetch', 0, .14) },
       { he: 'הגיע לארון. נותן את המחתה בין שני הבדים', en: 'He came to the Aron, and puts the pan between the two poles.', say: 'In the second Beis Hamikdash there was no Aron, and he put it on the stone there, the even hashesiyah. The next mishnah tells about it.', ...end('fetch', .14, .3) },
@@ -91,7 +186,7 @@ export default { name: 'Yoma', sefaria: 'Mishnah_Yoma', chapters: {
       { he: 'נטל את הדם ממי שהיה ממרס בו.', en: 'He took the blood from the one who was stirring it.', say: 'This is the blood of his own bull, which has been stirred since before the ketores.', ...blood('take', 0, 1) },
       { he: 'נכנס למקום שנכנס. ועמד במקום שעמד.', en: 'He went in to the place where he had gone in, and stood in the place where he had stood.', say: 'That is, in the Kodesh Hakodashim, where he offered the ketores.', ...blood.look('inside1', 'yk-paroches', [15, 4, 6], [9, 2.4, 4], -.2) },
       { he: 'והזה ממנו אחת למעלה ושבע למטה.', en: 'He sprinkled from it once upward and seven times downward.', game: OUTSIDE, ...blood('inside1', 0, .16) },
-      { he: 'ולא היה מתכוין להזות לא למעלה. ולא למטה. אלא כמצליף', en: 'He did not aim to sprinkle up or down, but moved like someone who whips.', say: 'Rav Yehuda showed how, with his hand (Yoma 54b).' },
+      { he: 'ולא היה מתכוין להזות לא למעלה. ולא למטה. אלא כמצליף', en: 'He did not aim to sprinkle up or down, but moved like someone who whips.', say: 'Rav Yehuda showed how (Yoma 54b–55a).' },
       { he: 'וכך היה מונה. אחת. אחת ואחת. אחת ושתים. אחת ושלש. אחת וארבע. אחת וחמש. אחת ושש. אחת ושבע.', en: 'And this is how he counted: one; one and one; one and two; one and three; one and four; one and five; one and six; one and seven.', say: 'He says the first one again each time, so that he doesn’t count it as one of the seven by mistake (Rambam 3:5).', ...blood('inside1', .16, .93) },
       { he: 'יצא והניחו על כן הזהב שבהיכל:', en: 'He came out, and put it on the golden stand in the Heichal.', ...blood('stand1', 0, 1) },
     ],
@@ -115,10 +210,10 @@ export default { name: 'Yoma', sefaria: 'Mishnah_Yoma', chapters: {
       { he: 'מערבית דרומית. דרומית מזרחית.', en: 'the southwest, and the southeast.', ...blood('corners', .5, 1) },
       { he: 'מקום שהוא מתחיל בחטאת על מזבח החיצון משם היה גומר על מזבח הפנימי.', en: 'The place where he begins with a chatas on the outer Mizbeach is where he finished on the inner one.', say: 'On the outer Mizbeach the blood of a chatas begins at the southeast.', ...blood.look('top', 'yk-gold', [5, 3.4, 5], [3.4, 2, 3.6]) },
       { he: "ר' אליעזר אומר במקומו היה עומד ומחטא", en: 'Rabbi Eliezer says: he stood in his place and put on the blood.', say: 'The golden Mizbeach is only one amah wide, so he could reach every corner.', game: 'In the film he goes around it, as the first opinion and the Rambam say.' },
-      { he: 'ועל כולן היה נותן מלמטה למעלה. חוץ מזו שהיתה לפניו שעליה היה נותן מלמעלה למטה:', en: 'On all of them he put it from below upward, except the one that was in front of him, where he put it from above downward.', say: 'So that his clothes would not get dirty (Rambam 4:2).', ...blood('corners', .75, 1) },
+      { he: 'ועל כולן היה נותן מלמטה למעלה. חוץ מזו שהיתה לפניו שעליה היה נותן מלמעלה למטה:', en: 'On all of them he put it from below upward, except the one that was in front of him, where he put it from above downward.', say: 'So that his clothes would not get dirty (Rambam 4:2). Rashi and the Bartenura explain that this line is still Rabbi Eliezer.', ...blood('corners', .75, 1) },
     ],
     6: [
-      { he: 'הזה על טהרו של מזבח שבע פעמים', en: 'He sprinkled on the clear part of the Mizbeach seven times.', say: 'He moves the coals and the ash aside until the gold shows, and sprinkles there (Rambam 4:2). The Gemara also has an explanation that it means the middle (Yoma 59a).', ...blood('top', 0, 1) },
+      { he: 'הזה על טהרו של מזבח שבע פעמים', en: 'He sprinkled on the clear part of the Mizbeach seven times.', say: 'He moves the coals and the ash aside until the gold shows, and sprinkles there (Rambam 4:2). The Gemara first explains it as the middle, and concludes that it is the uncovered part (Yoma 59a).', ...blood('top', 0, 1) },
       { he: 'ושירי הדם היה שופך על יסוד מערבי של מזבח החיצון.', en: 'He poured what was left of the blood on the western yesod of the outer Mizbeach.', say: 'With the four corners and these seven, there were 43 hazayos in all.', ...blood('pour', 0, 1) },
       { he: 'ושל מזבח החיצון היה שופך על יסוד דרומי.', en: 'And what was left from the outer Mizbeach, he poured on the southern yesod.', say: 'This is about every chatas whose blood goes on the outer Mizbeach.', ...blood.look('pour', 'yesod', [-9, 6, 12], [-6, 4, 8]) },
       { he: 'אלו ואלו מתערבין באמה. ויוצאין לנחל קדרון', en: 'These and those mix in the channel, and go out to Nachal Kidron.', say: 'The channel is the amah, which carries water through the Azarah.', game: 'The channel and the valley are not shown.' },
@@ -139,24 +234,24 @@ export default { name: 'Yoma', sefaria: 'Mishnah_Yoma', chapters: {
       { he: 'אמר רבי יוסי מעשה והוליכו ערסלא. וישראל היה:', en: 'Rabbi Yose said: it happened that Arsela led it, and he was a Yisrael.' },
     ],
     4: [
-      { he: 'וכבש עשו לו מפני הבבליים.', en: 'They made a raised way for him, because of the Bavliyim.', say: 'The Gemara says that these were really people from Alexandria (Yoma 66b).', game: 'How it looked and how long it was is our guess.', ...lead.look('gate', 'yk-gate', [70, 26, 34], [44, 13, 20], [16, 2, 0]) },
+      { he: 'וכבש עשו לו מפני הבבליים.', en: 'They made a raised way for him, because of the Bavliyim.', say: 'The Gemara says that these were really people from Alexandria (Yoma 66b). The way was high, and led out of the Azarah and out of the city, so that they couldn’t touch him (Rashi 66a).', game: 'How it looked is our guess.', ...lead.look('gate', 'nikanorOut', [-16, 16, 9], [2, 11, 5], [60, 0, 0]) },
       { he: 'שהיו מתלשים בשערו ואומרים לו טול וצא טול וצא.', en: 'They used to pull at his hair and tell him: “Take it and go! Take it and go!”', ...lead('push', 0, 1) },
       { he: 'מיקירי ירושלם היו מלוין אותו עד סוכה הראשונה.', en: 'Some of the important people of Yerushalayim went with him to the first booth.', ...lead.look('one', 'yk-b0At', [-22, 9, -12], [-14, 5, -8], 2) },
-      { he: 'עשר סוכות מירושלם ועד צוק. תשעים ריס. שבעה ומחצה לכל מיל:', en: 'There were ten booths from Yerushalayim to the cliff, ninety ris, with seven and a half to every mil.', say: 'Ninety ris are twelve mil.', game: 'The film has all ten booths, but a much shorter way.', ...lead.look('one', 'yk-b0At', [-20, 50, -50], [40, 80, -30], [110, 0, 90]) },
+      { he: 'עשר סוכות מירושלם ועד צוק. תשעים ריס. שבעה ומחצה לכל מיל:', en: 'There were ten booths from Yerushalayim to the cliff, ninety ris, with seven and a half to every mil.', say: 'Ninety ris are twelve mil. In the Gemara this is Rabbi Meir’s opinion, and others say nine booths, or five, on a way of ten mil (Yoma 67a).', game: 'The film has all ten booths, but a much shorter way.', ...lead.look('one', 'yk-b0At', [-20, 50, -50], [40, 80, -30], [110, 0, 90]) },
     ],
     5: [
       { he: 'על כל סוכה וסוכה אומרים לו הרי מזון והרי מים', en: 'At every booth they say to him: “Here is food, and here is water.”', say: 'Nobody ever needed it. But a man who has bread in his basket isn’t like a man who has none (Yoma 67a).', ...lead('one', 0, 1) },
       { he: 'ומלוין אותו מסוכה לסוכה.', en: 'And they go with him from booth to booth,', ...lead.look('b5', 'yk-by4', [13, 8, -15], [9, 5, -11], 2) },
-      { he: 'חוץ מאחרונה שבהן. שאינו מגיע עמו לצוק אלא עומד מרחוק ורואה את מעשיו:', en: 'except from the last of them. That one does not come with him to the cliff, but stands far off and sees what he does.', ...lead('two', 0, 1) },
+      { he: 'חוץ מאחרונה שבהן. שאינו מגיע עמו לצוק אלא עומד מרחוק ורואה את מעשיו:', en: 'except from the last of them. That one does not come with him to the cliff, but stands far off and sees what he does.', say: 'They may walk only one mil, to the end of the techum. The cliff is one mil farther (Rashi 67a).', ...lead.look('wool', 'yk-alone', [9, 8, 22], [7, 6, 17], [0, 2, -2]) },
     ],
     6: [
       { he: 'מה היה עושה. חולק לשון של זהורית. חציו קשר בסלע. וחציו קשר בין שתי קרניו.', en: 'What did he do? He divided the strip of red wool. Half he tied to the rock, and half he tied between its horns.', say: 'If all of it were on the rock, he might see it turn white, be satisfied, and not finish the mitzvah (Yoma 67a).', ...lead('wool', 0, .5) },
       { he: 'ודחפו לאחוריו. והוא מתגלגל ויורד ולא היה מגיע לחצי ההר עד שנעשה אברים אברים.', en: 'He pushed it backward, and it rolled down, and before it came halfway down the mountain it was in pieces.', game: 'This is told and not shown, on purpose.', ...lead('wool', .5, 1) },
       { he: 'בא וישב לו תחת סוכה אחרונה עד שתחשך', en: 'He came and sat under the last booth until dark.', ...lead.look('dark', 'yk-lastSeat', [-12, 5, -14], [-8, 3.4, -10], 2) },
-      { he: "ומאימתי מטמא בגדים. משיצא חוץ לחומת ירושלם. ר' שמעון אומר משעת דחייתו לצוק:", en: 'And from when does it make clothes tamei? From when he goes out of the wall of Yerushalayim. Rabbi Shimon says: from the time that he pushes it off the cliff.', say: 'The man who leads the goat becomes tamei, and so do the clothes that he wears (Vayikra 16:26).' },
+      { he: "ומאימתי מטמא בגדים. משיצא חוץ לחומת ירושלם. ר' שמעון אומר משעת דחייתו לצוק:", en: 'And from when does he make clothes tamei? From when he goes out of the wall of Yerushalayim. Rabbi Shimon says: from the time that he pushes it off the cliff.', say: 'The man who leads the goat becomes tamei, and so do the clothes that he wears (Vayikra 16:26).' },
     ],
     7: [
-      { he: 'בא לו אצל פר ושעיר הנשרפין. קרען והוציא את אימוריהן. נתנן במגיס. והקטירן על גבי המזבח.', en: 'He came to the bull and the goat that are burned. He cut them open and took out their eimurim, put them in a bowl, and burned them on the Mizbeach.', say: 'Eimurim are the parts that go on the Mizbeach. These are the bull and the goat whose blood he brought inside.', game: 'The film shows the Mizbeach, and not the cutting. By the Rambam the eimurim are burned later, after he puts on the golden garments (4:2).', ...goat.look('wait', 'fire', [22, 13, 24], [14, 8, 16]) },
+      { he: 'בא לו אצל פר ושעיר הנשרפין. קרען והוציא את אימוריהן. נתנן במגיס. והקטירן על גבי המזבח.', en: 'He came to the bull and the goat that are burned. He cut them open and took out their eimurim, put them in a bowl, and burned them on the Mizbeach.', say: 'Eimurim are the parts that go on the Mizbeach. These are the bull and the goat whose blood he brought inside.', game: 'The film shows the parts in the bowl, and not the cutting. By the Rambam they are burned later, after he puts on the golden garments (4:2).', ...goat('parts', 0, 1) },
       { he: 'קלען במקלעות והוציאן לבית השריפה', en: 'He braided them together, and had them taken out to the place of burning.', say: 'The meat is left on the skin and the large pieces are joined like a braid (Yoma 67b, Rambam 3:7).', game: 'You see the gates to the east. The place of burning, outside the city, is not in the game yet.', ...goat.look('wait', 'nikanorOut', [-30, 9, 0], [-20, 6, 0], [30, 2, 0]) },
       { he: "ומאימתי מטמאין בגדים משיצאו חוץ לחומת העזרה. ר' שמעון אומר משיצית האור ברובן:", en: 'And from when do they make clothes tamei? From when they go out of the wall of the Azarah. Rabbi Shimon says: from when the fire has caught most of them.' },
     ],
@@ -181,7 +276,7 @@ export default { name: 'Yoma', sefaria: 'Mishnah_Yoma', chapters: {
       { he: 'אם בבגדי בוץ קורא קדש ידיו ורגליו פשט. ירד וטבל. עלה ונסתפג.', en: 'If he read in the linen garments, he washed his hands and feet and took them off. He went down and immersed, came up and dried himself.', game: 'All that you see is the linen sheet, as the people did. The washing comes in the next line.', ...end('gold1', 0, 1) },
       { he: 'הביאו לו בגדי זהב ולבש וקדש ידיו ורגליו ויצא.', en: 'They brought him the golden garments. He put them on, washed his hands and feet, and went out.', ...end('washGold', 0, 1) },
       { he: 'ועשה את אילו ואת איל העם. ואת שבעת כבשים תמימים בני שנה. דברי רבי אליעזר.', en: 'He offered his own ram and the ram of the people, and the seven perfect lambs in their first year. These are the words of Rabbi Eliezer.', game: 'The film shows the limbs of the two rams going on the fire. In the game the seven lambs were already offered in the morning, as the Rambam says.', ...end('burn', 0, 1) },
-      { he: 'רבי עקיבא אומר עם תמיד של שחר היו קרבין. ופר העולה ושעיר הנעשה בחוץ. היו קרבין עם תמיד של בין הערבים:', en: 'Rabbi Akiva says: they were offered with the morning tamid, and the bull of the olah and the goat that is done outside were offered with the afternoon tamid.', say: 'The Rambam puts the bull and the lambs of the musaf in the morning, and this goat in the afternoon (4:1–2).', ...end.look('white', 'fire', [24, 14, 22], [32, 19, 28]) },
+      { he: 'רבי עקיבא אומר עם תמיד של שחר היו קרבין. ופר העולה ושעיר הנעשה בחוץ. היו קרבין עם תמיד של בין הערבים:', en: 'Rabbi Akiva says: they were offered with the morning tamid, and the bull of the olah and the goat that is done outside were offered with the afternoon tamid.', say: 'The Rambam puts the bull and the lambs of the musaf in the morning, and this goat in the afternoon (4:1–2). The Gemara asks whether to read the words of Rabbi Akiva that way too (Yoma 70a).', ...end.look('white', 'fire', [24, 14, 22], [32, 19, 28]) },
     ],
     4: [
       { he: 'קדש ידיו ורגליו. ופשט. וירד וטבל. ועלה ונסתפג. הביאו לו בגדי לבן ולבש. וקדש ידיו ורגליו.', en: 'He washed his hands and feet and undressed, went down and immersed, came up and dried himself. They brought him white garments, he put them on, and washed his hands and feet.', say: 'White again, because he is going into the Kodesh Hakodashim once more.', ...end('white', 0, 1) },

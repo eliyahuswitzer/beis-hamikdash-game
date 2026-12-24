@@ -1,6 +1,6 @@
 # Rooms
 
-Rooms of the Beis Hamikdash that the player can walk into: Beis HaMoked with its four chambers, the tunnel under it and the place of immersion, Beis Avtinas, and Lishkas Ha'etzim.
+Rooms of the Beis Hamikdash that the player can walk into: Beis HaMoked with its four chambers, the tunnel under it and the place of immersion, Beis Avtinas, Lishkas Ha'etzim, the chamber of Pinchas the dresser, and Lishkas HaParvah and Lishkas HaMedichin with the mikveh on the roof.
 
 Sources read in Hebrew: Middos 1:6-9, Tamid 1:1-3, Rambam Beis Habechirah 5:9-11 and 8:5-11, Bias Hamikdash 5:4, Temidin 4:1, Tamid 26a-27a, with the Rambam's commentary and the Bartenura; Arachin 2:5 and 13b, Tamid 3:1-5, Menachos 11:1-7 and 94b, Yoma 38a, Avodah Zarah 52b, Rambam Temidin 1:9-11 and 5:1-12, Bias Hamikdash 7:1-3, Issurei Mizbeach 1:10.
 
@@ -15,24 +15,37 @@ Sources read in Hebrew: Middos 1:6-9, Tamid 1:1-3, Rambam Beis Habechirah 5:9-11
 
 - The lamb: that a new mum is found in the morning, that a second lamb is then brought, who holds the torch, and that the chamber has a pen.
 - The lechem hapanim: where the kneaders stand (outside, so here on the side of the hall that is not holy), that a kohen carries the dough to the oven, the shape of the oven, the shelves, and the pictures of the molds.
+- Where the lamb is checked again, that it goes out through the small door, and that the memuneh knocks at the door of the Cheil. Middos 1:9 speaks of locking all the gates of the Azarah, and the game shows one.
+- That the men of Beis Garmu and Beis Avtinas are dressed as kohanim. No source was found for their shevet.
 - The old kohen who shows the stones, and how the stones look.
 - Beis Avtinas: its size, its stairs, and that it stands west of the gate (east with thirteen gates). The Rambam says that it was built beside one of the gates of the Azarah.
 - What the kohen does there: that he helps to grind, and that he brings down the ketores for the morning in a kaf. The wedding, the forgotten honey and the elder are made up.
 - Lishkas Ha'etzim: the table, the piles and where they lie, the knife, and that a kohen who may do the avodah comes to the fifteen steps to take the wood. What was done with wood that was not fit was not found.
 - Whoever works in Lishkas Ha'etzim is shown in plain clothes, because he does no avodah. The Rambam (Bias Hamikdash 6:12) doesn't say what he wears.
 - The player has a mum that will pass. The Rambam says this about a kohen in whom a mum was found, and says before it (6:1-2) that a mum that passes also keeps him from the avodah. What the mum is, is not said, and nobody jokes about it.
+- The chamber of Pinchas: that it is north of Shaar Nikanor and the makers of the chavitin south of it (the Mishnah says only one on each side), that it stands on the side of the Ezras Nashim at the height of the Ezras Yisrael with its door to the Azarah, and its size.
+- That the ninety-six windows are in this chamber. The Rambam (Klei Hamikdash 8:8) says only that they were in the Mikdash. The order of the mishmaros on the walls, and that the writing is painted, are also guesses.
+- That whoever is in charge is called Pinchas after the first one: this is one explanation in the Bartenura (Shekalim 5:1). His mother is made up.
+- Lishkas HaParvah and Lishkas HaMedichin: their place along the wall, their size and height, the tables and the salt. That the two stand side by side with separate doors is also a guess.
+- The winding stair (Middos 5:3) is built as two flights with a turn between them. Where the pool stands on the roof, its size and its steps are guesses.
+- The old kohen who shows the roof, and that the linen sheet is kept where he can show it, are made up.
 
 ## Disagreements
 - The ladders are told of the family of Salmai the Netofasi (Taanis 28a). The names are left out in the game.
-- Beis Avtinas is at the Water Gate in the south, by the Yerushalmi (Yoma 1:5). The Bavli (Yoma 19a) weighs north and south, and leans to the south.
+- Beis Avtinas is at the Water Gate in the south, by the Yerushalmi (Yoma 1:5). The Bavli (Yoma 19a) weighs north and south, and by Rashi leans to the north.
 - What they say while grinding: "hadek heitev, hadek heitev" (the Rambam, shown here), or "hadek heitev, heitev hadek" (Kerisos 6b).
 - Where the lechem hapanim is kneaded: outside, by the Mishnah (Menachos 11:2) and the Rambam (Temidin 5:7). Rabbi Yehuda says inside, and Rabbi Shimon says that both are kosher.
 - The shape of the bread: like an open box (Rabbi Chanina, Menachos 94b), shown here, or like a ship (Rabbi Yochanan).
 - The call at dawn is Matya ben Shmuel's (Tamid 3:2), and the Bartenura says that the halacha follows him.
 - The four chambers follow Middos 1:6. Tamid 3:3 lists them differently, and the text of the source says so.
-- Pispasin: a pattern in the floor (the Rambam's commentary, shown here), or the ends of beams (the Bartenura).
+- Pispasin: a small lattice of reeds or wood on the floor (the Rambam's commentary, shown here), or the ends of beams (the Bartenura). The colored stones under it are only so that the player sees the line.
+- That half of the hall is holy is Rashi (Yoma 15b) and the Bartenura. The Rambam speaks of the chambers only, and has the whole building outside the Azarah.
+- The fire: in the hall (Rashi, Yoma 15b, shown here), or in the northwest chamber (the Rambam's commentary to Tamid 3:3 and Middos 1:6).
+- The first goral: before they look over the Azarah (the order of Tamid 1:2), or after it, in Lishkas HaGazis (Rambam, Temidin 6:1, said here).
 - The Mishnah says that the garments were put under their heads. The Gemara (Tamid 27a) and the Rambam (8:6) explain it as beside their heads.
 - The key hangs under the slab in Middos 1:9, and the elders hold the keys in Tamid 1:1. Both are said in the game.
+- The salting of the hides: in Lishkas HaParvah (Middos 5:3; Rambam, Beis Habechirah 5:17). In Issurei Mizbeach 5:13 the Rambam names another chamber for it in our text. The game follows the first.
+- Lishkas HaParvah is on the north side in our text of Middos 5:3, and on the south side by the Rambam (5:17). It moves with the setting for the chambers.
 
 ## For a rav (RAV)
 - How the goral before dawn fits with the clothes: here he puts on the bigdei kehunah before it (after Temidin 4:1, which speaks of the goralos in Lishkas HaGazis).
@@ -51,4 +64,6 @@ Sources read in Hebrew: Middos 1:6-9, Tamid 1:1-3, Rambam Beis Habechirah 5:9-11
 - `chambers.js` has the three short missions in the chambers: the lamb, the bread and the stones.
 - `avtinas.js` is Beis Avtinas: the building, what is in it, and its mission.
 - `wood.js` is Lishkas Ha'etzim: the table and the logs, and its mission. The seed decides which three logs come, and in what order.
+- `dresser.js` is the chamber of Pinchas and its mission. The opening in the wall of Nikanor is in the building itself. The seed decides the mishmar, always one whose windows are in reach.
 - `night.js` is the mission, and `scenes.js` how each action looks.
+- RAV: the roof of Lishkas HaParvah. Yoma 3:3 calls the place of immersion there holy, while by the Rambam (Beis Habechirah 6:7) roofs are not holy, except one that is level with the floor of the Azarah. The screen says only that he has to immerse in a holy place.

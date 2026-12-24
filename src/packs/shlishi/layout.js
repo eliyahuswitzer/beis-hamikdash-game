@@ -148,7 +148,7 @@ export function layout(prefs) {
   p.box('cedar', HW, HW + .15, UL, hc, h0, h1, { src: 's3panel' }); p.box('gold', HW + .15, HW + .4, UL, UL + 6, MID - 3.5, MID + 3.5, { solid: 1, src: 's3kodesh' }); p.box('dark', HW + .4, HW + .45, UL, UL + 6, MID - .06, MID + .06);
   // The table of wood "that is before Hashem" (41:22), and the menorah, each five amos from its wall (Tzuras HaBayis 56-57)
   p.extra('shulchan', HE - 23, UL, h0 + 5); p.guard({ x0: HE - 24, x1: HE - 22, z0: h0 + 4.5, z1: h0 + 5.5, y0: UL, y1: UL + 3 }); p.extra('menorah', HE - 23, UL, h1 - 5); p.guard({ x0: HE - 23.6, x1: HE - 22.4, z0: h1 - 5.6, z1: h1 - 4.4, y0: UL, y1: UL + 4 });
-  for (let i = 0; i < 3; i++) p.box('marble', HE - 22.3, HE - 20.6 + (2 - i) * .55, UL + i * .4, UL + (i + 1) * .4, h1 - 6.8, h1 - 3.2, { walk: 1, src: 's3keilim' });
+  for (let i = 0; i < 3; i++) p.box('marble', HE - 22, HE - 20.7 + (2 - i) * .55, UL + i * .28, UL + (i + 1) * .28, h1 - 6, h1 - 4, { walk: 1, src: 's3keilim' });
   p.extra('goldaltar', HE - 16.5, UL, MID); p.guard({ x0: HE - 17, x1: HE - 16, z0: MID - .5, z1: MID + .5, y0: UL, y1: UL + 2 });
   p.lamps = Array.from({ length: 7 }, (_, i) => ({ x: HE - 23, y: UL + 3.02, z: h1 - 5 + (i - 3) * .42 }));
   p.glow = [{ zone: 'heichal', x: HE - 18, y: UL + 11, z: h1 - 8, color: '#ffb866', power: 110, dark: .6 }];

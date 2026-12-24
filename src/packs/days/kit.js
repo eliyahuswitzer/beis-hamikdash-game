@@ -26,7 +26,7 @@ export const seeded = seed => { let s = Math.abs(seed | 0) % 2147483646 + 1; con
 
 // ---- the stage of one mission
 let now = null; // the stage that is standing
-export const effects = (day, names) => Object.fromEntries(names.map(n => [`${day}-${n}`, (w, arg) => now?.run?.[n]?.(arg)]));
+export const effects = (day, names) => Object.fromEntries(names.map(n => [`${day}-${n}`, (w, arg) => { const c = now?.cast, j = c?.jump; if (c && w.film?.seeking) c.jump = true; now?.run?.[n]?.(arg); if (c) c.jump = j; }])); // a film that looks for its place wants everything done at once
 export const system = day => ({ id: `${day}-stage`, tick(dt, w) {
   const def = w.def, m = w.mission; if (!def?.stage || def.day !== day || !m) { if (now?.day === day) strike(); return; }
   if (!now || now.m !== m || now.scale !== w.scale || m.i < now.i || m.i > now.i + 1) set(w, day); now.i = m.i; now.tick(dt); const k = w.body.userData.kit; if (k) { k.staff.visible = k.pouch.visible = false; k.shoes.forEach(s => { s.visible = !now.cast.barefoot; }); } } });

@@ -83,7 +83,7 @@ export class Sound {
       const s = r.s = this.play(buffer, this.bus.music, { rate: this.rate() }); s.loop = true; s.loopStart = edge; s.loopEnd = edge + long;
     } catch { if (this.round === r) setTimeout(() => { if (this.round === r) this.round = null; }, 4000); } // the next click or key tries again
   }
-  under(low) { this.low = low; this.bus.music.gain.setTargetAtTime(this.volume.music * low, this.a.currentTime, .25); } // softer while someone talks
+  under(low) { this.low = low; if (this.a) this.bus.music.gain.setTargetAtTime(this.volume.music * low, this.a.currentTime, .25); } // softer while someone talks
 
   // --- files: each pack is fetched once, and each clip in it is decoded when it is first needed
   async load(a, name) { const r = await fetch(new URL(name, this.base)); if (!r.ok) throw Error(name); return r.json(); }
@@ -129,9 +129,9 @@ export class Sound {
   prepare(lang, who = []) { if (lang === 'en' && this.hebrew) lang = 'he'; if (this.a) return this.index().then(i => Promise.all([...new Set(['me', ...who].map(w => `voice-${lang}-${this.voiceOf(w)}.mp3`))].filter(p => i.packs.includes(p)).map(p => this.bytes(p)))).catch(() => {}); }
   index() { return this.voices ||= Promise.all([this.load(this.a, 'index.json'), this.cast || fetch(new URL('../cast.json', this.base)).then(r => r.json())]).then(([i, c]) => { this.cast = c; return i; }).catch(e => { this.voices = null; throw e; }); }
   voiceOf(who, mind) { const c = this.cast; return mind || who === 'me' ? c.me : c.names[who] || c.others[parseInt(key(who || ''), 16) % c.others.length]; }
-  // The recordings that make up a line: all of it in one if there is one, else the longest runs of sentences. Null if any of it is missing.
+  // The recordings that make up a line: all of it in one if there is one, else the longest runs of sentences. Null if any of it is missing. A line that got nikud since it was recorded still finds the recording without it.
   recorded(clips, parts, v, mind) {
-    const out = []; for (let i = 0; i < parts.length;) { let j = parts.length, c; for (; j > i && !c; j--) { const all = clips[key(parts.slice(i, j).join(' '))]; c = all && (all[v] || (!mind && (all[Object.keys(all).find(n => n !== this.cast.me)] || all[this.cast.me]))); } if (!c) return null; out.push(c); i = j + 1; } return out;
+    const out = []; for (let i = 0; i < parts.length;) { let j = parts.length, c; for (; j > i && !c; j--) { const t = parts.slice(i, j).join(' '), all = clips[key(t)] || clips[key(t.replace(/[\u05b0-\u05bc\u05bf\u05c1\u05c2\u05c7]/g, ''))]; c = all && (all[v] || (!mind && (all[Object.keys(all).find(n => n !== this.cast.me)] || all[this.cast.me]))); } if (!c) return null; out.push(c); i = j + 1; } return out;
   }
   hush() { this.turn++; this.speaking = false; this.untell(false); const t = this.a?.currentTime; for (const s of this.line || []) { s.gain.gain.setTargetAtTime(0, t, .05); try { s.stop(t + .4); } catch {} } this.line = null; if (this.a) this.lift(); try { speechSynthesis.cancel(); } catch {} }
   veil(on) { const t = this.a.currentTime, v = this.bus; v.veil.frequency.setTargetAtTime(on ? 700 : 20000, t, on ? .18 : .5); v.world.gain.setTargetAtTime(this.volume.world * (on ? .4 : 1), t, .3); }

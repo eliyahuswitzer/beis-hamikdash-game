@@ -1,6 +1,6 @@
 import { T } from './lang.js';
-// The narrator and the mentor, each turned on and off with one press while playing. `who` is a list of {id, name, key, on(), set(yes)}.
-// The speaker button opens the switches, and on a computer the keys J and K do it at once.
+// The narrator, the mentor and the arrows, each turned on and off with one press while playing. `who` is a list of {id, name, key, on(), set(yes)}.
+// The speaker button opens the switches, and on a computer the keys J, K and L do it at once.
 export class Tellers {
   constructor(who, { can, say }) {
     Object.assign(this, { who }); const el = (t, id) => { const e = document.createElement(t); e.id = id; if (t === 'button') e.type = 'button'; return e; }, b = this.button = el('button', 'tellers'), box = this.box = el('div', 'tellbox'); box.hidden = true; document.getElementById('hud').append(b); document.body.append(box);
@@ -11,5 +11,5 @@ export class Tellers {
   }
   open(yes) { this.box.hidden = !yes; this.button.setAttribute('aria-expanded', yes); if (yes) { this.show(); const r = this.button.getBoundingClientRect(), low = r.top > innerHeight / 2; Object.assign(this.box.style, { top: low ? '' : `${r.bottom + 8}px`, bottom: low ? `${innerHeight - r.top + 8}px` : '', left: `${Math.max(12, Math.min(innerWidth - this.box.offsetWidth - 12, r.left))}px` }); } }
   flip(w) { w.set(!w.on()); this.show(); }
-  show() { this.button.setAttribute('aria-label', T('Narrator and mentor')); this.button.title = T('Narrator and mentor'); this.button.classList.toggle('off', !this.who.some(w => w.on())); this.rows.forEach((q, i) => { const w = this.who[i], on = w.on(); q.children[0].textContent = T(w.name); q.children[1].textContent = T(on ? 'On' : 'Off'); q.setAttribute('aria-pressed', on); }); }
+  show() { this.button.setAttribute('aria-label', T('Narrator, mentor and arrows')); this.button.title = T('Narrator, mentor and arrows'); this.button.classList.toggle('off', !this.who.some(w => w.voice && w.on())); this.rows.forEach((q, i) => { const w = this.who[i], on = w.on(); q.children[0].textContent = T(w.name); q.children[1].textContent = T(on ? 'On' : 'Off'); q.setAttribute('aria-pressed', on); }); }
 }

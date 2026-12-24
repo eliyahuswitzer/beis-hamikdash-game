@@ -1,6 +1,7 @@
 import { T } from './lang.js';
 import * as THREE from '../../vendor/three.module.min.js';
 import { tinted } from './materials.js';
+import { menorah } from './menorah.js';
 import { carving } from './actors.js';
 import capitalFig from '../figures/capital.js';
 // Turns a Plan into meshes. Boxes sharing a material become one mesh, so the whole building is a handful of draw calls.
@@ -59,10 +60,7 @@ export function buildMeshes(plan, mats) {
     const box = (w, h, d, x, y, z, m = mats.gold) => mesh(new THREE.BoxGeometry(w, h, d).translate(x, y, z), m), lat = (p, x, y, z, n = 20) => mesh(new THREE.LatheGeometry(p.map(a => new THREE.Vector2(...a)), n).translate(x, y, z), mats.gold), bread = new THREE.MeshStandardMaterial({ color: '#b9803f', roughness: .85 });
     for (const e of X('shulchan')) { box(2, .14, 1, e.x, e.y + 1.43, e.z); for (const a of [-.9, .9]) for (const b of [-.4, .4]) box(.12, 1.36, .12, e.x + a, e.y + .68, e.z + b); box(2.1, .16, .06, e.x, e.y + 1.2, e.z + .5); box(2.1, .16, .06, e.x, e.y + 1.2, e.z - .5);
       for (const s of [-.5, .5]) { for (let i = 0; i < 6; i++) { box(.8, .07, .94, e.x + s, e.y + 1.55 + i * .3, e.z, bread); for (const d of [-.45, .45]) box(.8, .24, .06, e.x + s, e.y + 1.67 + i * .3, e.z + d, bread); } for (const d of [-.62, .62]) box(.1, 3.3, .1, e.x + s, e.y + 1.65, e.z + d); } lat([[0, 0], [.13, 0], [.16, .2], [.12, .2], [.1, .04], [0, .04]], e.x, e.y + 3.4, e.z); }
-    for (const e of X('menorah')) { lat([[0, 0], [.55, 0], [.5, .1], [.16, .3], [.07, .5], [.07, .9], [.14, .96], [.07, 1.02], [.07, 1.3], [.14, 1.36], [.07, 1.42], [.07, 1.65], [.14, 1.71], [.07, 1.77], [.06, 2.2], [.12, 2.3], [.06, 2.4], [.06, 2.9]], e.x, e.y, e.z);
-      const arm = (z0, y0, z1, y1) => { const l = Math.hypot(z1 - z0, y1 - y0), g = new THREE.CylinderGeometry(.055, .055, l, 10); g.rotateX(Math.atan2(z1 - z0, y1 - y0)); mesh(g.translate(e.x, e.y + (y0 + y1) / 2, e.z + (z0 + z1) / 2), mats.gold); };
-      for (let i = 1; i <= 3; i++) for (const s of [-1, 1]) { const z = s * i * .42, y = [0, 1.71, 1.36, .99][i]; arm(0, y, z, 2.72); arm(z, 2.7, z, 2.9); for (const f of [.35, .7]) mesh(new THREE.SphereGeometry(.09, 12, 8).translate(e.x, e.y + y + (2.72 - y) * f, e.z + z * f), mats.gold); } // straight branches, as the Rambam drew them
-      for (let i = -3; i <= 3; i++) lat([[0, 0], [.08, .01], [.15, .08], [.16, .13], [.12, .12], [0, .06]], e.x, e.y + 2.88, e.z + i * .42, 14); }
+    inst(menorah(), mats.gold, X('menorah'), (d, e) => d.position.set(e.x, e.y, e.z));
     for (const e of X('goldaltar')) { box(1, 1.7, 1, e.x, e.y + .85, e.z); box(1.16, .1, 1.16, e.x, e.y + 1.66, e.z); box(1.1, .1, 1.1, e.x, e.y + .06, e.z); for (const a of [-.42, .42]) for (const b of [-.42, .42]) box(.16, .28, .16, e.x + a, e.y + 1.86, e.z + b); box(.7, .05, .7, e.x, e.y + 1.72, e.z, new THREE.MeshStandardMaterial({ color: '#3a332c', roughness: 1 })); }
     root.userData.drapes = X('drape').map(e => ({ ...e, half: [-1, 1].map(s => { const g = new THREE.PlaneGeometry(e.w / 2, e.h, 24, 1), p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) { p.setZ(i, Math.sin(p.getX(i) * 5) * .16); u.setXY(i, p.getX(i) / 10, p.getY(i) / 10); } g.computeVertexNormals(); g.rotateY(Math.PI / 2).translate(0, e.h / 2, 0); const m = mats.paroches.clone(); m.side = THREE.DoubleSide; const q = mesh(g, m); q.position.set(e.x, e.y, e.z + s * e.w / 4); q.userData.s = s; return q; }), k: 0 }));
     for (const e of X('drape')) box(.3, .35, e.w, e.x, e.y + e.h, e.z);

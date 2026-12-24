@@ -20,3 +20,4 @@
 /* On the first screen the players' strip stays at the top while the rest scrolls. */
 #sheet.home>.player{position:sticky;top:-24px;z-index:2;background:var(--linen);margin:-24px -28px 0;padding:14px 28px 9px;box-shadow:0 7px 9px -9px #1d243355}
 @media(max-width:760px){#sheet.home>.player{top:-16px;margin:-16px -16px 0;padding:10px 16px 7px}}
+.grecaptcha-badge{visibility:hidden}

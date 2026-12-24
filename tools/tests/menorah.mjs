@@ -1,0 +1,5 @@
+import {open} from './play.mjs';const {b,p}=await open(900,700);p.on('pageerror',e=>console.log(e.message));
+const r=await p.evaluate(async()=>{const m=await import('/src/engine/menorah.js'),g=m.menorah();g.computeBoundingBox();return [g.boundingBox.min,g.boundingBox.max,g.index.count/3]});console.log(JSON.stringify(r));
+const go=(id,step)=>p.evaluate(([id,step])=>{const G=__game;G.w.places.at(id,step,undefined,5);for(let i=0;i<20;i++)G.step(1/30)},[id,step]);
+const shot=async(n,dx,dz,look)=>{console.log(n,await p.evaluate(([dx,dz,look])=>{const G=__game,a=G.plan().aims.menorah,c=G.w.cam;Object.assign(G.me,{x:a.x+look[0],z:a.z+look[1],y:G.floor(a.x+look[0],a.z+look[1],G.me.y+2)});G.me.eyeY=G.me.y;G.step(1/30);G.camera();const o=c.position.clone();c.position.set(a.x+dx,a.y+1.2,a.z+dz);c.lookAt(a.x,a.y-1.4,a.z);c.updateMatrixWorld();document.getElementById('goal').hidden=true;G.post.render();return [a.x,G.me.y]},[dx,dz,look]));await p.screenshot({path:`/tmp/men-${n}.jpg`,type:'jpeg',quality:85})};
+await go('avodah-menorah','five');await shot('a',4.2,-2.2,[2,0]);await shot('b',3.2,-2.8,[6,-6]);await go('korban-olah','kiyor');process.exit()

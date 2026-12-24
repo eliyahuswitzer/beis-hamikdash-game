@@ -16,7 +16,7 @@ const from = {}, add = (what, to, more = {}, pack) => { for (const [k, v] of Obj
 const put = (list, items = [], pack) => { for (const o of items) { const i = list.findIndex(q => q.id === o.id); if (i < 0) list.push(o); else if (list[i].ready) throw Error(`Two packs bring "${o.id}": "${list[i].pack}" and "${pack}".`); else list[i] = o; o.pack = pack; } };
 for (const p of PACKS) {
   put(BUILDINGS, p.buildings, p.id); put(ROLES, p.roles, p.id); put(DAYS, p.days, p.id); MISSIONS.push(...(p.missions || [])); SOON.push(...(p.soon || [])); SYSTEMS.push(...(p.systems || [])); GAMES.push(...(p.games || [])); ROOMS.push(...(p.rooms || []));
-  HOME.push(...(p.systems || []).filter(s => s.home).map(s => s.home)); // buttons on the first screen
+  HOME.push(...(p.systems || []).filter(s => s.home?.text).map(s => s.home)); // buttons on the first screen
   for (const [what, to] of [['sources', SOURCES], ['issurim', ISSURIM], ['cues', CUES], ['scenes', SCENES], ['shows', SHOWS], ['props', PROPS], ['effects', EFFECTS], ['screens', SCREENS], ['scripts', SCRIPTS]]) add(what, to, p[what], p.id);
 }
 { const seen = new Set(); for (const m of MISSIONS) { if (seen.has(m.id)) throw Error(`Two missions are called "${m.id}".`); seen.add(m.id); } }

@@ -3,7 +3,7 @@
 // `o` gives {me, ctl, ui, thoughts, mission(), perf(), door(), push(door), changed(on), pass(): do this step at once}.
 export const FAST = [1, 2, 4, 8, 16];
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), LOOK = 3, GIVE_UP = 9;
-const FREE = /^(KeyG|KeyV|Bracket|Equal|Minus|Numpad(Add|Subtract)|Shift|Control|Alt|Meta|Tab|Escape|Enter|F\d)/; // these keys leave it running
+const FREE = /^(KeyG|KeyV|KeyB|KeyX|KeyJ|KeyK|KeyL|KeyQ|KeyU|Bracket|Equal|Minus|Numpad(Add|Subtract)|Shift|Control|Alt|Meta|Tab|Escape|Enter|F\d)/; // these keys leave it running
 export class Auto {
   constructor(o) {
     Object.assign(this, { o, on: false, speed: 2 }); this.reset();

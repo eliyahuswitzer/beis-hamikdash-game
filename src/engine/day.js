@@ -16,13 +16,13 @@ export class Day {
       text: () => save.toText(this.a), load: t => { const d = save.fromText(t); if (!d) return false; this.a = d.adventure; this.keep(); if (Object.keys(d.prefs).length) save.setPrefs(d.prefs); return true; }, fresh: () => { this.a = NEW(); this.keep(); }, again: () => this.hub(), back: () => { this.adventure = false; this.on.home(); } });
   }
   go(t) {
-    this.task = t; if (t.types) return this.on.play(this.on.make(`korban-${t.types[Math.floor(Math.random() * t.types.length)]}`, this.on.rand())); if (t.id === 'lead') return this.lead();
+    this.task = t; if (t.types) return this.on.play(this.on.make(`korban-${t.types[Math.floor(Math.random() * t.types.length)]}`, this.on.rand(), { animal: 'any' })); if (t.id === 'lead') return this.lead();
     const open = opened(this.a.xp); this.lots = LOTS.filter(l => open.has(l.id)); this.lot();
   }
   // ---- free play: everything that the building, role and day offer. The packs decide what is in it.
   pick() {
-    this.on.rest(); this.adventure = false; const all = this.on.missions(), groups = new Map(), play = m => { this.task = null; this.on.play(this.on.make(m.id, this.on.rand()), true); };
-    for (const m of all) { const g = m.group || ''; if (!groups.has(g)) groups.set(g, []); groups.get(g).push({ text: m.name, what: m.what, done: this.on.done(m.key || m.id), go: () => play(m) }); }
+    this.on.rest(); this.adventure = false; const all = this.on.missions(), groups = new Map(), play = (m, o = m.choose?.any) => { this.task = null; this.on.play(this.on.make(m.id, this.on.rand(), o), true); }, start = m => m.choose ? this.ui.menu({ title: m.choose.title, note: m.choose.note, top: [], groups: [{ name: '', items: m.choose.options.map(q => ({ text: q.text, what: q.what, go: () => play(m, q.opts) })) }], back: () => this.pick() }) : play(m);
+    for (const m of all) { const g = m.group || ''; if (!groups.has(g)) groups.set(g, []); groups.get(g).push({ text: m.name, what: m.what, done: this.on.done(m.key || m.id), go: () => start(m) }); }
     if (this.on.served()) groups.set('The goralos', [{ text: 'Join the morning goralos', what: 'Put out your fingers, and win an avodah of the daily tamid', go: () => this.first() }, { text: 'Run the goral as the memuneh', what: 'Work out who won', go: () => { this.task = { id: 'lead' }; this.lead(); } }]);
     const more = this.on.elsewhere(); if (more.length) groups.set('See more', more.map(q => ({ text: q.text, what: q.what, go: () => { this.on.move(q); this.pick(); } })));
     this.ui.menu({ title: this.on.title() || 'What do you want to do today?', note: all.length ? '' : `Nothing is ready yet for a ${this.on.who()} here. It is on the way. Until then you can walk around and look, or go where there is more to do.`, groups: [...groups].map(([name, items]) => ({ name, items })), back: () => this.on.home(),

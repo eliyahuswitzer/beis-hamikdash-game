@@ -57,7 +57,7 @@ export const ketores = {
   make(seed = 1) {
     const wet = seed % 2 === 0; // in the rainy season it is heaped, and in the summer spread out
     return { id: 'rooms-avtinas', seed, wet, title: 'Help in Beis Avtinas', finished: 'The ketores is on its way', again: 'Help them again', next: { job: 'ketores', text: 'Next: offer the ketores' }, start: 'avtinas-start', hour: .6, crowd: .5, sheep: 'away', introSrc: [tamid(1, 1), bayis(8, 5), yoma38b],
-      intro: 'The family of Avtinas makes the ketores, and nobody makes it like them. They work in an upper room beside the Water Gate, on the south side. Today they are short of hands. You may grind, and you may carry. Asking questions is also allowed, but don’t expect answers.',
+      intro: 'The family of Avtinas makes the ketores, and nobody makes it like them. They have an upper room beside one of the gates of the Azarah. Here it is at the Water Gate, as in the Yerushalmi. Today they are short of hands. You may grind, and you may carry. Asking questions is also allowed, but don’t expect answers.',
       helpers: [{ id: 'avtinas', kind: 'kohen', look: 9, at: 'avtinas-man', face: 270, name: 'The elder of Beis Avtinas' }],
       steps: [
         go('climb', 'avtinas-in', 'Go out through the Water Gate and up the stairs to Beis Avtinas', { points: 10, src: [tamid(1, 1), bayis(8, 5), yerushalmi], done: 'You can find this room with your eyes closed. At night the young kohanim keep guard up here.' }),
@@ -67,8 +67,8 @@ export const ketores = {
           ? [{ text: 'Heap it up, so that it keeps its smell', id: null }, { text: 'Spread it out thin', mark: ['Spread it out thin'], miss: 'That is for the summer. In the rainy season they heap it up, so that its smell does not go away.' }]
           : [{ text: 'Spread it out, so that it does not get moldy', id: null }, { text: 'Heap it up', mark: ['Heap it up'], miss: 'That is for the rainy season. In the summer they spread it out, so that it does not get moldy.' }], src: [klei(2, 7)], done: 'Twice a year they put all of it back into the mortar.' }),
         act('bride', 'avtinas-talk', 'The elder has happy news', 'Listen', null, 'avtinas-man', { points: 15, hold: 0, ask: '“My son is getting married this week, to a girl from Tzippori! Everybody asks me what to bring.” What do you bring?', effect: 'avtinas-mazal', choices: [{ text: 'A good cooking pot', id: null }, { text: 'Perfume. Where, if not here?', mark: ['Perfume'], miss: 'It gets very quiet. A bride of this family never wears perfume. When she comes from another place, they make that a condition, so that nobody can say that they use the ketores for it.' }], src: [yoma38b], done: 'The Chachamim remembered this family for that.' }),
-        act('kaf', 'avtinas-kaf', 'Take what is needed for this morning', 'Take it', 'take', 'avtinas-kaf', { points: 5, effect: 'carry:kaf', src: [klei(2, 3), temidin(3, 1)], done: 'A maneh is offered every day, half of it in the morning and half in the evening.' }),
-        act('bring', 'rampTable', 'Bring it down to the silver table by the ramp', 'Set it down', 'setDown', 'rampTable', { points: 15, effect: 'carry:none', src: [temidin(3, 1), klei(2, 3)], done: 'Everybody whom you passed turned around and breathed in. Then they went back to work.' }),
+        act('kaf', 'avtinas-kaf', 'Take what is needed for this morning', 'Take it', 'take', 'avtinas-kaf', { points: 5, effect: 'carry:kaf', src: [klei(2, 3), temidin(3, 2)], done: 'A maneh is offered every day, half of it in the morning and half in the evening.' }),
+        act('bring', 'rampTable', 'Bring it down to the silver table by the ramp', 'Set it down', 'setDown', 'rampTable', { points: 15, effect: 'carry:none', src: [temidin(3, 2), temidin(3, 4)], done: 'Everybody whom you passed turned around and breathed in. Then they went back to work.' }),
       ] };
   },
 };

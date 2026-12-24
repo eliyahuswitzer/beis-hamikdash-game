@@ -18,8 +18,9 @@ export function moked(p, prefs, w) {
   // ---- the floor, with a hole for the stairs in the northwestern chamber
   const hole = { x0: -20, x1: -HALL - 1, z1: N + 3.2 }, F = (a, b, c, d) => B('court', a, b, K - .5, K, c, d, { walk: 1 }); F(-IN, hole.x0, N, S); F(hole.x0, hole.x1, hole.z1, S); F(hole.x1, IN, N, S);
   B('stone', hole.x0 + .6, hole.x1, K, K + 1.1, hole.z1, hole.z1 + .3, { solid: 1 }); // a low wall beside the stairs
-  // The line that shows which half is holy. The Rambam explains pispasin as a pattern set into the floor.
+  // The line that shows which half is holy. The Rambam explains pispasin as a small lattice of reeds or wood that is set on the floor, so a low one is drawn over a row of stones.
   for (let i = 0, x = -HALL; x < HALL - .01; x += .5, i++) for (const j of [0, 1]) B((i + j) % 2 ? 'redstone' : 'marble', x, x + .5, K, K + .025, LINE - .5 + j * .5, LINE + j * .5);
+  for (const j of [0, 1]) B('cedar', -HALL, HALL, K + .03, K + .09, LINE - .42 + j * .8, LINE - .36 + j * .8); for (let x = -HALL + .25; x < HALL; x += .5) B('cedar', x, x + .07, K + .03, K + .08, LINE - .42, LINE + .44);
   // Tiers of hewn stone go around the walls. The elders sleep on the ones in the north.
   const tier = (a, b, c, d, y) => B('stone', a, b, K, K + y, c, d, { solid: 1, walk: 1 }); tier(-HALL, 4.4, N, N + 1.9, 1.8); tier(-HALL, 4.4, N + 1.9, N + 3.7, .9); for (const [a, b] of [[-HALL, -7.4], [7.4, HALL]]) tier(a, b, S - 1.8, S, .9);
   // The fire, on the side that is not holy.

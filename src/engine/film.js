@@ -14,19 +14,20 @@ export class Film {
   close(then) { if (!this.on) return; this.turn++; Object.assign(this, { on: false, box: null, wait: null, shot: null, id: null }); this.o.leave(then); this.o.size(); }
   pause() { this.paused = true; } resume() { this.paused = false; }
   // Gives true when it was shown to its end, and false when something else was asked for meanwhile.
-  show(q, seconds = 3) {
+  show(q, seconds = 3, most = 1, from = 0) { // `most` is how much faster than usual a scene may go to fit into the seconds, and `from` how much of it was shown before (0 to 1)
     const turn = ++this.turn; this.wait?.(false); this.wait = null; this.paused = false; const { step, part, view } = q; if (step) this.seek(q);
     return new Promise(ok => {
-      this.wait = ok; this.left = seconds; this.long = seconds; this.stop = 1; this.shot = view ? this.look(view) : null;
+      this.wait = ok; this.left = seconds * (1 - from); this.long = seconds; this.stop = 1; this.shot = view ? this.look(view) : null;
       if (part) { const [a, b] = part, p = this.o.perf(), s = this.o.mission().step; if (!p || p.film !== s.id || p.t > b * p.len || p.t < a * p.len - .1) { this.o.clear(); this.o.perform({ ...s, rush: false }, () => {}); const n = this.o.perf(); n.film = s.id; n.t = a * n.len; }
-        const n = this.o.perf(); this.stop = b; this.rate = Math.min(1, Math.max(.35, (b - a) * n.len / seconds)); } else if (this.o.perf()) this.o.clear();
+        const n = this.o.perf(); this.stop = Math.min(b, .985) /* a scene that is over would be gone from the picture, while the line may still be read */; this.rate = Math.min(most, Math.max(.35, (b - a) * n.len / seconds)); if (from) n.t = Math.max(n.t, Math.min(this.stop * n.len, a * n.len + from * seconds * this.rate)); } else if (this.o.perf()) this.o.clear();
       if (turn !== this.turn) ok(false);
     });
   }
-  seek({ mission, step, seed = 1 }) {
-    const o = this.o; let fresh = false; if (this.id !== mission || this.seed !== seed || o.index(step) < o.mission().i) { o.clear(); o.load(mission, seed); this.id = mission; this.seed = seed; this.first = fresh = true; o.step(1 / 60); }
+  seek(q) { this.seeking = true; try { this.find(q); } finally { this.seeking = false; } if (this.begins) this.o.run(this.begins); } // `seeking` tells the effects to happen at once
+  find({ mission, step, seed = 1 }) {
+    const o = this.o; let fresh = false; this.begins = null; if (this.id !== mission || this.seed !== seed || o.index(step) < o.mission().i) { o.clear(); o.load(mission, seed); this.id = mission; this.seed = seed; this.first = fresh = true; o.step(1 / 60); }
     const to = o.index(step); if (to < 0) throw Error(`${mission} has no step called "${step}".`); const m = o.mission(); if (m.i === to && !fresh) return; o.clear();
-    while (m.i < to) { const s = m.step; if (m.i >= 0 && s.effect) o.run(s.effect); m.go(m.i + 1); if (m.i < to) { o.stand(m.step); o.step(.05); } } const here = m.step; o.stand({ ...here, aim: here.aim || here.at }); for (let i = 0; i < 100; i++) o.step(.05); // the people and animals of the mission come to their places
+    while (m.i < to) { const s = m.step; if (m.i >= 0 && s.effect) o.run(s.effect); m.go(m.i + 1); if (m.i < to) { if (m.step.effect0) o.run(m.step.effect0); o.stand(m.step); o.step(.05); } } const here = m.step; this.begins = here.effect0; o.stand({ ...here, aim: here.aim || here.at }); for (let i = 0; i < 100; i++) o.step(.05); // the people and animals of the mission come to their places
   }
   look(v) { const p = this.o.place(v.at), a = v.from, b = v.to || a, n = new THREE.Vector3(...p), l = v.look || [0, 0, 0]; return { a: n.clone().add(new THREE.Vector3(...a)), b: n.clone().add(new THREE.Vector3(...b)), at: n.add(new THREE.Vector3(...l)) }; }
   // How far a scene may go now, called by the game for every bit of time.

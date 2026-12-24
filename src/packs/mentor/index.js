@@ -14,7 +14,7 @@ const system = {
   id: 'mentor',
   start(w) {
     card.build(L.MENTOR);
-    w.on('mission', () => { reset(w); if (!w.def.free) later(pick(L.HELLO), 0); });
+    w.on('mission', e => { reset(w); if (!w.def.free && !e?.going) later(pick(L.HELLO), 0); });
     w.on('home', () => { card.hide(); pending = null; }); w.on('rewind', () => { card.hide(); pending = null; talking = false; if (w.owner) w.owner.pose = null; });
     on = w.mentor; w.on('mentor', e => { on = e.on; if (on) return; card.hide(); pending = null; if (talks > 0) w.sound.hush?.(); talks = 0; });
     w.on('wrong', () => later(L.ASSUR, 3));
