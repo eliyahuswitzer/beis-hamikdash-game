@@ -1,0 +1,3 @@
+import {open} from './play.mjs';const {b,p}=await open(1200,760);
+for(const id of ['mishkan','rishon','sheini','shlishi']){await p.evaluate(id=>{const G=__game;document.querySelectorAll('#sheet fieldset')[0].querySelectorAll('button')[['mishkan','rishon','sheini','shlishi'].indexOf(id)].click()},id);console.log(id,JSON.stringify(await p.evaluate(()=>{const P=__game.plan();return{aims:Object.keys(P.aims).join(),doors:(P.doors||[]).map(d=>[d.x,d.y,d.z,d.w].map(v=>v|0).join()).slice(0,12),fire:P.spots.altarFire,z:P.zones.map(z=>[z.id,z.x0,z.x1,z.z0,z.z1,z.y].join(':')).slice(0,30)}})));await p.evaluate(()=>{for(let i=0;i<5;i++)__game.camera();__game.render()});await p.screenshot({path:`/tmp/b-${id}.jpg`,type:'jpeg',quality:80})}
+await b.close();process.exit()

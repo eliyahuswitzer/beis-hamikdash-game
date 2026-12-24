@@ -30,9 +30,9 @@ export function weathered(m, { all = 0, streak = 0, wear = 0, vary = .22 } = {})
 }
 export const tinted = m => { const q = m.clone(); q.vertexColors = true; q.onBeforeCompile = m.onBeforeCompile; q.customProgramCacheKey = m.customProgramCacheKey; return q; }; // clone() forgets the shader changes
 export function makeMaterials(aniso) {
-  const jobs = [], loader = new THREE.TextureLoader(), wrap = t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; return t; };
+  const jobs = [], later = [], loader = new THREE.TextureLoader(), wrap = t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; return t; };
   const tex = (c, color) => { const t = wrap(new THREE.CanvasTexture(c)); if (color) t.colorSpace = THREE.SRGBColorSpace; return t; };
-  const file = (n, color) => { let t; jobs.push(new Promise(ok => { t = loader.load(`textures/${n}.jpg`, ok, undefined, ok); })); wrap(t); if (color) t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const file = (n, color) => { const t = new THREE.Texture(), get = () => new Promise(ok => loader.load(`textures/${n}.jpg`, q => { t.image = q.image; t.needsUpdate = true; ok(); }, undefined, ok)); if (color) jobs.push(get()); else later.push(get); /* the colors come first, and the fine relief after them */ wrap(t); if (color) t.colorSpace = THREE.SRGBColorSpace; return t; };
   const pic = {}, map = n => pic[n] ||= file(n, 1), nor = n => pic[n + '-n'] ||= file(n + '-n'), std = o => new THREE.MeshStandardMaterial(o), k = v => new THREE.Vector2(v, v), metal = tex(panels(1024)), net = tex(lattice(256));
   const m = {
     stone: weathered(std({ map: map('stone'), normalMap: nor('stone'), normalScale: k(1.1), roughness: .94 }), { streak: .3 }), pave: weathered(std({ map: map('pave'), normalMap: nor('pave'), normalScale: k(.9), roughness: .7 }), { wear: .7, vary: .26 }),
@@ -49,6 +49,7 @@ export function makeMaterials(aniso) {
   };
   const size = { stone: 16, pave: 20, court: 20, lime: 10, marble: 14, carved: 14, heichal: 16, blue: 14, plaster: 12, cedar: 6, ceiling: 21, gold: 5, bronze: 5, paroches: 10 };
   for (const q in m) m[q].userData.size = size[q] || 8;
-  Object.defineProperty(m, 'ready', { value: Promise.all(jobs) }); // not a material, so it stays out of loops
+  const ready = Promise.all(jobs); ready.then(() => { for (const get of later) get(); });
+  Object.defineProperty(m, 'ready', { value: ready }); // not a material, so it stays out of loops
   return m;
 }

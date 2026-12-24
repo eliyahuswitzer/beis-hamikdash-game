@@ -10,7 +10,7 @@ const wait = s => new Promise(r => setTimeout(r, s * 1000));
 export class Sound {
   constructor(o = {}) {
     this.base = new URL(o.clips || './clips/', import.meta.url); this.cast = o.cast || null;
-    this.volume = { voices: 1, effects: 1, world: 1, music: .5 }; this.muted = false; this.deviceVoice = true; this.held = {}; this.air = {}; this.files = {}; this.ready = {}; this.turn = 0; this.line = null; this.scene = 'calm'; this.pace = 1; this.heard = new Map(); this.hebrew = null;
+    this.volume = { voices: 1, effects: 1, world: 1, music: .5, narrator: 1 }; this.muted = false; this.deviceVoice = true; this.held = {}; this.air = {}; this.files = {}; this.ready = {}; this.turn = 0; this.line = null; this.scene = 'calm'; this.pace = 1; this.heard = new Map(); this.hebrew = null;
     // Any click, tap or key wakes the sound, so it can't stay silent because one call to start() was missed or refused.
     if (o.wake !== false) for (const e of ['pointerdown', 'pointerup', 'keydown']) addEventListener(e, () => this.start(), true);
     document.addEventListener('visibilitychange', () => { const a = this.a; if (!a) return; this.seen = null; if (document.hidden) { a.suspend(); this.tune?.pause(); } else { a.resume(); this.playing(); } });
@@ -31,7 +31,7 @@ export class Sound {
     const d = new Float32Array(this.ear.fftSize); this.ear.getFloatTimeDomainData(d); return d.some(x => !Number.isFinite(x)) || !!was && a.currentTime - was.t < .01;
   }
   // Lets go of the broken one. Everything already fetched and decoded is kept for the next.
-  drop() { const a = this.a; this.turn++; this.line = null; clearTimeout(this.rest); this.rest = 0; this.tune?.pause(); this.tune = this.seen = this.round = this.a = null; this.held = {}; this.air = {}; this.low = 1; a.close?.().catch(() => {}); }
+  drop() { const a = this.a; this.turn++; this.tale = (this.tale || 0) + 1; this.speaking = false; this.telling = null; this.line = null; clearTimeout(this.rest); this.rest = 0; this.tune?.pause(); this.tune = this.seen = this.round = this.a = null; this.held = {}; this.air = {}; this.low = 1; a.close?.().catch(() => {}); }
   build(a) {
     const g = (v, to) => { const n = a.createGain(); n.gain.value = v; if (to) n.connect(to); return n; }, f = (type, hz, to) => { const n = a.createBiquadFilter(); n.type = type; n.frequency.value = hz; n.connect(to); return n; };
     const limit = a.createDynamicsCompressor(); limit.threshold.value = -10; limit.ratio.value = 6; limit.connect(a.destination); this.ear = a.createAnalyser(); limit.connect(this.ear);
@@ -43,17 +43,19 @@ export class Sound {
     const drift = a.createConvolver(); drift.buffer = this.room(a, 3.6, .22, 2.1); body.connect(drift); drift.connect(g(.62, voices));
     const echo = a.createDelay(1), again = g(.38), dark = f('lowpass', 1700, again); echo.delayTime.value = .34; body.connect(echo); echo.connect(dark); again.connect(echo); again.connect(g(.55, drift)); again.connect(g(.4, voices));
     for (const [side, ms, hz] of [[-.75, .019, .23], [.75, .027, .31]]) { const d = a.createDelay(.1), o = a.createOscillator(), p = a.createStereoPanner(); d.delayTime.value = ms; o.frequency.value = hz; o.connect(g(.0045, d.delayTime)); o.start(); p.pan.value = side; body.connect(d); d.connect(p); p.connect(g(.33, voices)); } // two wavering doubles, one at each ear
+    // The narrator: warm and close, with no room around him, so that he is clearly not one of the people there.
+    const teller = g(1, out), close = a.createBiquadFilter(); close.type = 'lowshelf'; close.frequency.value = 220; close.gain.value = 2.5; close.connect(g(.72, teller));
     this.meter = a.createAnalyser(); this.meter.fftSize = 512; speech.connect(this.meter);
-    this.bus = { out, veil, world, music, effects: fx, voices, speech, mind }; this.mix({}, a); this.effects().catch(() => {});
+    this.bus = { out, veil, world, music, effects: fx, voices, speech, mind, narrator: teller, tell: close }; this.mix({}, a); this.effects().catch(() => {});
     return a;
   }
   room(a, len, rise, fall) { // the echo of a room, from noise: `rise` is how slowly it swells
     const n = a.sampleRate * len | 0, b = a.createBuffer(2, n, a.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { const t = i / a.sampleRate, k = .25 + .6 * Math.exp(-t * 1.5); y += ((Math.random() * 2 - 1) - y) * k; d[i] = y * Math.min(1, t / rise) * Math.exp(-t * fall); } } return b;
   }
 
-  // Volumes from 0 to 1: { voices, effects, world, music }, and `muted`.
+  // Volumes from 0 to 1: { voices, effects, world, music, narrator }, and `muted`.
   mix(v, a = this.a) { const { muted, ...rest } = v; for (const k in rest) if (rest[k] !== null && Number.isFinite(+rest[k])) this.volume[k] = Math.min(1, Math.max(0, +rest[k])); // a damaged setting must not silence everything
-    if (muted !== undefined) this.muted = muted; if (!a) return; const t = a.currentTime; for (const k of ['voices', 'effects', 'world']) this.bus[k].gain.setTargetAtTime(this.volume[k], t, .05); this.bus.music.gain.setTargetAtTime(this.volume.music * (this.low || 1), t, .3); this.playing(); this.bus.out.gain.setTargetAtTime(this.muted ? 0 : 1, t, .03); if (this.muted) try { speechSynthesis.cancel(); } catch {} }
+    if (muted !== undefined) this.muted = muted; if (!a) return; const t = a.currentTime; for (const k of ['voices', 'effects', 'world', 'narrator']) this.bus[k].gain.setTargetAtTime(this.volume[k], t, .05); this.bus.music.gain.setTargetAtTime(this.volume.music * (this.low || 1), t, .3); this.playing(); this.bus.out.gain.setTargetAtTime(this.muted ? 0 : 1, t, .03); if (this.muted) try { speechSynthesis.cancel(); } catch {} }
 
   // A pack may start with a tag (ID3), such as the note saying that a file was made with AI. Places are counted from after it.
   // --- music. `calm` is two pieces that take turns, with a rest between them. They are streamed, and nothing is fetched while the music is off.
@@ -85,7 +87,12 @@ export class Sound {
   // --- files: each pack is fetched once, and each clip in it is decoded when it is first needed
   async load(a, name) { const r = await fetch(new URL(name, this.base)); if (!r.ok) throw Error(name); return r.json(); }
   bytes(name) { return this.files[name] ||= fetch(new URL(name, this.base)).then(r => { if (!r.ok) throw Error(name); return r.arrayBuffer(); }).then(b => { const h = new Uint8Array(b, 0, 10); return h[0] === 73 && h[1] === 68 && h[2] === 51 ? b.slice(10 + (h[6] << 21 | h[7] << 14 | h[8] << 7 | h[9])) : b; }).catch(e => { delete this.files[name]; throw e; }); }
-  clip(pack, at, len) { return this.ready[pack + at] ||= this.bytes(pack).then(b => this.a.decodeAudioData(b.slice(at, at + len))).catch(e => { delete this.ready[pack + at]; throw e; }); }
+  // One recording out of a pack. When the pack is not here yet, only that part of it is fetched, so that a line starts at once even on a slow phone. A server that can't send a part sends the whole pack, once.
+  async part(pack, at, len) {
+    if (!this.files[pack] && !this.wholeOnly) try { const r = await fetch(new URL(pack, this.base), { headers: { Range: `bytes=${at}-${at + len - 1}` } }); if (r.status === 206) { const b = await r.arrayBuffer(); if (b.byteLength === len && new Uint8Array(b, 0, 1)[0] === 255) return b; } else { this.wholeOnly = true; r.body?.cancel(); } } catch {}
+    return (await this.bytes(pack)).slice(at, at + len);
+  }
+  clip(pack, at, len) { return this.ready[pack + at] ||= this.part(pack, at, len).then(b => this.a.decodeAudioData(b)).catch(e => { delete this.ready[pack + at]; throw e; }); }
   // Whatever could not be fetched or decoded is forgotten, so that the next time asks for it again.
   effects() { return this.effectsReady ||= this.load(this.a, 'effects.json').then(async i => { this.fxIndex = i; await this.bytes('effects.mp3'); }).catch(e => { this.effectsReady = null; throw e; }); }
   async effect(name) { await this.effects(); const e = this.fxIndex[name]; return e && { buffer: await this.clip('effects.mp3', e[0], e[1]), loop: e[2] }; }
@@ -125,11 +132,11 @@ export class Sound {
   recorded(clips, parts, v, mind) {
     const out = []; for (let i = 0; i < parts.length;) { let j = parts.length, c; for (; j > i && !c; j--) { const all = clips[key(parts.slice(i, j).join(' '))]; c = all && (all[v] || (!mind && (all[Object.keys(all).find(n => n !== this.cast.me)] || all[this.cast.me]))); } if (!c) return null; out.push(c); i = j + 1; } return out;
   }
-  hush() { this.turn++; const t = this.a?.currentTime; for (const s of this.line || []) { s.gain.gain.setTargetAtTime(0, t, .05); try { s.stop(t + .4); } catch {} } this.line = null; if (this.a) this.lift(); try { speechSynthesis.cancel(); } catch {} }
+  hush() { this.turn++; this.speaking = false; this.untell(false); const t = this.a?.currentTime; for (const s of this.line || []) { s.gain.gain.setTargetAtTime(0, t, .05); try { s.stop(t + .4); } catch {} } this.line = null; if (this.a) this.lift(); try { speechSynthesis.cancel(); } catch {} }
   veil(on) { const t = this.a.currentTime, v = this.bus; v.veil.frequency.setTargetAtTime(on ? 700 : 20000, t, on ? .18 : .5); v.world.gain.setTargetAtTime(this.volume.world * (on ? .4 : 1), t, .3); }
   lift() { this.veil(false); this.under(1); }
   async voice({ text, lang = 'en', who, pan = 0, far = 0 }, mind) {
-    if (!this.a || !text) return; if (lang === 'en' && this.hebrew) { const h = this.hebrew(text); if (h && h !== text) { text = h; lang = 'he'; } } this.hush(); if (this.muted || !this.volume.voices) return; const turn = this.turn, a = this.a, parts = sentences(text); let clips = [];
+    if (!this.a || !text) return; if (lang === 'en' && this.hebrew) { const h = this.hebrew(text); if (h && h !== text) { text = h; lang = 'he'; } } this.hush(); if (this.muted || !this.volume.voices) return; this.speaking = true; const turn = this.turn, a = this.a, parts = sentences(text); let clips = [];
     try {
       const i = await this.index(), v = this.voiceOf(who, mind), found = this.recorded(i.clips[lang] || {}, parts, v, mind);
       if (found) clips = await Promise.all(found.map(c => this.clip(i.packs[c[0]], c[1], c[2])));
@@ -139,8 +146,19 @@ export class Sound {
       let t = a.currentTime + (mind ? .32 : .04); this.line = clips.map(b => { const s = this.play(b, mind ? this.bus.mind : this.bus.speech, { when: t, vol: mind ? soft : 1 / (1 + far / 14), pan: mind ? 0 : pan }); t += b.duration + (mind ? .34 : .16); return s; });
       await wait(t - a.currentTime + (mind ? .9 : 0));
     } else await this.device(text, lang, mind, soft);
-    if (turn === this.turn) { this.line = null; this.lift(); }
+    if (turn === this.turn) { this.speaking = false; this.line = null; this.lift(); }
   }
+  // The narrator, who tells how a step came out. He waits until nobody is speaking or thinking, and gives way when somebody starts. `still` says whether
+  // his words are still of use: when it answers false he stays silent. A line that comes back is quieter, and one with no recording is not said at all.
+  async narrate({ text, lang = 'en', still = () => true }) {
+    if (!this.a || !text) return; if (lang === 'en' && this.hebrew) { const h = this.hebrew(text); if (h && h !== text) { text = h; lang = 'he'; } } this.untell(); if (this.muted || !this.volume.narrator) return; const tale = this.tale;
+    try {
+      const i = await this.index(), found = this.recorded(i.clips[lang] || {}, sentences(text), 'narrator', true); if (!found) return; const clips = await Promise.all(found.map(c => this.clip(i.packs[c[0]], c[1], c[2])));
+      for (let n = 0; this.speaking && n < 60; n++) { await wait(.2); if (tale !== this.tale) return; if (!this.speaking) await wait(.25); } if (tale !== this.tale || this.speaking || !still()) return;
+      let t = this.a.currentTime + .05; const vol = this.again(text); this.under(.6); this.telling = clips.map(b => { const s = this.play(b, this.bus.tell, { when: t, vol }); t += b.duration + .22; return s; }); await wait(t - this.a.currentTime);
+    } catch {} if (tale === this.tale && this.telling) { this.telling = null; if (!this.speaking) this.under(1); }
+  }
+  untell(waiting = true) { if (waiting) this.tale = (this.tale || 0) + 1; if (!this.telling) return; const t = this.a.currentTime; for (const s of this.telling) { s.gain.gain.setTargetAtTime(0, t, .06); try { s.stop(t + .4); } catch {} } this.telling = null; this.under(1); }
   // The device's own voice, for a line that has no recording yet, and only a man's: with none, nothing is said. It can't be given an echo, so a thought is only softer and slower.
   device(text, lang, mind, soft = 1) {
     const synth = window.speechSynthesis, man = /\b(male|david|mark|guy|george|ryan|christopher|eric|roger|steffan|brian|andrew|daniel|alex|fred|james|arthur|aaron|gordon|rishi|oliver|liam|william|connor|thomas|reed|rocko|ralph|asaf|avri)\b/i;

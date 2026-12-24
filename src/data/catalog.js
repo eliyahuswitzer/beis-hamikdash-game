@@ -22,6 +22,13 @@ for (const p of PACKS) {
 const fits = (want, id) => want === '*' || want === id || (Array.isArray(want) && want.includes(id));
 // The missions for what the player chose. `make` gives one of them its data, and remembers how, so that it can be saved.
 export const missionsFor = c => MISSIONS.filter(m => fits(m.building, c.building.id) && fits(m.role, c.role.id) && fits(m.day, c.day.id));
+// What the same role can do in the other buildings and not here, and when there is nothing here at all, what other roles can do here. It is counted from the missions, so it is always right.
+export const elsewhere = c => {
+  const list = d => missionsFor({ ...c, ...d }).filter(m => m.menu !== false), here = list({}), has = new Set(here.flatMap(m => [m.key || m.id, m.name])), out = [];
+  for (const b of BUILDINGS) if (b.ready && b !== c.building) { const n = list({ building: b }).filter(m => !has.has(m.key || m.id) && !has.has(m.name)).length; if (n) out.push({ n, building: b, text: `${here.length ? `${n} more` : n} ${n > 1 ? 'things' : 'thing'} to do in ${b.id === 'mishkan' ? 'the ' : ''}${b.name}`, what: `As a ${c.role.name}` }); }
+  if (!here.length) for (const r of ROLES) if (r.ready && r !== c.role) { const n = list({ role: r }).length; if (n) out.push({ n, role: r, text: `${n} ${n > 1 ? 'things' : 'thing'} to do as a ${r.name}`, what: `Here, in ${c.building.id === 'mishkan' ? 'the ' : ''}${c.building.name}` }); }
+  return out.sort((a, b) => b.n - a.n);
+};
 export const make = (id, seed, opts) => { const m = MISSIONS.find(q => q.id === id); return m && { ...m.make(seed, opts), from: { id, seed, opts } }; };
 // A walk without a mission, for a building, role or day that has none yet.
 export const walk = c => ({ id: 'walk', free: true, title: c.building.name, steps: [], intro: '', from: { id: 'walk' } });

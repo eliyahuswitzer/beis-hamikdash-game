@@ -1,0 +1,50 @@
+import { COMFORT, TALK, STATUS } from './lines.js';
+// The owner of the korban: comforting him before the semichah, and facing him when his korban was ruined.
+const SIN = ['chatas', 'asham'];
+export const mixed = (list, seed) => { const l = [...list]; let s = seed % 9973 + 7; for (let i = l.length - 1; i > 0; i--) { s = s * 48271 % 2147483647; const j = s % (i + 1); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+const quote = t => `“${t}”`;
+// A question, as a promise of the option that was picked.
+const ask = (w, title, text, opts, note, src) => new Promise(ok => w.ask(title, text, opts.map(o => ({ text: o.text, go: () => ok(o) })), note, src));
+// Points that this mission gave already are not given again, when the player went back into the middle of the talk.
+export const give = (w, points, act, src) => { if (!w.mission.fines.some(f => f.act === act)) w.score(points, act, src); };
+const says = (w, text) => { w.speak(w.def.owner, text); return quote(text); };
+export const isOwners = w => w.def?.id === 'kohen-korban' && !!w.owner;
+// The two of them turn to each other, and the view comes from the side, so that neither stands in front of the other.
+const face = w => { const o = w.owner.g, me = w.me, f = Math.atan2(me.x - o.position.x, me.z - o.position.z); w.put(me.x, me.z, f + .7); me.face = f; o.rotation.y = Math.atan2(-(me.z - o.position.z), me.x - o.position.x); };
+
+// ---- comforting
+// He can be spoken to from when he has told about his korban until the semichah.
+export const open = (w, done) => { if (done || !isOwners(w) || !SIN.includes(w.def.type) || !w.mission?.step) return false; const l = w.def.steps, i = w.mission.i, p = w.owner.g.position; return i > l.findIndex(s => s.id === 'meet') && i < l.findIndex(s => s.id === 'semichah') && Math.hypot(p.x - w.me.x, p.z - w.me.z) < 14; };
+export const cries = def => SIN.includes(def?.type) && def.seed % 5 < 3;
+export async function comfort(w, crying) {
+  const m = w.mission, seed = w.def.seed, who = w.def.owner, pick = l => l[seed % l.length], way = w.owner.path; w.owner.path = []; face(w); // he stops, and goes on afterwards
+  const one = await ask(w, who, says(w, pick(crying ? COMFORT.cry : COMFORT.calm)), mixed(COMFORT.first, seed)); await w.answer(one.text); if (w.mission !== m) return false;
+  if (one.kind) w.score(one.kind, COMFORT.points[0], COMFORT.src);
+  const two = await ask(w, who, `${says(w, `${one.kind ? COMFORT.after.kind : COMFORT.after.plain} ${COMFORT.worry}`)}`, mixed(COMFORT.second, seed + 1), COMFORT.fact, COMFORT.src); await w.answer(two.text); if (w.mission !== m) return false;
+  if (two.kind) w.score(two.kind, COMFORT.points[1], COMFORT.src); w.owner.pose = null; w.owner.path = way;
+  const kind = !!(one.kind || two.kind), end = kind ? COMFORT.end.kind : COMFORT.end.plain; w.speak(who, end); w.ui.say(quote(end)); return kind;
+}
+
+// ---- after a korban that was ruined, or that doesn't count for him
+// What went wrong: one of the keys of STATUS.korban, or null when nothing did.
+export function cause(m) {
+  const o = m.outcome; if (!o) return null; if (!o.code) return o.stop ? 'spill_neck' : null; if (o.code === 'pigul') return 'pigul'; if (o.code === 'valid_not_credited') return 'wrong_name'; if (o.code !== 'pasul') return null;
+  const olah = m.def.type === 'olah', ids = m.picks.map(p => p.id).filter(i => i && !(olah && i.endsWith('_eat'))), has = k => ids.some(i => i.startsWith(k)), kinds = [has('time'), has('place'), has('other')].filter(Boolean).length;
+  return kinds > 1 ? 'mixed' : has('other') ? 'wrong_name_chatas' : 'place';
+}
+export function verdict(why, def, knew) {
+  const S = STATUS, k = knew ? 'knew' : 'not', pays = (S.pays[why] || S.pays.other)[k], yours = knew ? (why === 'wrong_name' ? S.yours.knew : S.yours.lav) : S.yours.not;
+  return [['The korban', [S.korban[why], []]], ['The animal', why === 'wrong_name' ? S.animal.fine : S.animal.ruined], ['Does he have to bring another?', S.another[def.vow || 'sin']], ['Who pays for the loss?', pays], ['Are you responsible?', yours]];
+}
+export async function answerFor(w, m) {
+  const why = cause(m); if (!why || !isOwners(w)) return null; const def = m.def, who = def.owner, here = () => w.mission === m && !m.step, spots = w.plan.spots, at = spots.owner, me = spots.meet, by = def.vow || 'sin', P = TALK.points;
+  document.body.classList.add('hush'); await w.wait(.8); const o = w.owner; if (!here()) return document.body.classList.remove('hush'), null; // he walks over to the Ezras Yisrael
+  w.carry = ''; o.path = []; o.then = null; o.pose = null; if (at && me) { o.g.position.set(at.x, at.y ?? w.phys.floor(at.x, at.z, 1e5) ?? 0, at.z); w.put(me.x, me.z); face(w); } document.body.classList.remove('hush'); await w.wait(.5); if (!here()) return null;
+  const B = TALK.before, go = await ask(w, who, B.text, B.opts, B.note, B.src); give(w, go.kind, go.kind > 0 ? P.told : P.hid, TALK.before.src);
+  if (go.kind < 0) await ask(w, who, says(w, TALK.busy), [{ text: TALK.say[why] }]); await w.answer(TALK.say[why]); if (!here()) return null;
+  o.pose = 'upset'; let knew = false; const upset = (why === 'wrong_name' ? TALK.uncredited : TALK.upset)[by]; let line = upset;
+  if (why !== 'spill_neck') { const q = why === 'wrong_name' ? TALK.askName : TALK.ask, a = await ask(w, who, says(w, `${upset} ${q}`), [{ text: TALK.knew, yes: true }, { text: TALK.not }], TALK.knewNote, STATUS.pays.pigul.not[1]); await w.answer(a.text); knew = !!a.yes; line = !knew ? TALK.honest : ['pigul', 'wrong_name_chatas'].includes(why) ? TALK.owe : TALK.angry; if (!here()) return null; }
+  let a = await ask(w, who, says(w, line), mixed(TALK.answers, def.seed)); await w.answer(a.text); give(w, a.kind, a.kind > 0 ? P.sorry : P.brushed, TALK.src);
+  const last = a.to === 'happen' ? TALK.late : TALK[a.to]; if (a.to === 'happen') { a = await ask(w, who, says(w, TALK.happen), [{ text: TALK.again }]); await w.answer(a.text); } if (!here()) return null;
+  o.pose = null; await new Promise(ok => w.open('mentor-verdict', { who, last: says(w, last), rows: verdict(why, def, knew), ok })); return { why, knew, honest: go.kind > 0 };
+}

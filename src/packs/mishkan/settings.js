@@ -9,8 +9,8 @@ export const settings = [
     { id: 'yehuda', name: 'Narrowing to a fingerbreadth', who: 'Rabbi Yehuda, Shabbos 98b', effect: 'The walls lean in, and the goat-hair curtains reach the ground' } ],
     view: { pos: [-96, 8, 5], look: [-70, 4, 22] } },
   { id: 'mishkan-covers', name: 'Covers of skin on the roof', source: 'mishkan-covers', options: [
-    { id: 'two', name: 'Two covers', who: 'Rabbi Nechemya, as Rashi brings on Shemos 26:14', effect: 'Rams\' skins dyed red, and tachash skins over them' },
-    { id: 'half', name: 'One cover, half of each', who: 'Rabbi Yehuda, as Rashi brings on Shemos 26:14', effect: 'Half is rams\' skins and half is tachash' } ],
+    { id: 'two', name: 'Two covers', who: 'Rashi on Shemos 26:14, in the name of Rabbi Nechemya. In our text of Shabbos 28a the names are the other way', effect: 'Rams\' skins dyed red, and tachash skins over them' },
+    { id: 'half', name: 'One cover, half of each', who: 'Rashi on Shemos 26:14, in the name of Rabbi Yehuda. In our text of Shabbos 28a the names are the other way, and the one cover is of many colors', effect: 'Half is rams\' skins and half is tachash' } ],
     view: { pos: [-36, 40, 58], look: [-66, 9, 25] } },
   { id: 'mishkan-view', name: 'The covers of the Ohel Moed', source: 'mishkan-planks', options: [
     { id: 'covered', name: 'In place', who: 'As it stood', effect: 'Curtains and skins cover the planks' },
@@ -20,7 +20,7 @@ export const settings = [
 export const defaults = { 'mishkan-court': 'yosei', 'mishkan-planks': 'nechemya', 'mishkan-covers': 'two', 'mishkan-view': 'covered' };
 // Plain data that the game turns into materials. `like` copies one of the usual materials first.
 export const materials = {
-  'mishkan-linen': { color: '#f3eee0', rough: .95, metal: 0 }, 'mishkan-goat': { color: '#3a332d', rough: 1, metal: 0 }, 'mishkan-ram': { color: '#8c2b20', rough: .85, metal: 0 },
+  'mishkan-linen': { color: '#f3eee0', rough: .95, metal: 0 }, 'mishkan-goat': { color: '#6a5139', rough: 1, metal: 0 }, 'mishkan-ram': { color: '#8c2b20', rough: .85, metal: 0 },
   'mishkan-tachash': { color: '#5f6f86', rough: .7, metal: 0 }, 'mishkan-wood': { like: 'cedar', color: '#d8b78c', rough: .8 }, 'mishkan-earth': { like: 'plaster', color: '#cdb083', rough: 1 },
   'mishkan-sand': { color: '#dcc494', rough: 1, metal: 0 }, 'mishkan-net': { like: 'lattice', color: '#c57a3a', rough: .5, metal: .8 },
 };

@@ -20,7 +20,7 @@ const PASS = .72, GOLD = 88, SILVER = 72, BRONZE = 50, N = 300; // how much must
 export default {
   id: 'ketores', music: 'hands', name: 'The hardest avodah', what: 'The ketores of Yom Kippur, from the spoon back into your own two hands. Very difficult', kind: 'skill', role: 'kohen',
   start(api) {
-    const page = el('canvas', 'g-page'), c = page.getContext('2d'), r = api.rand; looks(api); api.layer.append(page); api.walk(false); api.light(20);
+    const page = el('canvas', 'g-page'), c = page.getContext('2d'), r = api.rand; looks(api); api.layer.append(page); api.walk(false); api.light(14);
     let W, H, q = 1, S, X, Y, whole = false, part = -1, stage = 'wait', t = 0, idle = 0, amt = 0, fines = 0, tries = 0, note = '', pads = null, lost = {}, s = {}, fall = [], floor = [];
     const grains = Array.from({ length: N }, (_, i) => { const d = Math.sqrt((i + .5) / N), a = i * 2.39996 + r() * .5; return [Math.cos(a) * d, Math.sin(a) * d, .7 + r() * .8, ['#7a3f1f', '#93512a', '#5f2e17', '#a8683a', '#6d4a22'][Math.floor(r() * 5)]]; });
     const held = k => pads.held(k), both = () => held('l') && held('r'), id = () => PARTS[part]?.id;

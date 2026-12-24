@@ -18,7 +18,7 @@ export default {
   id: 'ramp-race', music: 'race', name: 'Race up the ramp', what: 'Before there was a lottery, whoever got to the top first did terumas hadeshen', kind: 'race', role: 'kohen',
   start(api) {
     const { AZ } = api.plan.levels, from = AZ + 63, to = AZ + 36, D = from - to, lanes = [-42.6, -39.4, -33.2], mine = -36.2, r = api.rand, me = api.me, best = api.best?.score;
-    looks(api); api.walk(false); api.light(4.5); const dark = night(api, api.plan.spots.altarFire, { x: mine, y: me.y + 9, z: from + 7 }), says = deck(TAUNTS, r), wins = deck(WON, r), answers = deck(BACK, r);
+    looks(api); api.walk(false); api.light(-1.5); const dark = night(api, api.plan.spots.altarFire, { x: mine, y: me.y + 9, z: from + 7 }), says = deck(TAUNTS, r), wins = deck(WON, r), answers = deck(BACK, r);
     const names = shuffle(NAMES, r), lead = best ? Math.max(5.6, best * (.985 + r() * .11)) : FIRST;
     const them = [lead, lead * 1.11, lead * 1.24].map((T, i) => ({ name: names[i], T, trip: i !== 1 && r() < .5 ? .3 + r() * .35 : 0, d: 0, wob: r() * 6, end: null, k: 0, down: 0 })); shuffle(lanes, r).forEach((x, i) => { them[i].x = x; });
     for (const q of them) { q.f = api.person('kohen', names.indexOf(q.name) + 2, { x: q.x, z: from, face: 0 }); q.g = q.f.g; q.f.tick = () => {}; } // the race moves them itself
@@ -51,10 +51,11 @@ export default {
         q.g.position.set(q.x, api.floor(q.x, z), z); q.k += (moving - q.k) * Math.min(1, dt * 8); q.g.userData.walk += Math.max(0, q.d - was || moving * dt * 2) / STEP * Math.PI * .5; q.g.userData.low = (q.g.userData.low || 0) + (q.down - (q.g.userData.low || 0)) * Math.min(1, dt * 9); q.g.userData.near(0); move(q.g, q.k * .55, api.calm ? 0 : t);
       }
     }
+    let was0 = 0; // whether he was showing off a moment ago
     function tick(dt) {
       dark.flicker(t + clock); urged += (push - urged) * Math.min(1, dt * 1.5);
       if (turned > 0) { turned -= dt; if (turned < .75 && !replied) { replied = true; const q = [...them].sort((a, b) => b.d - a.d)[0]; const l = answers(); words.hidden = true; q.f.say(l.text); } if (turned <= 0 && stage === 'run' && taunts > 1) { down = TRIP; leap = 0; trips++; api.fx('thud'); api.say('He looked back, and the ramp did not wait for him.'); } }
-      turn += ((turned > 0 ? 1 : 0) - turn) * Math.min(1, dt * 10);
+      if (turned <= 0 && was0 > 0) feel.name('Rhythm'); was0 = turned; turn += ((turned > 0 ? 1 : 0) - turn) * Math.min(1, dt * 10);
       clock += dt; const live = stage === 'run' || stage === 'over'; if (live) t += dt; if (stage === 'line') { const n = Math.floor(clock / .8); if (n !== tapped && n < 3) { tapped = n; api.fx('tap'); } if (clock > 2.6) { stage = 'run'; t = 0; tapped = 0; api.fx('clap'); api.banner('Run!', 'Left, right, left, right'); pads.set('left', { hot: true }); } }
       if (down > 0) { const m = Math.min(leap, dt * 6); leap -= m; d += m; down -= dt; if (down <= 0) feel.name('Rhythm'); }
       const was = shown; shown += (d - shown) * Math.min(1, dt * 14); if (stage === 'run' && end == null && shown >= D) finishLine();

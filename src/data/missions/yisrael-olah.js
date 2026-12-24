@@ -3,7 +3,7 @@
 // layout().routes[id] gives the turns the guide arrows follow. `hold` is how many seconds the action takes.
 // `task` is the matching entry in the project's role-day-map/tasks.json.
 export const olahNedavah = {
-  id: 'yisrael-olah', title: 'Bring your olah',
+  id: 'yisrael-olah', sheep: 'follow', title: 'Bring your olah',
   intro: 'You promised a lamb as an olah. You have immersed, and the morning tamid has been offered, so you may bring it now. Follow the arrows and do each thing you are told.', introSource: 'tamid', introAlso: 'immerse',
   steps: [
     { id: 'staff', task: 'yisrael-weekday-01', type: 'do', points: 5, title: 'Leave your staff at the bench', at: 'bench', verb: 'Put down the staff', hold: .9, anim: 'reach', show: 'staff', aim: 'bench', effect: 'dropStaff', source: 'respect', done: 'Nobody goes up to Har Habayis with a staff.' },

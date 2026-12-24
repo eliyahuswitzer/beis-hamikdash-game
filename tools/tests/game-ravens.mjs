@@ -1,0 +1,4 @@
+// node game-ravens.mjs tag phone|desk good|bad [seed]
+import {boot} from './game-boot.mjs';const [tag,ph,how='good',seed='7']=process.argv.slice(2),{p,step,snap,done,sheet}=await boot('ravens',tag,ph,+seed);await step(.2);await p.click('#sheet [data-key="1"]');await step(1.9);await snap('0');
+const play=(how,s)=>p.evaluate(([how,s])=>{for(let n=0;n<s*60&&document.getElementById('sheet').hidden;n++){__game.step(1/60);const d=__g.run?.debug?.();if(!d||d.stage!=='open')continue;const b=d.birds.find(b=>!b.out&&b.k>(how==='bad'?.4+(n%7)*.1:.8)+Math.random()*.12);if(b){__key('b'+b.to,1);__key('b'+b.to,0)}}},[how,s]);
+await play(how,3);await snap('1');await play(how,8);await snap('2');await play(how,90);console.log((await sheet()).slice(0,200),JSON.stringify(await p.evaluate(()=>__g.run.debug())));if(how==='good'){await p.click('#sheet [data-key="1"]');await play(how,14);await snap('3');await play('bad',60)}else await p.click('#sheet [data-key="2"]');await done();

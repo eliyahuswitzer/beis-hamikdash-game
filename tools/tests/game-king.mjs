@@ -1,0 +1,4 @@
+// node game-king.mjs tag phone|desk good|bad [seed]
+import {boot} from './game-boot.mjs';const [tag,ph,how='good',seed='7']=process.argv.slice(2),{p,step,snap,done,sheet}=await boot('uziyahu',tag,ph,+seed);await step(.2);await snap('0');await p.click('#sheet [data-key="1"]');const FIRM=/belongs to the Kohanim|Everything that you built|In everything else|Please, go out|Go out quietly/;
+for(let i=0;i<60;i++){const s=await sheet();if(/Play again/.test(s))break;if(s){console.log('|',s.slice(0,90));const t=await p.$$eval('#sheet button[data-key]',l=>l.map(e=>e.innerText));let k=t.findIndex(x=>FIRM.test(x));if(how==='bad'&&!/Go out/.test(t.join()))k=(k+1)%t.length;await p.click(`#sheet [data-key="${Math.max(0,k)+1}"]`);continue}const d=await p.evaluate(()=>__g.run?.debug?.());if(d?.stage==='stand'){if(how==='good')await p.evaluate(()=>__key('hold',1));await step(1.8);if(d.part<2)await snap('s'+d.part)}else await step(1)}
+await done();

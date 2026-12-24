@@ -51,6 +51,8 @@ export function night(api, fire, near, power = 900) { // `near` is where people 
   const stars = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(at, 3)), new THREE.PointsMaterial({ color: '#dfe7ff', size: 2.2, sizeAttenuation: false, fog: false })); const torch = new THREE.PointLight('#ffb070', 150, 34, 1.4); if (near) torch.position.set(near.x, near.y, near.z); else torch.intensity = 0; api.group.add(lamp, torch, stars);
   return { torch, flicker(t) { lamp.intensity = power * (1 + .1 * Math.sin(t * 9) + .07 * Math.sin(t * 23)); }, end() { for (const [o, k, v] of was.reverse()) o[k] = v; } };
 }
+// Two people who talk look at each other.
+export function toward(api, p) { const { x, z } = api.me; p.face(Math.atan2(-(x - p.x), -(z - p.z)), true); api.put(x, z, Math.atan2(-(p.x - x), -(p.z - z))); }
 export const tall = () => innerWidth < innerHeight;
 // Things to do a little later, in the game's own time, so that they wait while a panel is open. Call tick(dt) from the game's tick.
 export function later() { let list = []; const f = (sec, fn) => list.push({ sec, fn }); f.tick = dt => { for (const q of list) q.sec -= dt; const due = list.filter(q => q.sec <= 0); list = list.filter(q => q.sec > 0); for (const q of due) q.fn(); }; return f; }
@@ -60,7 +62,7 @@ export const remark = (api, wait, text, src) => { api.say(text, typeof src?.[0] 
 export function nearby(api, list) {
   let near = null, was = ''; const look = () => {
     let best = null, d = Infinity; for (const s of list) { if (s.used || s.off?.()) continue; const l = Math.hypot(s.p.x - api.me.x, s.p.z - api.me.z); if (l < (s.r || 5) && l < d) { d = l; best = s; } }
-    const verb = best ? typeof best.verb === 'function' ? best.verb() : best.verb : ''; if (best !== near || verb !== was) { near = best; was = verb; api.button(best ? verb : null, best ? () => { const p = best.p; if (typeof p.face === 'function') p.face(Math.atan2(-(api.me.x - p.x), -(api.me.z - p.z))); best.go(best); } : null); } return near;
+    const verb = best ? typeof best.verb === 'function' ? best.verb() : best.verb : ''; if (best !== near || verb !== was) { near = best; was = verb; api.button(best ? verb : null, best ? () => { const p = best.p; if (typeof p.face === 'function') toward(api, p); best.go(best); } : null); } return near;
   }; look.list = list; look.clear = () => { near = null; was = ''; api.button(null); }; return look; // clear() takes the button away, and the next look brings it back
 }
 // Hints in order: each time the next one, and the last one again. `at(n)` is told how many were asked for.

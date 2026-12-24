@@ -94,7 +94,7 @@ export function skinned(geo, mat, bones, skeleton, r) { const m = new THREE.Skin
 
 const SKIN = C('#c99a78', '#b98767', '#d3a683', '#a5775a', '#c39274', '#8f6448', '#d9b08f'), HAIR = C('#2a1c13', '#3b2718', '#1d1510', '#5e3f2a', '#7a4326', '#8c8278', '#d9d4ca');
 const CLOTH = [['#e4d8c0', '#8c4a34', '#d9b98a'], ['#d8c7a4', '#46607e', '#e8dcc0'], ['#efe5d0', '#7a7a4c', '#b98a4a'], ['#cdb68c', '#6b3a40', '#e6d2a6'], ['#e9dcc3', '#a77b3f', '#5b3a2a'], ['#d9cbb0', '#4f5a4a', '#c79a56'], ['#efe6d4', '#5c4a6e', '#d9c28a'], ['#dfd0b6', '#2f6a68', '#e2c48c'], ['#e8dfd0', '#9c5f56', '#7a4a34'], ['#cbb594', '#7b8894', '#ece0c6']];
-const IRIS = C('#3a2415', '#3a2415', '#4d3218', '#6a4a22', '#4a5a4c', '#50687c'), SET = C('#9d1f1f', '#4f8f3a', '#e8e0d8', '#6db4e0', '#16204f', '#f4f4f2', '#3f62b8', '#8a8a90', '#a8b4d8', '#5fb8a4', '#17131a', '#c8783c'), KIND = [0, 0, 2, 3, 3, 3, 1, 1, 1, 1, 1, 0, 1, 3, 0, 2, 3, 5, 1, 6, ...Array(12).fill(3), 3, 3];
+const IRIS = C('#3a2415', '#3a2415', '#4d3218', '#6a4a22', '#4a5a4c', '#50687c'), SET = C('#9d1f1f', '#4f8f3a', '#e8e0d8', '#6db4e0', '#16204f', '#f4f4f2', '#3f62b8', '#8a8a90', '#b8606c', '#5fb8a4', '#17131a', '#c8783c'), KIND = [0, 0, 2, 3, 3, 3, 1, 1, 1, 1, 1, 0, 1, 3, 0, 2, 3, 5, 1, 6, ...Array(12).fill(3), 3, 3];
 export const hash = i => { const v = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
 export { heads, SKIN, HAIR, CLOTH };
 // Who somebody is, from his number: his age, build, face and colors. The same number is always the same person. `look` changes any of it.

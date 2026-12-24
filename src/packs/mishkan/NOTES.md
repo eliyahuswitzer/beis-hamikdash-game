@@ -8,7 +8,7 @@ A walkable Mishkan as it stood in the midbar. One building, four settings, and o
 - `settings.js`: the settings, their defaults, and the pack's materials as plain data.
 - `sources.js`: each source with its status (`read`, `recall`, `guess`, `rav`). Zones point here by id.
 - `missions.js`: the Yisrael's olah, and the Kohen's olah. The Kohen's is the game's own korban mission with its words changed for the midbar, no talk about towns, no nesachim, and a step to the foot of the ramp.
-- `journey.js`: a small game, "The camp travels". Ten parts of the Mishkan come up, and each goes to Kehas, Gershon or Merari (Bamidbar 3, 4 and 7). The cords and the kiyor are left out, because the pesukim give cords to two families and do not name the kiyor.
+- `journey.js`: a small game, "The camp travels". Ten parts of the Mishkan come up, and each goes to Kehas, Gershon or Merari (Bamidbar 3, 4 and 7). The cords and the pegs are left out, because both Gershon and Merari have some (Rashi, Bamidbar 4:32), and the kiyor because the pesukim do not name it. While a question is about the planks, their bars or their sockets, the covers are lifted so that they can be seen.
 - `check.mjs`: `node src/packs/mishkan/check.mjs` walks the needed ways in every setting, and checks that barriers hold and that every zone and step has a source.
 
 ## Plan
@@ -28,15 +28,18 @@ Spots with Bayis Sheini's names: `start`, `kohenStart`, `lamb`, `lambSide`, `kiy
 Rashi on Shemos 26:5, 26:9, 26:12-14, 26:17, 26:26, 26:35, 27:5, 27:10, 27:13-14, 27:18, 30:18; Shemos 38:18; Zevachim 59b-60a; Shabbos 98b; Rambam, Beis HaBechirah 2:5 and 7:11; Rambam, Maaseh HaKorbanos 3:6, 3:11-15; Keilim 1:9; Taanis 4:2.
 
 ## GUESS
-- The place of the Mizbeach along the courtyard (25 amos from the entrance), and of the kiyor (15 amos east of the Ohel, 2 amos south of its line).
-- The stated height of the Mizbeach counts its horns, as in the Mikdash. So the top is at 9 (or 2), the band at 6 to 7 and the net at 5 to 6.
+- The place of the Mizbeach along the courtyard (25 amos from the entrance), and of the kiyor (10 amos east of the entrance of the Ohel, clear of the line to the Mizbeach on the south).
+- The stated height of the Mizbeach counts its horns, as in the Mikdash, and each horn is an amah high. So the top is at 9 (or 2). Rashi's 3 amos (Shemos 27:5) are counted here from the tips of the horns, so the band is at 6 to 7 and the net at 5 to 6. By the Rambam's count for the Mikdash (Beis HaBechirah 2:5, 2:8: 3 amos without the horns) the ledge would be at 6. Either can be defended.
+- For a Mizbeach 3 high no source places the band and the net. Half an amah each is drawn. The place of its fire is 6 by 6, by the rule of an amah for the horns and an amah to walk (Zevachim 62a).
 - The ramp is 3 amos wide and made of earth. The poles of the Mizbeach rest on its east and west.
-- How far into the inner half the shulchan, menorah and golden Mizbeach stand. The spacing of the five pillars of the entrance and the four of the paroches.
+- How far into the inner half the shulchan, menorah and golden Mizbeach stand. The 2.5 amos of the menorah are measured to its middle. The paroches hangs on the eastern side of its pillars. Which five pillars of the east count as the screen's four is not decided here, and matters only for bumping into them. The spacing of the five pillars of the entrance and the four of the paroches.
 - The pillars of the courtyard are round and of wood, with one silver band near the top. Cords and pegs: one outside each pillar.
 - The goat-hair fold hangs just east of the screen, 0.9 amah past the planks. With planks that narrow, cloth wraps the ends of the western wall.
 - Which half of the single cover is tachash (the western). The color of the tachash. The shape of the kiyor, and its two spouts (said of the Mikdash before Ben Katin, Yoma 37a).
-- The aron lies north to south, with its poles reaching the paroches. The keruvim are shown only as two small forms with wings.
-- The cloud is a soft column of light. Tents of the Leviim begin about 100 amos out. The camps of Yisrael are drawn 2000 amos away.
+- The poles of the aron reach the paroches (said of the Mikdash, Menachos 98b). The keruvim are shown only as two small forms with wings. That the aron lies north to south with its poles east and west is not a guess: Menachos 98a-b, Rambam, Beis HaBechirah 3:12.
+- The lamps of the menorah stand from north to south and the shulchan lies along the Ohel, as the Rambam writes (3:12). It is a machlokes in Menachos 98b.
+- Only about eighteen of the fifty clasps are drawn, those over the inside. The spacing, 28 amos divided by fifty, is an inference.
+- The cloud is a soft column of light, kept faint on purpose. Tents of the Leviim begin about 100 amos out. The camps of Yisrael are drawn 2000 amos away.
 - Only two kohanim stand in the courtyard, because in the midbar there were Aharon and his sons.
 
 - A plain table stands north of the Mizbeach for the vessels and the pieces, so that nothing appears from nowhere. No source says where they waited.
@@ -44,6 +47,8 @@ Rashi on Shemos 26:5, 26:9, 26:12-14, 26:17, 26:26, 26:35, 27:5, 27:10, 27:13-14
 - Only an olah is offered to the Kohen so far. A chatas needs the walk between the horns, and shelamim need the rules of eating in the camp.
 
 ## RAV
+- The covers of skin: Rashi on Shemos 26:14 names Rabbi Nechemya for two covers and Rabbi Yehuda for one. Our text of Shabbos 28a has the names the other way, and its one cover is of many colors, not half and half. The setting follows Rashi and says so.
+- The shechitah: the owner may do it (Rambam, Maaseh HaKorbanos 5:1). Here a kohen does it, and the text says both.
 - Nesachim are left out of the Kohen's olah, because it is a machlokes whether they were brought in the midbar (Kiddushin 37b, from memory).
 - May a Yisrael walk everywhere in the courtyard of the Mishkan, apart from between the Ohel Moed and the Mizbeach? Here he may, because no Ezras Yisrael is recorded for the Mishkan.
 - Is a Yisrael kept from between the Ohel Moed and the Mizbeach as from between the Ulam and the Mizbeach? Here he is.

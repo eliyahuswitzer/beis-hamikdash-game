@@ -4,9 +4,9 @@ import { helpers } from './place.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), ease = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }, on = (k, a, b, s = .06) => ease((k - a) / s) * ease((b - k) / s), sin = Math.sin;
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .7, ...o }), mesh = (g, m, x = 0, y = 0, z = 0) => { const q = new THREE.Mesh(g, m); q.position.set(x, y, z); q.castShadow = true; return q; };
 export const props = {
-  // Two arms, a bar across the top, and ten strings.
+  // Two arms, a bar across the top, and seven strings, as in Arachin 13b. The Rambam gives no number.
   'levi-kinor'() { const g = new THREE.Group(), wood = std('#8a4f24', { roughness: .45 }), gut = std('#efe3c4'); for (const s of [-1, 1]) { const c = new THREE.CatmullRomCurve3([V(0, 0, s * .16), V(0, .35, s * .34), V(0, .75, s * .3), V(0, 1.02, s * .4)]); g.add(mesh(new THREE.TubeGeometry(c, 16, .035, 8), wood)); }
-    const box = mesh(new THREE.BoxGeometry(.13, .24, .46), wood, 0, .04, 0); g.add(box, mesh(new THREE.CylinderGeometry(.03, .03, .86, 8).rotateX(Math.PI / 2), wood, 0, .98, 0)); for (let i = 0; i < 10; i++) g.add(mesh(new THREE.CylinderGeometry(.005, .005, .86, 4), gut, .02, .55, -.2 + i * .044)); return g; },
+    const box = mesh(new THREE.BoxGeometry(.13, .24, .46), wood, 0, .04, 0); g.add(box, mesh(new THREE.CylinderGeometry(.03, .03, .86, 8).rotateX(Math.PI / 2), wood, 0, .98, 0)); for (let i = 0; i < 7; i++) g.add(mesh(new THREE.CylinderGeometry(.005, .005, .86, 4), gut, .02, .55, -.2 + i * .066)); return g; },
   'levi-torch'() { const g = new THREE.Group(), f = mesh(new THREE.ConeGeometry(.13, .42, 10), new THREE.MeshBasicMaterial({ color: '#ffb347' }), 0, .92, 0); f.castShadow = false; g.add(mesh(new THREE.CylinderGeometry(.035, .028, 1.3, 8), std('#5b3b22'), 0, .1, 0), f); return g; },
   'levi-cloth'() { const g = new THREE.PlaneGeometry(1, .8, 8, 6), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 7) * .07); g.computeVertexNormals(); return mesh(g, std('#fbf6ea', { side: THREE.DoubleSide })); },
 };

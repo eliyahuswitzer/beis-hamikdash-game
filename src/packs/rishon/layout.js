@@ -18,10 +18,10 @@ export function layout(prefs) {
   p.bounds = { x0: mx0 - 34, x1: mx1 + 34, z0: mz0 - 8, z1: mz1 + 74 };
   p.box('pave', mx0 - T, mx1 + T, -1, 0, mz0 - T, mz1 + T, { walk: 1, src: 'rishon-mount' });
   p.box('pave', -110, 60, -1, 0, mz1 + T, mz1 + 70, { walk: 1 }); p.box('stone', -110, 60, -14, -1, mz1 + T, mz1 + 70);
-  p.wall('z', mx1, mx1 + T, mz0 - T, mz1 + T, 0, 22, [{ c: MID, w: 10, h: 20, door: 'closed', say: 'This is the eastern gate of Har Habayis. Six Leviim stand guard here every day.', src: 'rishon-guards' }], { src: 'rishon-mount' });
+  p.wall('z', mx1, mx1 + T, mz0 - T, mz1 + T, 0, 22, [{ c: MID, w: 10, h: 20, door: 'closed', say: 'This is the eastern gate of Har Habayis. Six Leviim guard the east every day.', src: 'rishon-guards' }], { src: 'rishon-mount' });
   p.wall('z', mx0 - T, mx0, mz0 - T, mz1 + T, 0, 38, [{ c: MID, w: 10, h: 20, door: 'closed', say: 'This is Shaar Shalleches, on the west, where the road comes up.', src: 'rishon-guards' }]);
   p.wall('x', mz1, mz1 + T, mx0, mx1, 0, 38, [{ c: -60, w: 10, h: 20, door: 'open' }, { c: 10, w: 10, h: 20, door: 'open' }]);
-  p.wall('x', mz0 - T, mz0, mx0, mx1, 0, 38, [{ c: -60, w: 10, h: 20, door: 'closed', say: 'This is the northern gate of Har Habayis. Four Leviim stand guard here every day.', src: 'rishon-guards' }]);
+  p.wall('x', mz0 - T, mz0, mx0, mx1, 0, 38, [{ c: -60, w: 10, h: 20, door: 'closed', say: 'This is the northern gate of Har Habayis. Four Leviim guard the north every day.', src: 'rishon-guards' }]);
   for (const [x0, x1] of [[mx1 + T, mx1 + T + 24], [mx0 - T - 24, mx0 - T]]) { p.box('pave', x0, x1, -1, 0, MID - 16, MID + 16, { walk: 1 }); p.box('stone', x0, x1, -14, -1, MID - 16, MID + 16); const e = x0 > 0 ? x1 : x0; for (const r of [{ x0: e - .5, x1: e + .5, z0: MID - 16, z1: MID + 16 }, { x0, x1, z0: MID - 16.5, z1: MID - 15.5 }, { x0, x1, z0: MID + 15.5, z1: MID + 16.5 }]) p.guard(r); }
   p.guard({ x0: -110, x1: 60, z0: mz1 + 69, z1: mz1 + 70 }); p.guard({ x0: -111, x1: -110, z0: mz1, z1: mz1 + 70 }); p.guard({ x0: 60, x1: 61, z0: mz1, z1: mz1 + 70 });
   // The roof on columns follows the shared setting, as in Bayis Sheini. GUESS that Bayis Rishon had it too.
@@ -82,10 +82,9 @@ export function layout(prefs) {
   p.wall('z', 0, T, -T, S + T, EY, top, [{ c: MID, w: 10, h: 20, door: 'open', mat: 'bronze' }], { plain: 1, src: 'rishon-eastgate' }); course('z', 0, T, -T, S + T, EY);
   p.wall('z', W - T, W, -T, S + T, EY, top, [], { plain: 1 }); course('z', W - T, W, -T, S + T, EY);
   const gz = { x: -24, door: -24 };                           // GUESS: a chamber for the goral, carried over from Bayis Sheini so that the goral can be played
-  p.wall('x', -T, 0, W, 0, EY, top, [{ c: GN, w: 10, h: 20, y: EK, door: 'closed', mat: 'bronze', say: 'This is Shaar HaElyon, the upper gate, which faces north. Yosam the king built it.', src: 'rishon-gates' }, { c: gz.door, w: 5, h: 9, y: EK, door: 'open', mat: 'cedar' }], { plain: 1, src: 'rishon-wall' }); course('x', -T, 0, W, 0, EY);
+  p.wall('x', -T, 0, W, 0, EY, top, [{ c: GN, w: 10, h: 20, y: EK, door: 'closed', mat: 'bronze', say: 'This is the northern gate of the inner court. It leads out to the Cheil.', src: 'rishon-gates' }, { c: gz.door, w: 5, h: 9, y: EK, door: 'open', mat: 'cedar' }], { plain: 1, src: 'rishon-wall' }); course('x', -T, 0, W, 0, EY);
   p.wall('x', S, S + T, W, 0, EY, top, [{ c: GN, w: 10, h: 20, y: EK, door: 'closed', mat: 'bronze', say: 'This is the southern gate of the inner court. It leads out to the Cheil.', src: 'rishon-gates' }], { plain: 1 }); course('x', S, S + T, W, 0, EY);
   p.stairs('stone', GN - 7, GN + 7, -T, -T - 12, 0, EK); p.stairs('stone', GN - 7, GN + 7, S + T, S + T + 12, 0, EK);
-  p.label('Shaar HaElyon', GN, EK + 23, -T - .2, -1);
   { // the chamber of the goral, on the north
     const x0 = gz.x - 9.5, x1 = gz.x + 9.5, Z = d => -T - d, B = (m, x, X, y, Y, d, D, k) => p.box(m, x, X, y, Y, Math.min(Z(d), Z(D)), Math.max(Z(d), Z(D)), k);
     B('stone', x0 - 1.5, x1 + 1.5, 0, EK - .5, 0, 19.5); B('court', x0, x1, EK - .5, EK, -.2, 18, { walk: 1, src: 'rishon-goral' });
@@ -123,6 +122,7 @@ export function layout(prefs) {
   // Eight tables north of it (Yechezkel 40:41). The rings and the low pillars of Bayis Sheini are left out: the rings were made by Yochanan Kohen Gadol.
   const tz = Math.max(AZ - 36, 4.4);
   for (let i = 0; i < 8; i++) { const x = ax0 + 2 + i * 3.4; if (tz < 12 && Math.abs(x - gz.door) < 4.6) continue; p.box('marble', x - 1.2, x + 1.2, EK + 1.3, EK + 1.7, tz - .8, tz + .8, { solid: 1 }); p.box('marble', x - .9, x - .5, EK, EK + 1.3, tz - .4, tz + .4); p.box('marble', x + .5, x + .9, EK, EK + 1.3, tz - .4, tz + .4); }
+  // GUESS: the two tables west of the ramp are those of Bayis Sheini (Shekalim 6:4), kept so that what a kohen uses is taken from a real place
   for (const [m, z] of [['marble', AS + 9], ['silver', AS + 14.5]]) { p.box(m, cx - 13, cx - 10.6, EK + 1.35, EK + 1.7, z - 1.6, z + 1.6, { solid: 1 }); for (const d of [-1.3, 1.3]) p.box(m, cx - 12.7, cx - 10.9, EK, EK + 1.35, z + d - .2, z + d + .2); }
 
   // ---- The copper vessels of the court (Melachim I 7:23-39). All of them are drawn in decorate.js ----
@@ -134,12 +134,13 @@ export function layout(prefs) {
   for (const m of mech) p.guard({ x0: m.x - 2.2, x1: m.x + 2.2, z0: m.z - 2.2, z1: m.z + 2.2, y0: EK, y1: EK + 7 });
 
   // ---- Twelve steps, the Ulam and the Bayis ----
-  // Inside: Ulam 10 deep and 20 wide, Heichal 40, a wall of one amah, Dvir 20 (Melachim I 6:2-3, 6:16-20; Rambam, Beis HaBechirah 4:2).
+  // Inside: Ulam 10 deep and 20 wide, and a Bayis of 60: Heichal 40 and Dvir 20, with the wall of one amah between them inside the 60 (Melachim I 6:2-3, 6:16-20; Rambam, Beis HaBechirah 4:2).
+  // Which side lost the amah is the very doubt of Bayis Sheini. It is taken from the Dvir here, which is not drawn. The setting rishonWall adds the amah instead (Yoma 52a).
   // GUESS: walls of 5 and 6 amos, as in Middos 4:7. Around the Heichal and the Dvir, on three sides, is the yatzia, three floors of 5 amos.
   const tread = prefs.treads === 'rambam' ? Array(12).fill(.5) : [1, 1, 3, 1, 1, 3, 1, 1, 3, 1, 1, 4]; let sx = -76 + tread.reduce((a, b) => a + b);
   tread.forEach((d, i) => { p.box('marble', -76, sx, EK + i * .5, EK + (i + 1) * .5, MID - 15, MID + 15, { walk: 1, noBottom: 1 }); sx -= d; });
   const F = 'lime', h0 = MID - 10, h1 = MID + 10, u0 = MID - 15, u1 = MID + 15, c0 = MID - 16, c1 = MID + 16, y0 = MID - 26, y1 = MID + 26;
-  const xU = -81, xH = -91, xI = -97, xD = -137, xB = -158, xC = -164, xY = -174;     // Ulam inside, Heichal wall, Heichal inside, Dvir wall, Dvir end, back wall, back of the yatzia
+  const xU = -81, xH = -91, xI = -97, xD = -137, xB = prefs.rishonWall === 'beside' ? -158 : -157, xC = xB - 6, xY = xC - 10;     // Ulam inside, Heichal wall, Heichal inside, Dvir wall, Dvir end, back wall, back of the yatzia
   const ceil = UL + 30, roofU = UL + 120, roofH = tall ? roofU : UL + 33, openH = 30, openW = 14;
   p.box('marble', xH - 1, -76, EK, UL, u0, u1, { walk: 1, solid: 1 }); p.box('marble', xY, xH, EK, UL, y0, y1, { solid: 1, walk: 1 });
   p.wall('z', xU, -76, u0, u1, UL, roofU, [{ c: MID, w: openW, h: openH }], { mat: F, plain: 1, src: 'rishon-ulam' });
@@ -154,7 +155,6 @@ export function layout(prefs) {
   p.box('goldwall', xI - .15, xI, UL, ceil, h0, MID - 5); p.box('goldwall', xI - .15, xI, UL, ceil, MID + 5, h1); p.box('goldwall', xI - .15, xI, UL + 20, ceil, MID - 5, MID + 5); p.box('goldwall', xD, xI, ceil - .4, ceil, h0, h1, { over: 1 });
   p.box('goldwall', xD, xI, UL, UL + .04, h0, h1, { walk: 1, src: 'rishon-house' });
   p.extra('drape', xD + .5, UL, MID, { w: 10, h: 20 });                                   // the one paroches (Divrei Hayamim II 3:14; Rambam 4:2). The Dvir is not entered and not shown.
-  p.extra('drape', xI + .5, UL, MID, { w: 10, h: 20 });
   // The vessels stand in the inner half (Menachos 98b). Shlomo's ten tables are in two rows in the north, and Moshe's is west of them, between the rows (Menachos 99a). The menoros are the same in the south.
   const moshe = { x: -132, tz: h0 + 4.75, mz: h1 - 4.75 }, bare = [];
   p.extra('shulchan', moshe.x, UL, moshe.tz); p.guard({ x0: moshe.x - 1, x1: moshe.x + 1, z0: moshe.tz - .5, z1: moshe.tz + .5, y0: UL, y1: UL + 3 });
@@ -177,7 +177,7 @@ export function layout(prefs) {
   // Windows above the yatzia (Melachim I 6:4)
   const ww = prefs.rishonWindows === 'targum' ? .7 : 2.6;
   for (let x = xI - 6; x > xC + 4; x -= 8) for (const z of [c0 - .3, c1]) p.box('dark', x - ww / 2, x + ww / 2, UL + 19, UL + 26, z, z + .3, { src: 'rishon-windows' });
-  if (tall) for (let y = UL + 44; y < UL + 105; y += 22) for (let x = xI - 6; x > xC + 4; x -= 8) for (const z of [c0 - .3, c1]) p.box('dark', x - 1, x + 1, y, y + 5, z, z + .3); // GUESS: windows of the upper floors (Divrei Hayamim II 3:9)
+  if (tall) for (let y = UL + 44; y < UL + 105; y += 22) for (let x = xI - 6; x > xC + 4; x -= 8) for (const z of [c0 - .3, c1]) p.box('dark', x - 1, x + 1, y, y + 5, z, z + .3); // GUESS: windows of the upper floors. The floors themselves: Divrei Hayamim II 3:9
   // Roofs, each with a parapet and a band of gold
   const roofs = tall ? [[xC, -76, c0, c1, roofU]] : [[xH - 1, -76, u0, u1, roofU], [xC, xH - 1, c0, c1, roofH]];
   if (tall) { p.box(F, xH, -76, UL + openH + 6, roofU, c0, u0, { solid: 1 }); p.box(F, xH, -76, UL + openH + 6, roofU, u1, c1, { solid: 1 }); p.box(F, xH, -76, UL, UL + openH + 6, c0, u0, { solid: 1 }); p.box(F, xH, -76, UL, UL + openH + 6, u1, c1, { solid: 1 }); }
@@ -208,7 +208,7 @@ export function layout(prefs) {
     p.corners = [[cx, r + 2, EK], [cx, side, null], [cx + 7.4, side, null], [cx + 8.7, side, y], [cx + 8.7, s, y], [e, s, y, 1], [e, n, y, 1], [w, n, y, 1], [w, s, y, 1]]; }
   // Rules by place. The first match wins, so inner places come first.
   p.zones.push(
-    { id: 'heichal', name: 'Heichal', x0: xY - .6, x1: xH, z0: y0, z1: y1, src: ['rishon-house', 'rishon-dvir', 'rishon-vessels', 'rishon-lit', 'rishon-yatzia', 'rishon-windows', 'rishon-height'], needs: 'heichal', say: 'Only kohanim, for their avodah, go in here.', saySrc: 'rishon-courts' },
+    { id: 'heichal', name: 'Heichal', x0: xY - .6, x1: xH, z0: y0, z1: y1, src: ['rishon-house', 'rishon-dvir', 'rishon-length', 'rishon-vessels', 'rishon-lit', 'rishon-yatzia', 'rishon-windows', 'rishon-height'], needs: 'heichal', say: 'Only kohanim, for their avodah, go in here.', saySrc: 'rishon-courts' },
     { id: 'ulam', name: 'Ulam', x0: xH, x1: -76, z0: c0, z1: c1, src: ['rishon-ulam', 'rishon-pillars', 'rishon-height', 'rishon-doors'], needs: 'never', say: 'Only kohanim, for their avodah, go in here.', saySrc: 'rishon-courts' },
     { id: 'kohanim', name: 'Court beside the Bayis', x0: W, x1: -76, z0: 0, z1: S, src: ['rishon-courts', 'rishon-mechonos', 'rishon-yatzia'], needs: 'never', say: 'A Yisrael stops here. He goes in only when his korban needs him.', saySrc: 'rishon-courts' },
     { id: 'between', name: 'Between the Ulam and the Mizbeach', x0: -76, x1: ax0 - .5, z0: 0, z1: S, src: ['rishon-yam', 'rishon-kiyor', 'rishon-mechonos'], needs: 'never', say: 'A Yisrael does not go between the Ulam and the Mizbeach.', saySrc: 'rishon-courts' },
@@ -230,6 +230,6 @@ export function layout(prefs) {
   Object.assign(p.routes, { gate: [[10, 400]], lamb: [[172, 84], [170, MID], [160, MID]], court: [[78, 58], [44, MID], [14, MID]], semichah: [[-7.5, 64], [-7.5, AZ - 14]], stand: [[-7.5, AZ - 14]], out: [[30, MID], [150, MID], [175, MID], [175, -50], [-243, -50], [-243, 176], [-60, 176], [-60, 371]] });
   p.walkers.push([[4, 370], [4, 200], [-40, 176]], [[-66, 200], [-66, 365]], [[190, 200], [190, 60], [190, -40]], [[175, 150], [175, 178], [60, 176]], [[-243, -20], [-243, 150]], [[-200, -50], [-60, -50], [80, -50]], [[60, 260], [60, 236], [-30, 236]], [[106, 90], [60, 62], [34, 90]], [[95, 50], [125, 67], [95, 88]], [[-8, 20], [-8, 50]], [[-150, 257], [-90, 257]], [[130, 300], [40, 300]]);
   p.levels = { ground: 0, EN, EY, EK, UL, AZ };
-  p.home = { pos: [58, 66, 176], look: [-104, 62, MID] };
+  p.front = { x: -76, y: EK, z: MID }; p.home = { pos: [58, 66, 176], look: [-104, 62, MID] };
   return p;
 }

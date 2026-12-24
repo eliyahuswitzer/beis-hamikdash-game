@@ -41,15 +41,16 @@ export function decorate(THREE, mats, plan) {
 
   // ---- Yachin and Boaz: eighteen amos high and twelve around, with a capital of five (7:15-22) ----
   { const r = 12 / (2 * Math.PI), shaft = lathe([[r + .32, 0], [r + .32, .5], [r + .05, .8], [r, 1], [r, 17.4], [r + .12, 17.6], [r + .12, 18]], 40);
-    // the bowl of the capital, the band of the two rows of pomegranates, and the lily work of four amos on top
-    const cap = lathe([[r + .1, 0], [r + .55, .5], [r + .75, 1.2], [r + .6, 1.9], [r + .2, 2.3], [r + .25, 2.9], [r + .7, 3.7], [r + 1.25, 4.5], [r + 1.55, 5], [r + 1.4, 5.04], [r + .9, 4.3], [0, 4.2]], 40);
-    const net = []; for (let k = 0; k < 7; k++) for (let i = 0; i < 28; i++) net.push({ a: (i + (k % 2) / 2) / 28 * Math.PI * 2, y: .35 + k * .24, rr: r + .52 + Math.sin((.35 + k * .24) / 2.3 * Math.PI) * .26 });
-    const pom = []; for (let row = 0; row < 2; row++) for (let i = 0; i < 100; i++) pom.push({ a: (i + row / 2) / 100 * Math.PI * 2, y: 2.12 + row * .34 });
+    // The capital of five amos: its lower two are plain and as wide as the pillar, and its upper three stand out, with the nets around them (Rashi and Radak, 7:16).
+    // Then the two rows of pomegranates, and lily work at the top.
+    const cap = lathe([[r + .12, 0], [r + .12, 2], [r + .34, 2.06], [r + .78, 2.7], [r + .9, 3.4], [r + .72, 4.1], [r + .5, 4.3], [r + .62, 4.5], [r + 1.1, 4.82], [r + 1.4, 5], [r + 1.26, 5.04], [r + .8, 4.7], [0, 4.6]], 40);
+    const net = []; for (let k = 0; k < 7; k++) for (let i = 0; i < 28; i++) { const y = 2.25 + k * .27; net.push({ a: (i + (k % 2) / 2) / 28 * Math.PI * 2, y, rr: r + .38 + Math.sin((y - 2) / 2.3 * Math.PI) * .56 }); }
+    const pom = []; for (let row = 0; row < 2; row++) for (let i = 0; i < 100; i++) pom.push({ a: (i + row / 2) / 100 * Math.PI * 2, y: 4.14 + row * .3, rr: r + .82 - row * .2 });
     for (const c of R.pillars) { add(shaft, bronze, c.x, c.y, c.z); add(cap, bronze, c.x, c.y + 18, c.z);
       many(new THREE.TorusGeometry(.2, .035, 5, 10), bronze, net, (d, e) => { d.position.set(c.x + Math.cos(e.a) * e.rr, c.y + 18 + e.y, c.z + Math.sin(e.a) * e.rr); d.rotation.y = -e.a + Math.PI / 2; });
-      many(new THREE.SphereGeometry(.13, 8, 6).scale(1, 1.2, 1), bronze, pom, (d, e) => d.position.set(c.x + Math.cos(e.a) * (r + .36), c.y + 18 + e.y, c.z + Math.sin(e.a) * (r + .36)));
+      many(new THREE.SphereGeometry(.13, 8, 6).scale(1, 1.2, 1), bronze, pom, (d, e) => d.position.set(c.x + Math.cos(e.a) * e.rr, c.y + 18 + e.y, c.z + Math.sin(e.a) * e.rr));
       const petals = Array.from({ length: 12 }, (_, i) => i / 12 * Math.PI * 2);
-      many(new THREE.SphereGeometry(.5, 8, 6).scale(.9, 1.7, .22), bronze, petals, (d, a) => { d.position.set(c.x + Math.cos(a) * (r + 1.15), c.y + 22.2, c.z + Math.sin(a) * (r + 1.15)); d.rotation.y = -a + Math.PI / 2; d.rotation.x = 0; d.rotateX(.55); }); } }
+      many(new THREE.SphereGeometry(.5, 8, 6).scale(.9, 1.1, .22), bronze, petals, (d, a) => { d.position.set(c.x + Math.cos(a) * (r + 1.1), c.y + 22.75, c.z + Math.sin(a) * (r + 1.1)); d.rotation.y = -a + Math.PI / 2; d.rotation.x = 0; d.rotateX(.55); }); } }
 
   // ---- Shlomo's tables when no bread is set on them ----
   if (R.tables.length) many(merge([box(2, .14, 1, 0, 1.43, 0), box(2.1, .16, .06, 0, 1.2, .5), box(2.1, .16, .06, 0, 1.2, -.5), ...[-.9, .9].flatMap(a => [-.4, .4].map(b => box(.12, 1.36, .12, a, .68, b)))]), gold, R.tables, (d, e) => d.position.set(e.x, e.y, e.z));

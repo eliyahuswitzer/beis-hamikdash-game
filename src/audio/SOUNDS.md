@@ -48,6 +48,8 @@ Each recording below is CC0: its maker gave up all rights to it, so it may be us
 ## Music
 Two original pieces, `clips/music-1.mp3` and `clips/music-2.mp3`, written and played by `tools/music.py`. They quote no known melody and use no recordings.
 
+The music of the small games, `clips/theme-race.mp3`, `theme-rush.mp3`, `theme-hands.mp3` and `theme-puzzle.mp3`, is original too, and made the same way by `tools/themes.py`.
+
 ## Voices
 The spoken lines are made by a computer. Say so in the game's credits. Suggested words: "The voices are computer-made with Fish Audio S3 Pro, and are no real person's."
 

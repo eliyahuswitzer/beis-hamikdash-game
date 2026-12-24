@@ -1,0 +1,4 @@
+// node game-water.mjs tag phone|desk good|bad [seed]
+import {boot} from './game-boot.mjs';const [tag,ph,how='good',seed='7']=process.argv.slice(2),{p,step,snap,done,sheet}=await boot('water-on-feet',tag,ph,+seed);await step(.2);await snap('0');await p.click('#sheet [data-key="1"]');await step(3.4);await snap('pour');await step(4);console.log((await sheet()).slice(0,80));await p.click('#sheet [data-key="1"]');
+const play=s=>p.evaluate(([how,s])=>{for(let n=0;n<s*60&&document.getElementById('sheet').hidden;n++){__game.step(1/60);const d=__g.run?.debug?.();if(d?.stage!=='run'||n%(how==='good'?3:20))continue;const q=d.next[0]??74,e=q-d.z;__key("r",e<-.4?1:0);__key("l",e>.4?1:0)}},[how,s]);
+await play(3);await snap('1');await play(20);await snap('2');console.log(JSON.stringify(await p.evaluate(()=>__g.run.debug?.())));await play(60);await done();

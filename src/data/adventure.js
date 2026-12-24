@@ -16,7 +16,7 @@ export const TASKS = [
   { id: 'morning', name: 'Go to the morning goralos', from: 'lot1', what: 'Win an avodah of the daily tamid, and then do it' },
   { id: 'lead', name: 'Run the goral as the memuneh', what: 'Work out who won, and count it before everyone' },
 ];
-export const LOST = 15, LEAD = 40, THUMB = -10; // experience for joining a goral and not winning, for running one correctly, and for a thumb
+export const LOST = 15, LEAD = 40, STEADY = 5, THUMB = -10; // experience for joining a goral and not winning, for running one correctly, for counting it with a steady beat, and for a thumb
 export const NOTE = 'The ranks are only part of the game. In halachah, experience does not make a kohen fit, and every kohen of the beis av may join the goralos.';
 export const rank = xp => RANKS.findLastIndex(r => xp >= r.xp);
 export const opened = xp => new Set(RANKS.slice(0, rank(xp) + 1).flatMap(r => r.opens));

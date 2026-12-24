@@ -1,6 +1,6 @@
 // node make.mjs heads man plain kohen woman gadol   writes ../../src/figures/<name>.js. Needs `npm i meshoptimizer` (MIT) somewhere node can find it; only this tool uses it, not the game.
 import fs from 'fs'; import { createRequire } from 'module'; import { bake, pack } from './sdf.mjs'; import { head, body, shoes, gadol, JOINT, PARENT } from './people.mjs';
-import { sheep, bull, dove, LJOINT, LPARENT, BJOINT, DJOINT, DPARENT } from './animals.mjs'; import { capital } from './stone.mjs';
+import { sheep, bull, dove, LJOINT, LPARENT, BJOINT, DJOINT, DPARENT } from './animals.mjs'; import { capital } from './stone.mjs'; import { carcass, parts } from './korban.mjs';
 let S; try { S = (await import('meshoptimizer')).MeshoptSimplifier; } catch { S = (await import(process.env.MESHOPT)).MeshoptSimplifier; } await S.ready;
 const r = l => JSON.stringify(l), write = (name, parts, more = '') => { fs.mkdirSync('../../src/figures', { recursive: true }); fs.writeFileSync(`../../src/figures/${name}.js`, `// Sculpted by tools/sculpt/make.mjs. Do not edit by hand.\nexport default { ${more}parts: {\n${Object.entries(parts).map(([k, v]) => `${JSON.stringify(k)}: '${pack(v)}'`).join(',\n')} } };\n`); console.log(name, (fs.statSync(`../../src/figures/${name}.js`).size / 1024 | 0) + ' KB'); };
 // Parts marked `alone` are not worn together with the usual ones, so each is baked by itself against the face.
@@ -27,5 +27,6 @@ const JOBS = {
   woman: () => write('woman', bring(body('woman'), [head().find(p => p.name === 'faceY')])),
   gadol: () => write('gadol', bring(gadol(), [])),
   lamb: () => write('lamb', bake(sheep(), S), `joints: ${r(LJOINT)}, parents: ${r(LPARENT)}, `), goat: () => write('goat', bake(sheep(true), S), `joints: ${r(LJOINT)}, parents: ${r(LPARENT)}, `), bull: () => write('bull', bake(bull(), S), `joints: ${r(BJOINT)}, parents: ${r(LPARENT)}, `), dove: () => write('dove', bake(dove(), S), `joints: ${r(DJOINT)}, parents: ${r(DPARENT)}, `),
+  korban: () => write('korban', Object.assign({}, ...[...carcass(), ...parts()].map(p => bake([p], S))), `joints: ${r(LJOINT)}, parents: ${r(LPARENT)}, `),
   throng, capital: () => write('capital', { ...bake([capital()], S), ...bake([capital(1)], S) }) };
 for (const n of process.argv.slice(2)) { const t = Date.now(); console.log(n); await JOBS[n](); console.log(((Date.now() - t) / 1000).toFixed(1) + 's'); }

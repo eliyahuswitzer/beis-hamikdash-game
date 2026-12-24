@@ -1,0 +1,30 @@
+// What the kohen works on after the shechitah: the animal without its hide, whole and opened, and the parts that go up on the Mizbeach. In centimeters, with the bones of the lamb.
+import { abs, min, max, sin, cos, atan2, PI, clamp, ss, smin, smax, ball, egg, limb, box, noise, cells } from './sdf.mjs';
+import { LB } from './animals.mjs';
+// materials: 0 meat, 1 fat, 2 bone and sinew, 3 the inside, 4 kidney, 5 liver, 6 wool
+const n3 = (x, y, z, k) => noise(x * k, y * k, z * k) - .5;
+const fatty = (x, y, z) => .5 + n3(x * .5, y * 1.3, z, .13) * 1.3;
+export function carcass() {
+  const legs = (x, y, z) => { let d = 1e9; for (const f of [1, 0]) for (const s of [-1, 1]) { const w = z - s * 7, b = f ? [[17, 43, 0], [18, 23, 0], [17.7, 13, 0]] : [[-18, 45, 0], [-24, 24, 0], [-22, 12, 0]]; let q = limb(x, y, w, b[0], b[1], f ? 5.2 : 6.6, 2.1); q = smin(q, egg(x, y, w, b[0][0] - (f ? 0 : 1), 38, 0, f ? 4.4 : 6, 8, f ? 3.4 : 4.4), 3); q = smin(q, ball(x, y, w, ...b[1], 2.2), 1.4); q = smin(q, limb(x, y, w, b[1], b[2], 1.5, 1.25), 1); d = min(d, q); } return d; };
+  const trunk = (x, y, z) => { let d = egg(x, y, z, -1, 50, 0, 27, 12.4, 10.6); d = smin(d, egg(x, y, z, 15, 50, 0, 12, 13.4, 9.8), 5); d = smin(d, egg(x, y, z, -18, 51, 0, 11.5, 11.8, 10.6), 5); d = smin(d, limb(x, y, z, [18, 55, 0], [27.5, 65, 0], 7.6, 5), 6); d = smax(d, (x - 26) * .75 + (y - 64) * .66, 1.2); return d + .28 * smax(0, sin(x * 1.45 + abs(z) * .12), .4) * ss(12, 6, abs(x - 5)) * ss(62, 52, y); };
+  const whole = (x, y, z) => smin(trunk(x, y, z), legs(x, y, z), 3) + .35 * n3(x, y, z, .35) + .1 * n3(x, y, z, 1.6);
+  const room = (x, y, z) => egg(x, y, z, 0, 41, 0, 18, 13, 7.4 + .5 * sin(x * 1.3)), opened = (x, y, z) => smax(whole(x, y, z), -room(x, y, z), 1.6);
+  const paint = open => (x, y, z) => { if (open && room(x, y, z) < 1.1 && abs(x) < 18) return room(x, y, z) < .55 ? 3 : 1; if (x > 24 && (x - 26) * .75 + (y - 64) * .66 > -1) return abs(z) < 1.8 && abs(y - 65) < 3 ? 2 : 0; if (y < 25) return 2; const f = fatty(x, y, z) + ss(56, 62, y) * .35 + ss(-12, -24, x) * .15; return f > .62 ? 1 : 0; };
+  const skin = (x, y, z) => { const n = ss(16, 26, x + (y - 55) * .4), l = ss(43, 34, y), far = ss(26, 21, y), up = x > 0 ? (z < 0 ? LB.fl : LB.fr) : z < 0 ? LB.bl : LB.br; return [[LB.body, (1 - n) * (1 - l)], [LB.neck, n * (1 - l)], [up, l * (1 - far)], [up + 1, l * far]]; };
+  const lod = { near: .22, mid: .7, far: 2 }, at = { lo: [-34, 10, -17], hi: [36, 74, 17], h: 1, skin, lod };
+  return [{ name: 'whole', f: whole, mat: paint(0), alone: 1, ...at }, { name: 'opened', f: opened, mat: paint(1), alone: 1, ...at }];
+}
+export function parts() {
+  const at = (name, f, lo, hi, h, mat, near = .1) => ({ name, f, lo, hi, h, mat, alone: 1, skin: () => [[0, 1]], lod: { near, mid: .4, far: 1.4 } });
+  // the fat that covers the inside: a sheet in folds, like a net
+  const fold = (x, z) => 2.2 * sin(x * .42 + 1.2 * sin(z * .21)) * cos(z * .33) + 1.2 * sin(z * .55 + x * .2), fat = (x, y, z) => { const e = egg(x, 0, z, 0, 0, 0, 14 + 1.6 * sin(atan2(z, x) * 5), 9, 10 + 1.2 * sin(atan2(z, x) * 7)); let d = smax(abs(y - 3.4 - fold(x, z) * .8) * .7 - 1.05, e, 1.6); d = smin(d, egg(x, y, z, -2, 2.2, 1, 9, 2.6, 6), 3); const net = cells(x * .27, y * .1, z * .27); return d + .22 * ss(.3, .12, net); };
+  const bean = (x, y, z) => smax(egg(x, y, z, 0, 0, 0, 4.4, 2.5, 2.7), -egg(x, y, z, 0, .2, 3.1, 1.5, 1.6, 1.5), 1.4), kid = (x, y, z) => { const s = z < 0 ? -1 : 1, a = s * z - 4.2, b = x + s * 1.2; return bean(b, y - 3.1, a); }, wrap = (x, y, z) => { const s = z < 0 ? -1 : 1, a = s * z - 4.2, b = x + s * 1.2; return smax(egg(b, y, a, -.8, 1.7, 0, 6, 2.7, 4), -egg(b, y, a, .4, 4.4, .2, 4.7, 2.6, 2.7), .8) + .35 * n3(x, y, z, .5) + .2 * ss(.35, .1, cells(x * .4, y * .4, z * .4)); };
+  const kidneys = (x, y, z) => min(kid(x, y, z), wrap(x, y, z));
+  const lobe = (x, y, z) => { let d = limb(x, y, z, [-6, 2.3, 0], [6.5, 1.9, 1.5], 2.5, 1.35); d = smin(d, egg(x, y, z, -7, 2.6, 0, 5, 2.5, 5.4), 2); return d + .12 * n3(x, y, z, .6); };
+  const tail = (x, y, z) => { let d = egg(x, y, z, 0, 3.4, 0, 10.5, 3.6, 8.4); d = smin(d, egg(x, y, z, 10.5, 2.7, 0, 5.4, 2.4, 3.6), 3); d = smax(d, -limb(x, y, z, [-6, 7.6, 0], [10, 6, 0], 1.3), 1.4); d = smin(d, limb(x, y, z, [-13.4, 3.6, 0], [-7, 3.6, 0], 1.5, 1.7) + .25 * sin(x * 2.6), .7); return d + .3 * n3(x, y, z, .4); };
+  const leg = (x, y, z) => { let d = limb(x, y, z, [-13, 6, 0], [6, 4.4, 0], 6.2, 3); d = smin(d, egg(x, y, z, -9, 6, -1.5, 9.5, 5.6, 7), 3); d = smin(d, egg(x, y, z, 2, 4.6, .8, 7, 3.4, 3.4), 3); d = smin(d, limb(x, y, z, [6, 4, 0], [20, 2.6, 1.5], 2.6, 1.4), 2); d = smin(d, ball(x, y, z, 20, 2.6, 1.5, 1.9), 1); d = smax(d, -(x + 18), .8); return d + .22 * n3(x, y, z, .5); };
+  const rib = (x, y, z) => { const r = Math.hypot(y + 11, z) - 15, d = smax(abs(r) - 1.25, max(abs(x) - 13.5, -y - .2 + abs(z) * .0), .9); return smax(d - .45 * ss(-.2, .8, sin(x * 1.5)), abs(z) - 11.5, 1); };
+  const fleece = (x, y, z) => { const c = noise(x * .12, y * .12, z * .12) * 2; let d = 1e9; for (const [cy, w, h] of [[3.4, 19, 13], [8.4, 16.5, 11.5]]) d = min(d, box(x - (cy > 5 ? 1 : 0), y - cy - .5 * sin(x * .3), z, w, 2.7, h, 2.6)); return d + 1.3 * cells(x * .3 + c, y * .3, z * .3 + c) + .4 * cells(x * .7, y * .7 + c, z * .7) - 1.2; };
+  return [at('fat', fat, [-17, -2, -13], [17, 9, 13], .55, () => 1, .12), at('kidneys', kidneys, [-9, -2, -10], [9, 7, 10], .4, (x, y, z) => kid(x, y, z) < wrap(x, y, z) ? 4 : 1), at('lobe', lobe, [-14, -1, -7], [9, 6, 7], .4, () => 5), at('tail', tail, [-17, -1, -10], [17, 9, 10], .5, (x) => x < -10.6 ? 2 : 1),
+    at('leg', leg, [-20, -2, -10], [24, 14, 9], .6, (x, y, z) => x > 17.6 || x < -17.2 && abs(y - 5) < 2 && abs(z) < 2 ? 2 : fatty(x, y, z) > .68 ? 1 : 0, .14), at('ribs', rib, [-16, -2, -14], [16, 8, 14], .6, (x, y, z) => y < 1.2 && abs(z) > 8 ? 2 : sin(x * 1.5) > .75 ? 2 : fatty(x, y, z) > .6 ? 1 : 0, .14), at('fleece', fleece, [-22, -1, -16], [22, 14, 16], .8, (x, y, z) => 6, .3)];
+}

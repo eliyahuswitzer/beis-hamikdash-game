@@ -1,10 +1,10 @@
-import { klei, maaseh } from '../levi/refs.js';
+import { klei, maaseh, bayis, shekalim } from '../levi/refs.js';
 import { looks } from '../../games/kit.js';
 import { T } from '../../engine/lang.js';
 // Dressing in the eight garments, in the order of the Rambam (Klei Hamikdash 10:1-3). `on` is what wear() of the figure is given.
 export const GARMENTS = [
   { id: 'michnasayim', name: 'Michnasayim', what: 'Linen, tied above the waist', on: [] }, { id: 'kesones', name: 'Kesones', what: 'The long linen tunic', on: ['kesones'] }, { id: 'avnet', name: 'Avnet', what: 'The belt, wound at the height of the elbows', on: ['avnet'] },
-  { id: 'meil', name: 'Me’il', what: 'All techeiles, with 72 golden bells', on: ['meil'] }, { id: 'ephod', name: 'Ephod and choshen', what: 'The ephod is tied over the me’il, under the choshen', on: ['ephod', 'choshen'] }, { id: 'mitznefes', name: 'Mitznefes', what: 'Wound around his head', on: ['mitznefes'] }, { id: 'tzitz', name: 'Tzitz', what: 'The golden plate that says Kodesh LaHashem', on: ['tzitz'] },
+  { id: 'meil', name: 'Me’il', what: 'All techeiles, with 72 golden bells', src: [klei(9, 3), klei(9, 4)], on: ['meil'] }, { id: 'ephod', name: 'Ephod and choshen', what: 'The ephod is tied over the me’il, under the choshen', on: ['ephod', 'choshen'] }, { id: 'mitznefes', name: 'Mitznefes', what: 'Wound around his head', on: ['mitznefes'] }, { id: 'tzitz', name: 'Tzitz', what: 'The golden plate that says Kodesh LaHashem', src: [klei(9, 1)], on: ['tzitz'] },
 ];
 export const GOLD = GARMENTS.flatMap(g => g.on);
 export const state = { easy: true };
@@ -14,15 +14,15 @@ export const dress = {
   start(api) {
     const s = api.plan.spots['gadol-dresser'], k = api.scale, y = api.floor(s.x, s.z); let n = 0, slips = 0, turn = 0, over = false; api.walk(false); api.put(s.x, s.z, Math.PI / 2);
     looks(api); const wear = () => state.body?.userData.wear?.(GARMENTS.slice(0, n).flatMap(g => g.on)); wear();
-    api.camera({ pos: [s.x - 4.6 * k, y + 2.9 * k, s.z + 1.6 * k], look: [s.x, y + 1.9 * k, s.z] }); deal(); api.say('Pinchas the dresser has everything laid out. “Good morning, my lord Kohen Gadol. Arms up.”', [klei(7, 1)]);
+    api.camera({ pos: [s.x - 4.6 * k, y + 2.9 * k, s.z + 1.6 * k], look: [s.x, y + 1.9 * k, s.z] }); deal(); api.say('Pinchas the dresser has everything laid out. “Good morning, my lord Kohen Gadol. Arms up.”', [bayis(5, 17), klei(7, 20), shekalim(5, 1)]);
     function deal() {
       const now = GARMENTS[n], rest = GARMENTS.filter((_, i) => i > n), list = [now]; while (list.length < 3 && rest.length) list.push(rest.splice(Math.floor(api.rand() * rest.length), 1)[0]); if (list.length < 3 && n) list.push(null); const show = list.filter(Boolean).sort((a, b) => a.name < b.name ? -1 : 1);
       const pads = api.buttons(show.map((g, i) => ({ id: g.id, text: g.name, key: 'Digit' + (i + 1), side: 'pick', press: () => put(g) }))); if (state.easy) pads[now.id].el.style.boxShadow = '0 0 0 4px #d9a43a'; api.banner(`${n + 1} of ${GARMENTS.length}`, 'What goes on next?');
     }
     const points = () => Math.max(0, Math.round(n / GARMENTS.length * 100 - slips * 15));
     function put(g) {
-      if (over) return; if (g !== GARMENTS[n]) { api.fx('tap'); api.fx('wrong', { vol: .5 }); api.say(`Not yet. ${SAID[slips++ % SAID.length]}`, [klei(10, 1), klei(10, 3)]); api.score(points()); return; } n++; api.score(points()); wear(); turn = .5; api.fx(g.id === 'meil' || g.id === 'tzitz' ? 'coins' : 'cloth'); api.say(`${g.name}. ${g.what}.`, [klei(10, g.id === 'avnet' || g.id === 'kesones' || g.id === 'michnasayim' ? 1 : 3)]);
-      if (n < GARMENTS.length) return deal(); over = true; api.buttons(null); api.banner('All eight garments', ''); api.fx('chime'); api.wait(2.2, () => { const part = Math.max(.3, 1 - slips * .15); api.finish({ part, medal: slips ? 'silver' : 'gold', title: 'Dressed in the eight garments', lines: ['With one garment missing, or one too many, his avodah would be pasul.', 'Pinchas steps back and looks. “My best work. Again.”'], score: Math.round(part * 100), show: `${Math.round(part * 100)} out of 100`, src: [klei(10, 3), klei(10, 4)] }); });
+      if (over) return; if (g !== GARMENTS[n]) { api.fx('tap'); api.fx('wrong', { vol: .5 }); api.say(`Not yet. ${SAID[slips++ % SAID.length]}`, [klei(10, 1), klei(10, 3)]); api.score(points()); return; } n++; api.score(points()); wear(); turn = .5; api.fx(g.id === 'meil' || g.id === 'tzitz' ? 'coins' : 'cloth'); api.say(`${g.name}. ${g.what}.`, [klei(10, g.id === 'avnet' || g.id === 'kesones' || g.id === 'michnasayim' ? 1 : 3), ...g.src || []]);
+      if (n < GARMENTS.length) return deal(); over = true; api.buttons(null); api.banner('All eight garments', ''); api.fx('chime'); api.wait(2.2, () => { const part = Math.max(.3, 1 - slips * .15); api.finish({ part, medal: slips ? 'silver' : 'gold', title: 'Dressed in the eight garments', lines: ['With one garment missing, or one too many, his avodah would be pasul.', 'Pinchas steps back and looks. “My best work. Again.”'], score: Math.round(part * 100), show: `${Math.round(part * 100)} out of 100`, src: [klei(10, 3), klei(10, 4), klei(10, 5)] }); });
     }
     return { tick(dt) { turn = Math.max(0, turn - dt); api.pose(turn > 0 || !over ? 'reach' : null, .25 + turn); }, end() { api.pose(null); state.body?.userData.wear?.(GOLD); } };
   },

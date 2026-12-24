@@ -15,7 +15,7 @@ const CUT = [{ id: 'shortcut-gang-30', text: 'This is the quickest way to the no
 const HURT = [{ id: 'shortcut-gang-5', text: 'I washed them twice. Do you want to count my toes?' }, { id: 'shortcut-gang-12', text: 'Me? I left it all at the bench. Go and look.' }, { id: 'shortcut-gang-13', text: 'I ironed for this, and you stop me?' }];
 const COUNT = 20, EVERY = 5, LIVES = 3, PACE = [1, 1.25, 1.5, 1.75, 2, 2.25]; // people, people in a level, mistakes at the end before the gate closes, and how fast each level goes
 export default {
-  id: 'shortcut-gang', music: 'rush', name: 'The shortcut gang', what: 'Stand at the gate and spot who is not ready to go in', kind: 'troublemakers', role: 'yisrael',
+  id: 'shortcut-gang', tone: 'silly', music: 'rush', name: 'The shortcut gang', what: 'Stand at the gate and spot who is not ready to go in', kind: 'troublemakers', role: 'yisrael',
   start(api) {
     const wait = later(); looks(api); const gx = 10, gz = api.plan.zones.find(z => z.id === 'har').z1 - 1, stop = [gx - .2, gz + 13], bench = api.plan.spots.bench, basin = api.plan.spots.basin, r = api.rand, says = Object.fromEntries(Object.entries(THINGS).map(([k, v]) => [k, deck(v.said, r)])), good = deck(GOOD, r), cuts = deck(CUT, r), hurt = deck(HURT, r);
     const card = el('div', 'g-card'), words = el('span'), bar = el('i'); card.append(words, bar); card.hidden = true; api.layer.append(card);

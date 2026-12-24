@@ -9,7 +9,7 @@ function kiponusSpots(p) {
 export const gates = {
   id: 'levi-gates', building: 'sheini', role: 'levi', day: 'chol', name: 'Open the gates', what: 'Open Kiponus in the morning, and meet everyone who comes in',
   make(seed = 1) {
-    return { id: 'levi-gates', seed, title: 'Open the gate in the morning', finished: 'The gate is open, and so is the day', again: 'Open it again', start: 'levi-gateStart', hour: -.6, crowd: .4, sheep: 'away', introSrc: [klei(3, 2), bayis(8, 4)],
+    return { id: 'levi-gates', seed, title: 'Open the gate in the morning', finished: 'The gate is open, and so is the day', again: 'Open it again', start: 'levi-gateStart', hour: -.6, crowd: .4, sheep: 'away', introSrc: [klei(3, 2), klei(7, 3), middos(1, 3)],
       intro: 'You are a Levi, and one of the gatekeepers. Kiponus is the gate on the west side of Har Habayis. It opens when the officer says so, and not a moment before.',
       place(p) {
         kiponusSpots(p);

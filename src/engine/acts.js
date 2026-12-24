@@ -2,6 +2,7 @@ import * as THREE from '../../vendor/three.module.min.js';
 import { reachTo } from './actors.js';
 import { SCENES } from './scenes.js';
 import { GRIPS, CARRY, grasp, mix } from '../people/hold.js';
+import { limbs, eimurim, salt as salted } from '../people/korban.js';
 // What the player sees while he does something: water, wine and blood that pour, salt, coals, smoke, and the things in his hands.
 // A mission step names one of SHOWS with `show`. It runs while the action key is held, and what it leaves behind falls, spreads and fades by itself.
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), G = -26, rnd = a => (Math.random() - .5) * 2 * a; // gravity in amos
@@ -17,7 +18,9 @@ export const PROPS = {
   kaf: () => { const g = lathe([[0, 0], [.2, .02], [.3, .14], [.32, .3], [.28, .28], [.18, .1], [0, .06]], metal('#ffc04a')), m = mesh(new THREE.SphereGeometry(.26, 16, 8, 0, 7, 0, 1.4), std('#6a4a30'), 0, .12, 0); g.add(m); return g; },
   basket: () => { const g = lathe([[0, 0], [.32, 0], [.4, .5], [.44, .52], [.36, .5], [.28, .06], [0, .06]], metal('#ffc04a', .35)), m = mesh(new THREE.SphereGeometry(.36, 14, 8, 0, 7, 0, 1.2), std('#8b8680', { roughness: 1 }), 0, .2, 0); m.scale.y = .1; g.add(m); g.userData.fill = m; return g; },
   jug: () => lathe([[0, 0], [.18, 0], [.28, .25], [.22, .55], [.1, .7], [.16, .84], [.12, .82], [.06, .7], [0, .6]], metal('#ffc04a')),
-  portion: () => { const g = new THREE.Group(), m = std('#a8543c', { roughness: .55 }), f = std('#ead9bd', { roughness: .6 }); for (let i = 0; i < 4; i++) { const q = mesh(new THREE.SphereGeometry(.26, 12, 9), i % 2 ? f : m, (i - 1.5) * .22, .05 + (i % 2) * .08, rnd(.08)); q.scale.set(1.1, .55, .85); g.add(q); } return g; },
+  portion: limbs, // the pieces of an olah
+  dish: () => lathe([[0, 0], [.34, 0], [.44, .1], [.42, .11], [.32, .03], [0, .03]], std('#d9dce0', { metalness: .75, roughness: .42, side: THREE.DoubleSide }), 36),
+  emurim: () => { const g = PROPS.dish(), e = eimurim(); e.position.y = .02; g.add(e); g.userData.pieces = e.userData.pieces; return g; },
   logs: () => { const g = new THREE.Group(), m = std('#8a5a36'); for (const z of [-.2, .2]) g.add(mesh(new THREE.CylinderGeometry(.17, .17, 1.6, 10).rotateX(Math.PI / 2 * 0).rotateZ(Math.PI / 2), m, 0, 0, z)); return g; },
   flour: () => { const g = lathe([[0, 0], [.3, 0], [.42, .22], [.38, .22], [.27, .05], [0, .05]], metal('#e4e6ea')), m = mesh(new THREE.SphereGeometry(.38, 16, 8, 0, 7, 0, 1.3), std('#f3ead2', { roughness: 1 }), 0, .08, 0); m.scale.y = .5; g.add(m); return g; },
   breads: () => { const g = lathe([[0, 0], [.4, 0], [.48, .12], [.44, .12], [.38, .04], [0, .04]], metal('#e4e6ea')), m = std('#c98f4a'); for (let i = 0; i < 6; i++) { const q = mesh(new THREE.CylinderGeometry(.16, .16, .07, 14), m, Math.cos(i * 1.05) * .22, .1 + (i % 2) * .07, Math.sin(i * 1.05) * .22); g.add(q); } return g; },
@@ -163,9 +166,9 @@ export const SHOWS = {
   dab: { run(a, c) { level(a.hold('bowl', a.L.clone().add(V(0, -.05, 0)), { size: 1.15, grip: 'L', under: 1 }), a.full || .8); a.at(.5, 'x', () => { const j = c.aim; a.mark('d' + j.x + j.z, V(j.x, j.y, j.z), V(j.sx, 0, 0), BLOOD, .2, { opacity: .95, stay: 90, rough: .3 }); a.mark('e' + j.x + j.z, V(j.x - j.sx * .02, j.y, j.z), V(0, 0, j.sz), BLOOD, .2, { opacity: .95, stay: 90, rough: .3 }); }); }, limbs(b, k, t, q) { b.aL.rotation.z -= .45 * q; b.fL.rotation.z += .5 * q; b.aR.rotation.z += .3 * bell(k, .2, .9) * q; b.fR.rotation.z += .7 * (1 - bell(k, .2, .9)) * q; } },
   yesod: { run(a, c, dt) { const p = a.M.clone().add(V(0, .1, 0)); level(a.hold('bowl', p, { size: 1.15, tip: -1.7 * ease(c.k * 3) }), 0); a.full = 0; if (c.k > .25 && c.k < .92) pour(a, dt, p.clone().addScaledVector(a.fwd, .3), toward(p.clone().addScaledVector(a.fwd, .3), c.aim), c.aim.y, .08, BLOOD, { op: .85, size: .9, stay: 60, n: 60, force: 1.4 }); } },
   // Out and back, up and down.
-  tenufah: { run(a, c) { a.hold('portion', SCENES.tenufah.spot(a, c.k).add(V(0, .08, 0)), { size: 1.2 }); }, limbs(b, k, t, q) { b.spine.rotation.z -= .12 * (k < .5 ? Math.sin(k * Math.PI * 4) : 0) * q; } },
+  tenufah: { run(a, c) { a.hold(meat(c), SCENES.tenufah.spot(a, c.k).add(V(0, .08, 0)), { size: 1.2 }); }, limbs(b, k, t, q) { b.spine.rotation.z -= .12 * (k < .5 ? Math.sin(k * Math.PI * 4) : 0) * q; } },
   // Salt first, and then onto the fire.
-  toFire: { run(a, c, dt) { toss(a, c, dt, 'portion', true); }, limbs: heave },
+  toFire: { run(a, c, dt) { toss(a, c, dt, meat(c), false); }, limbs: heave },
   logs: { run(a, c, dt) { toss(a, c, dt, 'logs', false); }, limbs: heave },
   flour: { run(a, c, dt) { toss(a, c, dt, 'flour', true); }, limbs: heave },
   breads: { run(a, c, dt) { toss(a, c, dt, 'breads', true); }, limbs: heave },
@@ -184,13 +187,17 @@ export const SHOWS = {
   lamps: { run(a, c, dt) { a.hold('jug', a.L.clone(), { size: .75, grip: 'L', tip: -.9 * Math.max(0, Math.sin(a.t * 3)) }); const l = c.aim.lamps, n = Math.floor(c.k * l.length + .2); for (let i = 0; i < l.length; i++) if (i < n) { a.at((i + .8) / l.length - .02, 'l' + l[i].z, () => c.light(l[i])); } const q = l[Math.min(l.length - 1, n)]; if (Math.random() < dt * 40) a.drop(V(q.x, q.y + .5, q.z), V(0, -.5, 0), '#e8c040', .025, { floor: q.y, life: 1 }); }, limbs(b, k, t, q) { b.aR.rotation.z += (.35 + Math.sin(t * 5) * .12) * q; b.aL.rotation.z += .3 * q; } },
   // Thrown gently and spread from the far side, until the smoke fills the house.
   ketores: { run(a, c, dt) { a.hold('kaf', a.L.clone(), { size: .8, grip: 'L', under: 1 }); const p = V(c.aim.x, c.aim.y, c.aim.z); if (Math.random() < dt * 90) a.drop(a.R.clone(), V((p.x - a.R.x) * 2.6 + rnd(.5), 1, (p.z - a.R.z) * 2.6 + rnd(.5)), '#7a5434', .03, { floor: p.y, wet: false, life: 1.4 }); if (c.k > .15 && Math.random() < dt * 17) a.puff(p.clone().add(V(rnd(.25), .2, rnd(.25))), V(rnd(.1), 2.6 + Math.random(), rnd(.1)), '#efe9dd', .8, 5.5, { opacity: .42, grow: 4 }); if (Math.random() < dt * 12) a.puff(p.clone().add(V(rnd(.3), .1, rnd(.3))), V(0, 1.2, 0), '#ff7a20', .14, .7, { glow: 4, opacity: .9, grow: -.5 }); }, limbs(b, k, t, q) { b.aR.rotation.y += Math.sin(t * 2.6) * .4 * q; b.aR.rotation.z += .1 * Math.sin(t * 5) * q; b.aL.rotation.z -= .15 * q; } },
-  // Carrying a limb and setting it down on the ramp, with salt.
-  setDown: { run(a, c, dt) { const to = V(c.aim.x, c.aim.y + .1, c.aim.z); a.put(c, c.k, to); if (c.k > .86 && Math.random() < dt * 160) a.drop(a.R, V((to.x - a.R.x) * 2 + rnd(.5), .4, (to.z - a.R.z) * 2 + rnd(.5)), '#ffffff', .022, { floor: to.y, wet: false, rest: 8, life: 2 }); } },
+  // Carrying a limb and setting it down.
+  setDown: { run(a, c) { a.put(c, c.k, V(c.aim.x, c.aim.y + .1, c.aim.z)); } },
   drink: { run(a, c, dt) { a.hold('cup', a.M.clone().add(V(0, -.28, 0)), { size: 1.05, tip: -.35 * ease(c.k * 3) }); if (c.k > .2 && c.k < .74) { if (Math.random() < dt * 14) a.drop(a.M.clone().add(V(rnd(.15), .25, rnd(.15))), V(rnd(.8), .7, rnd(.8)), WATER, .022, { floor: a.y, life: .9 }); if (a.t > (a.trickle || 0)) { a.trickle = a.t + .5; a.sound.water?.(); } } } },
 };
+// What goes up on the fire: the emurim in their dish, or the pieces of an olah. By then they have been salted, on the ramp.
+const meat = c => c.carry === 'emurim' ? 'emurim' : 'portion';
+// Fine salt from the hand onto a thing, where it stays.
+function sprinkle(a, from, to, dt, wide = .16) { for (let i = 0; i < 4; i++) if (Math.random() < dt * 60) { const p = from.clone().add(V(rnd(.05), -.04, rnd(.05))), q = to.clone().add(V(rnd(wide), 0, rnd(wide))), T = Math.sqrt(2 * Math.max(.02, p.y - q.y) / -G); a.drop(p, V((q.x - p.x) / T, 0, (q.z - p.z) / T), '#ffffff', .009, { floor: q.y, wet: false, rest: 1.5, life: 2 }); } }
 function heave(b, k, t, q) { const back = bell(k, .4, .72), go = bell(k, .66, 1); const s = k < .45 ? Math.sin(t * 16) * .12 : 0; b.aR.rotation.z += (s + .25 * back + .7 * go) * q; b.aL.rotation.z += (.25 * back + .7 * go) * q; b.spine.rotation.z += (.18 * back - .2 * go) * q; }
 function toss(a, c, dt, kind, salt) {
-  const p = (salt && c.k < .45 ? a.L.clone() : a.M.clone()).add(V(0, .05, 0)), j = c.aim; if (c.k < .78) a.hold(kind, p, { size: a.size(kind), grip: salt && c.k < .45 ? 'L' : 'LR' });
-  if (salt && c.k > .06 && c.k < .45) for (let i = 0; i < 3; i++) if (Math.random() < dt * 60) a.drop(a.R.clone().add(V(rnd(.08), 0, rnd(.08))), V(rnd(.3), -.5, rnd(.3)), '#ffffff', .024, { floor: a.y + .02, wet: false, rest: 10, life: 2 });
-  a.at(.78, 'x', () => { const T = .62, f = PROPS[kind](); f.scale.setScalar(a.s * a.size(kind)); a.scene.add(f); const v = V((j.x - p.x) / T, (j.y - p.y - G * T * T / 2) / T, (j.z - p.z) / T); a.during(T, s => { f.position.set(p.x + v.x * s, p.y + v.y * s + G * s * s / 2, p.z + v.z * s); f.rotation.set(s * 5, s * 4, s * 6); }, () => { a.scene.remove(f); c.flare(kind); for (let i = 0; i < 34; i++) a.puff(V(j.x + rnd(1.2), j.y + .3, j.z + rnd(1.2)), V(rnd(1.6), 4 + Math.random() * 6, rnd(1.6)), '#ff7a20', .3, 1 + Math.random(), { glow: 5, opacity: .9, grow: -.6 }); }); a.runs.at(-1).drop = () => a.scene.remove(f); });
+  const p = (salt && c.k < .45 ? a.L.clone() : a.M.clone()).add(V(0, .05, 0)), j = c.aim; if (c.k < .78) a.hold(kind, p, { size: a.size(kind), grip: salt && c.k < .45 ? 'L' : 'LR' }); else if (kind === 'emurim') a.hold('dish', p, { size: a.size(kind), grip: 'L' });
+  if (salt && c.k > .06 && c.k < .45) sprinkle(a, a.R, p.clone().add(V(0, .22 * a.s, 0)), dt);
+  a.at(.78, 'x', () => { const T = .62, f = kind === 'emurim' ? eimurim() : PROPS[kind](); f.scale.setScalar(a.s * a.size(kind)); if (f.userData.pieces) salted(f, 1); a.scene.add(f); const v = V((j.x - p.x) / T, (j.y - p.y - G * T * T / 2) / T, (j.z - p.z) / T); a.during(T, s => { f.position.set(p.x + v.x * s, p.y + v.y * s + G * s * s / 2, p.z + v.z * s); f.rotation.set(s * 5, s * 4, s * 6); }, () => { a.scene.remove(f); c.flare(kind); for (let i = 0; i < 34; i++) a.puff(V(j.x + rnd(1.2), j.y + .3, j.z + rnd(1.2)), V(rnd(1.6), 4 + Math.random() * 6, rnd(1.6)), '#ff7a20', .3, 1 + Math.random(), { glow: 5, opacity: .9, grow: -.6 }); }); a.runs.at(-1).drop = () => a.scene.remove(f); });
 }

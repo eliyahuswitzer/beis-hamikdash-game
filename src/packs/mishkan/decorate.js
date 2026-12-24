@@ -1,14 +1,18 @@
 // What the Plan has no word for: cloth, pillars, planks that narrow, the covers, the aron, the kiyor, the fire and the camp.
 // Nothing here is walked on or bumped into. That comes from layout.js, which shares its numbers through plan.measures.
+import { makeFire } from '../../engine/fire.js';
 let live = null; // what tick() moves
+export const look = { frame: false }; // a game sets this to lift the covers for a moment and show the planks and their bars
 
 export function decorate(THREE, mats, plan) {
+  look.frame = false;
   const m = plan.measures, g = new THREE.Group(), { X0, X1, Z0, Z1, MID, hang, ox0, ox1, oz0, oz1, wall, veil, ax, aw, atop } = m;
   const plain = (color, rough = .9, metal = 0) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
   const M = (n, color, rough, metal) => mats[n] || (mats[n] = plain(color, rough, metal));
-  const two = q => { const c = q.clone(); c.side = THREE.DoubleSide; c.shadowSide = THREE.DoubleSide; return c; };
-  const linen = two(M('mishkan-linen', '#f3eee0', .95)), goat = two(M('mishkan-goat', '#3a332d', 1)), ram = M('mishkan-ram', '#8c2b20', .85), tachash = M('mishkan-tachash', '#5f6f86', .7),
-    wood = M('mishkan-wood', '#a9743f', .8), weave = two(mats.paroches), gold = mats.gold, silver = mats.silver, copper = mats.bronze, plank = mats.goldwall;
+  let covers = null, bars = null, blaze = null;
+  const two = q => { const c = q.clone(); c.side = THREE.DoubleSide; c.shadowSide = THREE.DoubleSide; return c; }, group = (make, on = true) => { const n = g.children.length, q = new THREE.Group(); make(); for (const c of g.children.splice(n)) q.add(c); q.visible = on; g.add(q); return q; };
+  const linen = two(M('mishkan-linen', '#f3eee0', .95)), goat = two(M('mishkan-goat', '#6a5139', 1)), ram = M('mishkan-ram', '#8c2b20', .85), tachash = M('mishkan-tachash', '#5f6f86', .7),
+    wood = M('mishkan-wood', '#a9743f', .8), weave = two(mats.paroches), gold = mats.gold, silver = mats.silver, copper = mats.bronze, plank = mats.goldwall; goat.vertexColors = true;
   const add = (geo, mat, o = {}) => { const q = new THREE.Mesh(geo, mat); q.castShadow = o.cast !== false; q.receiveShadow = true; (o.to || g).add(q); return q; };
   const many = (geo, mat, list, set) => { if (!list.length) return; const q = new THREE.InstancedMesh(geo, mat, list.length), d = new THREE.Object3D(); list.forEach((e, i) => { d.position.set(0, 0, 0); d.rotation.set(0, 0, 0); d.scale.set(1, 1, 1); set(d, e, i); d.updateMatrix(); q.setMatrixAt(i, d.matrix); }); q.castShadow = q.receiveShadow = true; g.add(q); return q; };
   const at = (d, e) => d.position.set(e.x, e.y || 0, e.z);
@@ -22,10 +26,10 @@ export function decorate(THREE, mats, plan) {
   };
   // A flat sheet between four corners, cut small enough to lie softly.
   const sheet = (a, b, c, d, mat, o = {}) => {
-    const nu = o.nu || 12, nv = o.nv || 4, P = [], U = [], I = [], v = (s, t) => [0, 1, 2].map(k => (a[k] * (1 - s) + b[k] * s) * (1 - t) + (d[k] * (1 - s) + c[k] * s) * t), size = o.size || 6;
-    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const q = v(i / nu, j / nv), w = (o.soft ?? .05) * (.25 + Math.abs(Math.sin(i * 1.7 + j * 2.3))) * (.35 + .65 * Math.sin(Math.PI * j / nv)); P.push(q[0] + (o.n?.[0] || 0) * w, q[1] + (o.n?.[1] || 0) * w, q[2] + (o.n?.[2] || 0) * w); U.push(i / nu * Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / size, j / nv * Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]) / size); }
+    const nu = o.nu || 12, nv = o.nv || 4, P = [], U = [], I = [], C = [], v = (s, t) => [0, 1, 2].map(k => (a[k] * (1 - s) + b[k] * s) * (1 - t) + (d[k] * (1 - s) + c[k] * s) * t), size = o.size || 6;
+    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const q = v(i / nu, j / nv), w = (o.soft ?? .05) * (.25 + Math.abs(Math.sin(i * 1.7 + j * 2.3))) * (.35 + .65 * Math.sin(Math.PI * j / nv)); P.push(q[0] + (o.n?.[0] || 0) * w, q[1] + (o.n?.[1] || 0) * w, q[2] + (o.n?.[2] || 0) * w); { const s = .62 + .5 * Math.abs(Math.sin(i * 1.7 + j * 2.3)) + .1 * Math.sin(i * 12.9 + j * 78.2); C.push(s, s * .97, s * .93); } U.push(i / nu * Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / size, j / nv * Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]) / size); }
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const k = j * (nu + 1) + i; I.push(k, k + nu + 1, k + 1, k + 1, k + nu + 1, k + nu + 2); }
-    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); geo.setIndex(I); geo.computeVertexNormals(); return add(geo, mat, o);
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.setIndex(I); geo.computeVertexNormals(); return add(geo, mat, o); // the shade follows the folds, on cloth whose material reads it
   };
 
   // ---- The courtyard: pillars with copper sockets, silver bands and hooks, and the linen hangings ----
@@ -59,17 +63,17 @@ export function decorate(THREE, mats, plan) {
     const door = m.posts.door.map(z => ({ x: ox1 + .45, z })), posts = m.posts.veil.map(z => ({ x: veil - .32, z }));
     many(cyl(.2, wall, 12), gold, [...door, ...posts], at); many(box(.62, .5, .62), copper, door, at); many(box(.6, .5, .6), silver, posts, at);
     many(cyl(.26, .3, 12), gold, [...door, ...posts], (d, e) => d.position.set(e.x, wall - .3, e.z));
-    if (m.bare) { // the bars, which the covers hide: two halves above and below, in gold rings. The middle bar runs inside the planks
+    bars = group(() => { // the bars, which the covers hide: two halves above and below, in gold rings. The middle bar runs inside the planks
       const bar = (len) => new THREE.CylinderGeometry(.1, .1, len, 8).rotateZ(Math.PI / 2).translate(len / 2, 0, 0), ring = new THREE.TorusGeometry(.17, .04, 6, 12).rotateY(Math.PI / 2);
       for (const y of [2.5, 7.5]) { const o = m.t(y) + .12;
         many(bar(14.9), gold, [{ x: ox1, z: oz0, r: Math.PI }, { x: ox1 - 15.05, z: oz0, r: Math.PI }, { x: ox0, z: oz1, r: 0 }, { x: ox0 + 15.05, z: oz1, r: 0 }], (d, e) => { set(d, e); d.translateZ(o); d.position.y = y; });
         many(bar(5.9), gold, [{ x: ox0, z: oz0 - 1, r: -Math.PI / 2 }, { x: ox0, z: oz0 + 5.05, r: -Math.PI / 2 }], (d, e) => { set(d, e); d.translateZ(o); d.position.y = y; });
         many(ring, gold, rows, (d, e) => { set(d, e); d.translateX(.75); d.translateZ(o); d.position.y = y; }); }
-    }
+    }, m.bare);
   }
-  if (!m.bare) { // ---- The covers: goat hair over the woven curtains, and skins on the roof ----
+  if (!m.bare) covers = group(() => { // ---- The covers: goat hair over the woven curtains, and skins on the roof ----
     const Y = wall + .26, t = m.top, xw = ox0 - t, xe = ox1 + .9, zn = oz0 - t, zs = oz1 + t, slope = Math.hypot(wall, m.thick - t);
-    const side = (30 - (10 + 2 * t)) / 2, back = 44 - 2 - (30 + t), fall = (len) => { const f = Math.min(1, len / slope), y = wall * (1 - f); return { y, o: m.t(y) + .1 }; }, a = fall(side), b = fall(back);
+    const side = (30 - (10 + 2 * t)) / 2, back = 44 - 2 - (30 + t), fall = (len) => { const f = Math.min(1, len / slope), y = wall * (1 - f); return { y, o: m.t(y) + .16 }; }, a = fall(side), b = fall(back);
     sheet([xw, Y, zn], [xe, Y, zn], [xe, Y, zs], [xw, Y, zs], goat, { nu: 24, nv: 8, n: [0, 1, 0], soft: .04 });
     sheet([xw, Y, zn], [xe, Y, zn], [xe, a.y, oz0 - a.o], [ox0 - a.o, a.y, oz0 - a.o], goat, { nu: 40, nv: 6, n: [0, 0, -1], soft: .09 });
     sheet([xe, Y, zs], [xw, Y, zs], [ox0 - a.o, a.y, oz1 + a.o], [xe, a.y, oz1 + a.o], goat, { nu: 40, nv: 6, n: [0, 0, 1], soft: .09 });
@@ -81,8 +85,8 @@ export function decorate(THREE, mats, plan) {
     const r0 = [ox0, Y + .06, oz0], r1 = [ox1, Y + .06, oz0], r2 = [ox1, Y + .06, oz1], r3 = [ox0, Y + .06, oz1], up = q => [q[0], q[1] + .06, q[2]], midN = [(ox0 + ox1) / 2, Y + .06, oz0], midS = [(ox0 + ox1) / 2, Y + .06, oz1], k = { nu: 20, nv: 6, n: [0, 1, 0], soft: .03, size: 4 };
     if (m.half) { sheet(midN, r1, r2, midS, ram, k); sheet(r0, midN, midS, r3, tachash, k); }         // one cover, half of each. Which half is which is a guess
     else { sheet(r0, r1, r2, r3, ram, k); sheet(up(r0), up(r1), up(r2), up(r3), tachash, k); }        // rams' skins, and tachash above them
-    many(new THREE.SphereGeometry(.05, 8, 6), gold, Array.from({ length: 50 }, (_, i) => ({ x: veil, y: wall - .03, z: oz0 + .1 + i * .2 })), at); // the fifty gold clasps, above the paroches
-  }
+    many(new THREE.SphereGeometry(.05, 8, 6), gold, Array.from({ length: 50 }, (_, i) => ({ x: veil, y: wall - .03, z: MID + (i - 24.5) * .56 })).filter(e => e.z > oz0 && e.z < oz1), at); // the gold clasps, above the paroches. Fifty run along the 28 amos of the curtain, so about eighteen are over the inside
+  });
 
   // ---- The aron, behind the paroches ----
   { const A = plan.aron, y = 1.5, q = new THREE.Group(); q.position.set(A.x, 0, A.z); g.add(q); const put = (geo, mat = gold) => add(geo, mat, { to: q });
@@ -99,11 +103,8 @@ export function decorate(THREE, mats, plan) {
     sheet([a0, y0, n0], [a1, y0, n0], [a1, y1, n0], [a0, y1, n0], net, uv); sheet([a0, y0, n1], [a1, y0, n1], [a1, y1, n1], [a0, y1, n1], net, uv); sheet([a0, y0, n0], [a0, y0, n1], [a0, y1, n1], [a0, y1, n0], net, uv); sheet([a1, y0, n0], [a1, y0, n1], [a1, y1, n1], [a1, y1, n0], net, uv);
     const mid = (y0 + y1) / 2, corners = [a0 - .2, a1 + .2].flatMap(x => [n0 + .3, n1 - .3].map(z => ({ x, y: mid, z })));
     many(new THREE.TorusGeometry(.2, .05, 6, 12), copper, corners, at); for (const x of [a0 - .2, a1 + .2]) add(new THREE.CylinderGeometry(.09, .09, 2 * aw + 5, 10).rotateX(Math.PI / 2).translate(x, mid, MID), copper); // the poles are put on the east and west, clear of the ramp: a guess
-    const h = { ...plan.hearth, r: Math.min(plan.hearth.r, .7) }, fire = new THREE.Group(); fire.position.set(h.x, h.y, h.z); g.add(fire);
-    for (let i = 0; i < 6; i++) { const l = add(new THREE.CylinderGeometry(.07, .08, h.r * 1.9, 6).rotateZ(Math.PI / 2), plain('#3a2a1e', 1), { to: fire }); l.position.set(0, .08 + (i >> 1) * .15, (i % 2 - .5) * h.r * .8); l.rotation.y = (i >> 1) % 2 ? Math.PI / 2 : 0; }
-    const glowing = new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 2.1, .5), transparent: true, opacity: .9, depthWrite: false });
-    fire.userData.flames = Array.from({ length: 5 }, (_, i) => { const f = add(new THREE.ConeGeometry(h.r * .42, h.r * 2.2, 7).translate(0, h.r * 1.1, 0), glowing, { to: fire, cast: false }); f.position.set(Math.cos(i * 2.5) * h.r * .45 * (i ? 1 : 0), .4, Math.sin(i * 2.5) * h.r * .45 * (i ? 1 : 0)); return f; });
-    g.userData.fire = fire;
+    // The fire is the game's own, made small: its big pile is left far under the ground, and the small one sits on the place of the fire
+    const h = plan.hearth, k = Math.min(1, Math.max(.45, h.r / 1.7)); blaze = makeFire({ x: 0, y: -400, z: 0 }, [{ x: 0, y: 0, z: 0 }]); blaze.group.scale.setScalar(k); blaze.group.position.set(h.x, h.y, h.z); g.add(blaze.group);
   }
 
   // ---- The kiyor and its base, with two spouts, as the kiyor had before Ben Katin (Yoma 37a). Its shape is a guess ----
@@ -114,19 +115,20 @@ export function decorate(THREE, mats, plan) {
 
   // ---- The cloud over the Ohel Moed by day (Bamidbar 9:15-16), kept soft and plain ----
   { const c = new THREE.Group(), cv = document.createElement('canvas'); cv.width = cv.height = 128; const q = cv.getContext('2d'), gr = q.createRadialGradient(64, 64, 4, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.5, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = gr; q.fillRect(0, 0, 128, 128);
-    const mat = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, opacity: .2, depthWrite: false, fog: false }); let s = 3; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+    const mat = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, opacity: .13, depthWrite: false, fog: false }); let s = 3; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
     for (let i = 0; i < 70; i++) { const k = i / 70, y = 22 + k * 150 + r() * 8, wide = 16 + k * 46 + r() * 14, p = new THREE.Sprite(mat); p.scale.set(wide, wide * (.55 + r() * .25), 1); p.position.set(-66 + (r() - .5) * (10 + k * 26) + k * 14, y, MID + (r() - .5) * (10 + k * 26)); p.userData.a = r() * 6; p.renderOrder = 5; c.add(p); }
     g.add(c); g.userData.cloud = c; }
 
-  live = { g, screens, t: 0 };
+  live = { g, screens, t: 0, covers, bars, bare: m.bare, blaze };
   return g;
 }
 
 export function tick(dt, w) {
   if (!live?.g.parent) return; const me = w.me, on = w.live !== false; live.t += dt;
+  if (live.covers) live.covers.visible = !look.frame; if (live.bars) live.bars.visible = live.bare || look.frame;
   for (const s of live.screens) { const open = on && me && Math.abs(me.x - s.x) < 9 && Math.abs(me.z - s.z) < s.w / 2 + 3 ? 1 : 0; s.k += (open - s.k) * Math.min(1, dt * 3.5); for (const h of s.half) h.scale.x = 1 - .76 * s.k; }
   if (w.calm) return;
-  for (const [i, f] of (live.g.userData.fire?.userData.flames || []).entries()) { f.scale.y = .8 + .35 * Math.sin(live.t * (7 + i) + i * 2); f.scale.x = f.scale.z = .85 + .2 * Math.sin(live.t * (5 + i) + i); }
+  live.blaze?.update(live.t);
   for (const q of live.g.userData.cloud?.children || []) q.position.x += Math.sin(live.t * .12 + q.userData.a) * dt * .25;
 }
 

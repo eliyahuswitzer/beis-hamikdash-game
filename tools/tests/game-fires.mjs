@@ -1,0 +1,5 @@
+// node game-fires.mjs tag phone|desk good|bad [seed]
+import {boot} from './game-boot.mjs';const [tag,ph,how='good',seed='7']=process.argv.slice(2),{p,step,snap,done,sheet}=await boot('false-fires',tag,ph,+seed);await step(.2);await snap('0');await p.click('#sheet [data-key="1"]');
+const D=()=>p.evaluate(()=>__g.run?.debug?.()),tap=async id=>{await p.evaluate(id=>{__key(id,1);__key(id,0)},id)};let miss=how==='bad'?2:0;
+for(let i=0;i<80;i++){const s=await sheet();if(/Play again/.test(s))break;if(s){console.log('|',s.slice(0,80));await p.click('#sheet [data-key="1"]');continue}const d=await D();if(!d)break;if(d.stage==='wave'){for(let n=0;n<14&&(await D()).stage==='wave';n++){const k=['left','right','up','down'][(await D()).step%4];await tap(miss===1&&n===5&&miss--?'up':k);await step(.3);if(d.hill===0&&n===4)await snap('wave')}}else if(d.stage==='look'){await step(2);if(d.hill<3)await snap('look'+d.hill);const ok=d.kinds.indexOf('true');await tap('f'+(miss>1&&miss--?(ok+1)%5:ok))}else{await step(1.5);if(d.stage==='bavel'){await step(2.5);await snap('bavel')}}}
+await done();

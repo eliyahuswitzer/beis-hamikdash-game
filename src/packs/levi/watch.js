@@ -1,7 +1,7 @@
 import { bayis, middos } from './refs.js';
 import { T } from '../../engine/lang.js';
 import { looks } from '../../games/kit.js';
-// A night on guard. The Leviim stood at twenty-one places outside, all night, for the honor of the House (Rambam, Beis Habechirah 8:1-8).
+// A night on guard. The Leviim stood at twenty-one places outside, all night, for the honor of the House (Rambam, Beis Habechirah 8:1-4 and 8:8-10).
 export const watch = {
   id: 'levi-watch', building: 'sheini', role: 'levi', day: 'chol', name: 'Stand guard at night', what: 'Stay awake until morning. He is coming with torches',
   make(seed = 1) {
@@ -12,7 +12,7 @@ export const watch = {
       },
       helpers: [{ id: 'sleeper', kind: 'levi', at: 'levi-h1', face: 270, name: 'The guard at the next post' }, { id: 'ish', kind: 'levi', at: 'levi-h2', face: 180, name: 'Ish Har Habayis' }, { id: 'torch', kind: 'levi', at: 'levi-h3', face: 180, name: 'A man with a torch' }],
       steps: [
-        { id: 'post', type: 'do', points: 10, title: 'Take your post outside the gate of the Azarah', at: 'levi-post', verb: 'Take your post', hold: 1, show: 'levi-post', src: [bayis(8, 7), middos(1, 1)], done: 'Leviim stand at the five gates of Har Habayis, at the five gates of the Azarah, at the corners, and behind the Kodesh Hakodashim.' },
+        { id: 'post', type: 'do', points: 10, title: 'Take your post outside the gate of the Azarah', at: 'levi-post', verb: 'Take your post', hold: 1, show: 'levi-post', src: [bayis(8, 8), bayis(8, 9), middos(1, 1)], done: 'Leviim stand at the five gates of Har Habayis, at the five gates of the Azarah, at the four corners of each, at two chambers, and behind the Kodesh Hakodashim. That makes twenty-one.' },
         { id: 'snore', type: 'do', points: 10, title: 'Someone is snoring at the next post. Go and see', at: 'levi-near', verb: 'Do something', hold: 0, effect0: 'levi-snore', ask: 'He is asleep standing up, which takes practice. What do you do?', choices: [
           { text: 'Wake him, before Ish Har Habayis comes by', id: null }, { text: 'Let him sleep, he looks so comfortable', mark: ['Let him sleep'], miss: 'The guard is for the whole night. Whoever is found asleep is struck with a staff, and his clothes may be burned.' }], effect: 'levi-awake', src: [bayis(8, 2), bayis(8, 10)], done: '“I was not asleep. I was guarding with my eyes closed.”' },
         { id: 'awake', type: 'game', points: 30, title: 'Go back to your post, and stay awake', at: 'levi-post', verb: 'Stand guard', hold: 0, game: 'levi-awake', pass: .3, src: [bayis(8, 2)], done: 'Torches! Someone is coming along the wall.' },

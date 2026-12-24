@@ -1,7 +1,7 @@
 // `w` is the world as a pack sees it. Everything in it is described in docs/architecture.md.
 // `c` gives access to the running game: its parts, and `c.now`, whose fields are always the current ones.
 export function makeWorld(c) {
-  const { ui, sound, now } = c, heard = new Map(), waits = new Set(), helpers = new Map(), T0 = Math.PI / 180; let run = 0;
+  const { ui, sound, now } = c, heard = new Map(), first = new Map(), waits = new Set(), helpers = new Map(), T0 = Math.PI / 180; let run = 0;
   const w = {
     THREE: c.THREE, scene: c.scene, cam: c.cam, mats: c.mats, me: c.me, calm: c.calm, choice: c.choice, prefs: c.prefs, acts: c.acts, ui, sound,
     get scale() { return now.scale; }, get live() { return now.live; }, get plan() { return now.plan; }, get phys() { return now.phys; }, get zone() { return now.phys?.zone(c.me.x, c.me.z)?.id; }, get easy() { return now.easy; },
@@ -19,6 +19,9 @@ export function makeWorld(c) {
     wait: s => new Promise(ok => waits.add({ left: s, ok, run })),
     on(name, fn) { if (!heard.has(name)) heard.set(name, new Set()); heard.get(name).add(fn); return () => heard.get(name).delete(fn); },
     emit(name, data = {}) { for (const f of heard.get(name) || []) try { f(data, w); } catch (e) { console.error(`${name}:`, e); } },
+    // Something that has to happen before `name` goes on. The only one now is 'finish', the last page of a mission.
+    before(name, fn) { if (!first.has(name)) first.set(name, []); first.get(name).push(fn); },
+    async hold(name, data) { for (const f of first.get(name) || []) try { await f(data, w); } catch (e) { console.error(`${name}:`, e); } },
     helper: id => helpers.get(id),
     // ---- for the core only
     begin(def) { run++; w.leave(); for (const h of def.helpers || []) helpers.set(h.id, helper(h)); },

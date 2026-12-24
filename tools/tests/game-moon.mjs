@@ -1,0 +1,6 @@
+// node game-moon.mjs tag phone|desk good|bad [seed]: asks everything, and judges right (good) or accepts everybody (bad)
+import {boot} from './game-boot.mjs';const [tag,ph,how='good',seed='7']=process.argv.slice(2),{p,step,snap,done,sheet}=await boot('moon-witness',tag,ph,+seed);await step(.2);await snap('0');await p.click('#sheet [data-key="1"]');
+const D=()=>p.evaluate(()=>__g.run?.debug?.()),tap=async id=>{await p.evaluate(id=>{__key(id,1);__key(id,0)},id);await step(.1)};
+for(let i=0;i<200;i++){let d=await D();if(!d||d.stage==='end')break;const s=await sheet();if(s){const b=how==='good'?/Two hundred/:/Then accept/;const t=await p.$$eval('#sheet button',l=>l.map(e=>e.innerText.replace(/\n/g,' ')));if(/second witness/.test(s))await snap('wild');console.log('|',s.slice(0,110));let k=t.findIndex(x=>b.test(x));if(/Is it a testimony/.test(s))k=how==='good'?(d.ok?0:1):0;await p.click(`#sheet [data-key="${Math.max(0,k)+1}"]`);continue}
+if(d.stage==='ask'){for(const q of ['side','high','lean','wide','where']){await tap(q);await step(1.8);if((await D()).stage!=='ask')break}if((await D()).stage==='ask'){if(d.i<2)await snap('q'+d.i);await tap('judge')}}else await step(3)}
+await step(2);await done();

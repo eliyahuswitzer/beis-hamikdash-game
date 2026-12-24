@@ -1,7 +1,7 @@
 // Plays the whole mission by following the guide arrows with the real keys. argv: tag, port-module, mode
 const tag=process.argv[2],mode=process.argv[3]||''; const {open}=await import('./play.mjs');
 const {b,p}=await open(mode==='phone'?390:1280,mode==='phone'?780:760,mode==='phone'); const snap=async n=>{await p.evaluate(()=>{__game.step(.016);for(let i=0;i<60;i++)__game.camera();__game.render()});await p.screenshot({path:`/tmp/${tag}-${n}.jpg`,type:'jpeg',quality:80})};
-await snap('home');await p.click('#sheet .go');await p.click(`#sheet .big:has-text("Bring your olah")`);await p.click('button:text-is("Begin")');await snap('00');
+await snap('home');await p.click('#sheet fieldset >> text=Yisrael');await p.waitForTimeout(500);await p.click('#sheet .go');await p.click(`#sheet .big:has-text("Bring your olah")`);await p.click('button:text-is("Begin")');await snap('00');
 let last='';for(let g=0;g<60;g++){
  const r=await p.evaluate(mode=>{const G=__game,m=G.mission(),k=G.ctl.keys,s=m.step;if(!s)return{end:1};k.clear();let n=0,mid=null;const i=m.i;
   while(m.i===i&&n++<5200){ if(m.ready(G.me)){k.delete('KeyW');k.delete('Shift');if(n%200<190)k.add('KeyE');else k.delete('KeyE');}else if(m.busy){if(G.perf()&&!mid&&G.perf().t>G.perf().len*.55&&!(window.sn??={})[s.id]){window.sn[s.id]=1;return{id:s.id,pose:1}}if(!G.perf()){k.clear()}}

@@ -64,7 +64,7 @@ export function layout(prefs = {}) {
   for (const x of [a0, a1 - 1]) for (const z of [n0, n1 - 1]) { p.box('bronze', x, x + 1, atop, atop + 1, z, z + 1); p.guard({ x0: x + .2, x1: x + .8, z0: z + .2, z1: z + .8, y0: atop, y1: atop + 1 }); }
   p.box('bronze', a0 - .14, a1 + .14, m.band[0], m.band[1], n0 - .14, n1 + .14, { src: 'mishkan-karkov' });
   p.ramp('mishkan-earth', ax - m.rw, ax + m.rw, m.rampFoot, n1, 0, atop, { src: 'mishkan-ramp' });
-  p.hearth = { x: ax, y: atop, z: MID, r: m.yosei ? .5 : 2 }; p.guard({ x0: ax - p.hearth.r, x1: ax + p.hearth.r, z0: MID - p.hearth.r, z1: MID + p.hearth.r, y0: atop, y1: atop + 3 });
+  p.hearth = { x: ax, y: atop, z: MID, r: m.yosei ? .5 : 3 }; p.guard({ x0: ax - p.hearth.r, x1: ax + p.hearth.r, z0: MID - p.hearth.r, z1: MID + p.hearth.r, y0: atop, y1: atop + 3 });
   p.guard({ x0: m.kiyor.x - 1.1, x1: m.kiyor.x + 1.1, z0: m.kiyor.z - 1.1, z1: m.kiyor.z + 1.1, y0: 0, y1: 3.2 });
 
   // ---- Places ----
@@ -80,7 +80,7 @@ export function layout(prefs = {}) {
     meet: { x: -8, z: MID + 5, r: 2.6, y: 0 }, owner: { x: -5, z: MID + 5 }, kohenSide: { x: ax - 1.5, z: north + 3.2, r: 2.2, y: 0 },
     wineTable: { x: tx + 1.2, z: tz + 2.4, r: 2, y: 0 }, limbTable: { x: tx - 1.2, z: tz + 2.4, r: 2, y: 0 },
     neCorner: { x: a1 + 2.2, z: n0 - 2.2, r: 2.4, y: 0 }, swCorner: { x: a0 - 2.2, z: n1 + 2.2, r: 2.4, y: 0 }, yesod: { x: a0 - 1.4, z: n1 + 1.6, r: 2.2, y: 0 },
-    'mishkan-rampOn': { x: ax, z: m.rampFoot - 1.3, r: 1.3 },
+    rampLow: { x: ax, z: m.rampFoot - 3.4, r: 1.6 }, 'mishkan-rampOn': { x: ax, z: m.rampFoot - 1.3, r: 1.3 },
     fireSide: { x: ax, z: MID + p.hearth.r + 1.3, r: 1.5, y: atop },
     heichalOut: { x: ox1 + 4, z: MID + 1.2, r: 3 }, innerAltar: { x: -60.4, z: MID, r: 1.8, y: 0 }, menorah: { x: -62.9, z: oz1 - 2.5, r: 1.7 }, bowing: { x: -56, z: MID + 1.2, r: 2.4, y: 0 },
   });
@@ -91,6 +91,7 @@ export function layout(prefs = {}) {
     innerAltar: { x: -62.5, y: 2.05, z: MID, close: 6 }, menorah: { x: -65, y: 3, z: oz1 - 2.5, from: 2.1, close: 5 }, west: { x: veil, y: 3, z: MID },
     fire: { x: ax, y: atop + .9, z: MID },
   };
+  p.front = { x: ox1, y: 0, z: MID };
   p.home = q => { const a = .32 + Math.sin(q * .05) * .22; return { pos: [-40 + Math.cos(a) * 118, 46 + Math.sin(q * .04) * 3, MID + Math.sin(a) * 118], look: [-48, 5, MID] }; };
 
   // ---- Rules by place. The first match wins, so the inner places come first. ----
@@ -108,6 +109,7 @@ export function layout(prefs = {}) {
     [-10, 14, 'man', 180], [-8, 36, 'man', 170], [9, 14, 'levi', 0], [9, 37, 'levi', 0], [-50, -9, 'levi', 270], [-50, 59, 'levi', 90], [-109, 25, 'levi', 180],
     [30, 20, 'man', 200], [34, 23, 'man', 20], [52, 44, 'man', 180], [24, 60, 'man', 250], [60, 8, 'man', 140], [-30, -30, 'levi', 90], [-70, 80, 'levi', 300]);
   p.walkers.push([[70, 30], [16, 27]], [[40, -40], [40, 70]], [[-120, -20], [-120, 70]], [[-90, -24], [10, -24]], [[-80, 74], [20, 74]]);
+  p.aims.rampLow = { x: ax - .5, y: atop * 4.6 / (m.rampFoot - n1), z: m.rampFoot - 4.6 };
   p.routes = { 'mishkan-ramp': [[ax - 7, m.rampFoot - 1.3]] }; // around to the foot of the ramp, which stands an amah from the hangings
   p.ways = { ownerNorth: [[-10, north + 2], [ax + 5, north], [ax + 2.6, north - 2.6]], ownerBack: [[ax + 6, north], [-8, north + 2], [-5, MID + 5]] };
   p.levels.sovev = atop - .5;
