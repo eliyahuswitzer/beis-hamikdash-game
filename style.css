@@ -16,7 +16,7 @@ button.go{background:var(--tech);border-color:var(--tech);color:#fff;padding-inl
 [aria-pressed=true]{background:#e3ebfa;border-color:var(--tech);box-shadow:inset 0 0 0 1px var(--tech)}
 #sheet{position:fixed;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(540px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:var(--linen);border-radius:10px;padding:26px;display:grid;gap:14px;align-content:start;box-shadow:0 18px 60px #1d243355}
 #sheet.home,#sheet.side{left:0;top:0;transform:none;height:100%;max-height:none;width:min(38%,460px);min-width:340px;border-radius:0;padding:32px 28px}
-#sheet.home{align-content:center}.lead{font-size:19px;line-height:1.4}
+#sheet.home{align-content:safe center}.lead{font-size:19px;line-height:1.4}
 fieldset{border:0;padding:0;margin:4px 0 0;display:flex;flex-wrap:wrap;gap:8px}legend{font-size:18px;padding:0 0 7px}
 .shita button{flex:1 1 100%;display:grid;gap:2px;text-align:start}.shita b{font-size:17px}.shita span{font-weight:400;font-size:15px;color:var(--soft)}.shita .eff{color:var(--tech);font-weight:600}
 .shita .tag{font-size:14px;font-weight:600;color:var(--ink)}details{flex:1 1 100%}summary{cursor:pointer;color:var(--tech);font-weight:600;padding:6px 0}

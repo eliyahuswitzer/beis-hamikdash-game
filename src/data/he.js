@@ -3059,6 +3059,8 @@ export const HE = {
   // ---- profiles, players and progress
   'Player {n}': 'שחקן {n}',
   'Who is playing?': 'מי משחק?',
+  'Choose or add players': 'בחירת שחקנים או הוספה',
+  'Players and login': 'שחקנים וכניסה',
   'Press to choose or add players': 'לחץ כדי לבחור שחקנים או להוסיף',
   '{_name}. Choose or add players': '{_name}. בחר שחקנים או הוסף',
   'My progress': 'ההתקדמות שלי',

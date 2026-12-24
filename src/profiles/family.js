@@ -18,8 +18,8 @@ export class Family {
   face(p, big) { const s = store.title(p), f = el('span', big ? 'face big' : 'face', [...s.replace(/^Player (?=\d)/, '')][0]?.toUpperCase()); f.style.background = p.color; f.setAttribute('aria-hidden', 'true'); return f; }
   // ---- the strip at the top of the first screen
   strip(sheet) {
-    const p = store.now(), g = progress(p), box = el('div', 'player'), who = this.ui.button('', () => this.who(), 'who'), t = el('span'); t.append(raw('b', '', title(p)), el('small', '', g.xp ? `Level ${g.level}. ${g.done} of ${g.total} done` : g.done ? `${g.done} of ${g.total} done` : 'Press to choose or add players')); who.append(this.face(p), t); who.setAttribute('aria-label', named(n => `${n}. Choose or add players`, p));
-    box.append(who, this.ui.button('My progress', () => this.progress())); sheet.prepend(box);
+    const p = store.now(), g = progress(p), box = el('div', 'player'), who = this.ui.button('', () => this.who(), 'who'), t = el('span'); t.append(raw('b', '', title(p)), el('small', '', this.net.on ? 'Players and login' : 'Choose or add players')); who.append(this.face(p), t); who.setAttribute('aria-label', named(n => `${n}. Choose or add players`, p));
+    box.append(who, this.ui.button('My progress', () => this.progress())); sheet.prepend(box); sheet.scrollTop = 0;
   }
   // With several players, the game asks first who is playing.
   first() { if (store.list().length < 2) return false; this.who(true); return true; }
