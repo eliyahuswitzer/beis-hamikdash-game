@@ -11,15 +11,30 @@ export class Sound {
   constructor(o = {}) {
     this.base = new URL(o.clips || './clips/', import.meta.url); this.cast = o.cast || null;
     this.volume = { voices: 1, effects: 1, world: 1, music: .5 }; this.muted = false; this.deviceVoice = true; this.held = {}; this.air = {}; this.files = {}; this.ready = {}; this.turn = 0; this.line = null;
+    // Any click, tap or key wakes the sound, so it can't stay silent because one call to start() was missed or refused.
+    if (o.wake !== false) for (const e of ['pointerdown', 'pointerup', 'keydown']) addEventListener(e, () => this.start(), true);
+    document.addEventListener('visibilitychange', () => { const a = this.a; if (!a) return; this.seen = null; if (document.hidden) { a.suspend(); this.tune?.pause(); } else { a.resume(); this.playing(); } });
   }
 
   // Call from a click or a key: browsers allow no sound before that. Calling it again is harmless.
   start() {
-    try { this.a ||= this.build(new (window.AudioContext || window.webkitAudioContext)()); this.a.resume(); this.playing(); } catch {}
+    if (document.hidden) return;
+    try {
+      if (this.a && this.broken()) this.drop();
+      this.a ||= this.build(new (window.AudioContext || window.webkitAudioContext)()); if (this.a.state !== 'running') this.a.resume().catch(() => {}); this.playing();
+    } catch (e) { console.warn('No sound:', e); }
   }
+  // A browser can lose its sound for good: the speaker or headset changed, the computer slept, or a filter broke. Then its clock stands still,
+  // or what comes out is not a number. Looked at on each click or key, but not more than once in two seconds.
+  broken() {
+    const a = this.a, now = performance.now(), was = this.seen; if (a.state === 'closed') return true; if (was && now - was.at < 2000) return false; this.seen = { at: now, t: a.currentTime };
+    const d = new Float32Array(this.ear.fftSize); this.ear.getFloatTimeDomainData(d); return d.some(x => !Number.isFinite(x)) || !!was && a.currentTime - was.t < .01;
+  }
+  // Lets go of the broken one. Everything already fetched and decoded is kept for the next.
+  drop() { const a = this.a; this.turn++; this.line = null; clearTimeout(this.rest); this.rest = 0; this.tune?.pause(); this.tune = this.seen = this.a = null; this.held = {}; this.air = {}; this.low = 1; a.close?.().catch(() => {}); }
   build(a) {
     const g = (v, to) => { const n = a.createGain(); n.gain.value = v; if (to) n.connect(to); return n; }, f = (type, hz, to) => { const n = a.createBiquadFilter(); n.type = type; n.frequency.value = hz; n.connect(to); return n; };
-    const limit = a.createDynamicsCompressor(); limit.threshold.value = -10; limit.ratio.value = 6; limit.connect(a.destination);
+    const limit = a.createDynamicsCompressor(); limit.threshold.value = -10; limit.ratio.value = 6; limit.connect(a.destination); this.ear = a.createAnalyser(); limit.connect(this.ear);
     const out = g(1, limit), veil = f('lowpass', 20000, out), world = g(1, veil), fx = g(1, veil), voices = g(1, out), music = g(0, veil); // the veil muffles everything else while he thinks
     // Speech: close and clear, with a little of the stone court around it.
     const speech = g(1, voices), court = a.createConvolver(); court.buffer = this.room(a, .9, .004, 5); speech.connect(court); court.connect(g(.16, voices));
@@ -29,9 +44,7 @@ export class Sound {
     const echo = a.createDelay(1), again = g(.38), dark = f('lowpass', 1700, again); echo.delayTime.value = .34; body.connect(echo); echo.connect(dark); again.connect(echo); again.connect(g(.55, drift)); again.connect(g(.4, voices));
     for (const [side, ms, hz] of [[-.75, .019, .23], [.75, .027, .31]]) { const d = a.createDelay(.1), o = a.createOscillator(), p = a.createStereoPanner(); d.delayTime.value = ms; o.frequency.value = hz; o.connect(g(.0045, d.delayTime)); o.start(); p.pan.value = side; body.connect(d); d.connect(p); p.connect(g(.33, voices)); } // two wavering doubles, one at each ear
     this.meter = a.createAnalyser(); this.meter.fftSize = 512; speech.connect(this.meter);
-    this.bus = { out, veil, world, music, effects: fx, voices, speech, mind }; this.mix({}, a);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) { a.suspend(); this.tune?.pause(); } else { a.resume(); this.playing(); } });
-    this.effectsReady = this.load(a, 'effects.json').then(async i => { this.fxIndex = i; await this.bytes('effects.mp3'); }).catch(() => {});
+    this.bus = { out, veil, world, music, effects: fx, voices, speech, mind }; this.mix({}, a); this.effects().catch(() => {});
     return a;
   }
   room(a, len, rise, fall) { // the echo of a room, from noise: `rise` is how slowly it swells
@@ -39,13 +52,18 @@ export class Sound {
   }
 
   // Volumes from 0 to 1: { voices, effects, world, music }, and `muted`.
-  mix(v, a = this.a) { const { muted, ...rest } = v; Object.assign(this.volume, rest); if (muted !== undefined) this.muted = muted; if (!a) return; const t = a.currentTime; for (const k of ['voices', 'effects', 'world']) this.bus[k].gain.setTargetAtTime(this.volume[k], t, .05); this.bus.music.gain.setTargetAtTime(this.volume.music * (this.low || 1), t, .3); this.playing(); this.bus.out.gain.setTargetAtTime(this.muted ? 0 : 1, t, .03); if (this.muted) try { speechSynthesis.cancel(); } catch {} }
+  mix(v, a = this.a) { const { muted, ...rest } = v; for (const k in rest) if (rest[k] !== null && Number.isFinite(+rest[k])) this.volume[k] = Math.min(1, Math.max(0, +rest[k])); // a damaged setting must not silence everything
+    if (muted !== undefined) this.muted = muted; if (!a) return; const t = a.currentTime; for (const k of ['voices', 'effects', 'world']) this.bus[k].gain.setTargetAtTime(this.volume[k], t, .05); this.bus.music.gain.setTargetAtTime(this.volume.music * (this.low || 1), t, .3); this.playing(); this.bus.out.gain.setTargetAtTime(this.muted ? 0 : 1, t, .03); if (this.muted) try { speechSynthesis.cancel(); } catch {} }
 
   // A pack may start with a tag (ID3), such as the note saying that a file was made with AI. Places are counted from after it.
   // --- music: two calm pieces that take turns, with a rest between them. They are streamed, and nothing is fetched while the music is off.
   playing() {
-    if (!this.a) return; const on = this.volume.music > 0 && !this.muted && !document.hidden; if (!on) { clearTimeout(this.rest); this.tune?.pause(); return; }
-    if (!this.tune) { const m = this.tune = new Audio(); this.piece = Math.random() * 2 | 0; m.src = new URL(`music-${this.piece + 1}.mp3`, this.base); this.a.createMediaElementSource(m).connect(this.bus.music); m.onended = () => { this.piece = 1 - this.piece; m.src = new URL(`music-${this.piece + 1}.mp3`, this.base); this.rest = setTimeout(() => this.playing(), 7000); }; }
+    if (!this.a) return; const on = this.volume.music > 0 && !this.muted && !document.hidden; if (!on) { this.tune?.pause(); return; }
+    if (this.rest) return;
+    if (!this.tune) {
+      const m = this.tune = new Audio(), next = () => { this.piece = 1 - (this.piece ?? (Math.random() * 2 | 0)); m.src = new URL(`music-${this.piece + 1}.mp3`, this.base); }, later = (s, go) => { this.rest = setTimeout(() => { this.rest = 0; go(); this.playing(); }, s * 1000); };
+      next(); this.a.createMediaElementSource(m).connect(this.bus.music); m.onended = () => later(7, next); m.onerror = () => { if (m === this.tune) later(5, next); };
+    }
     if (this.tune.paused) this.tune.play().catch(() => {});
   }
   under(low) { this.low = low; this.bus.music.gain.setTargetAtTime(this.volume.music * low, this.a.currentTime, .25); } // softer while someone talks
@@ -53,8 +71,10 @@ export class Sound {
   // --- files: each pack is fetched once, and each clip in it is decoded when it is first needed
   async load(a, name) { const r = await fetch(new URL(name, this.base)); if (!r.ok) throw Error(name); return r.json(); }
   bytes(name) { return this.files[name] ||= fetch(new URL(name, this.base)).then(r => { if (!r.ok) throw Error(name); return r.arrayBuffer(); }).then(b => { const h = new Uint8Array(b, 0, 10); return h[0] === 73 && h[1] === 68 && h[2] === 51 ? b.slice(10 + (h[6] << 21 | h[7] << 14 | h[8] << 7 | h[9])) : b; }).catch(e => { delete this.files[name]; throw e; }); }
-  clip(pack, at, len) { return this.ready[pack + at] ||= this.bytes(pack).then(b => this.a.decodeAudioData(b.slice(at, at + len))); }
-  async effect(name) { await this.effectsReady; const e = this.fxIndex?.[name]; return e && { buffer: await this.clip('effects.mp3', e[0], e[1]), loop: e[2] }; }
+  clip(pack, at, len) { return this.ready[pack + at] ||= this.bytes(pack).then(b => this.a.decodeAudioData(b.slice(at, at + len))).catch(e => { delete this.ready[pack + at]; throw e; }); }
+  // Whatever could not be fetched or decoded is forgotten, so that the next time asks for it again.
+  effects() { return this.effectsReady ||= this.load(this.a, 'effects.json').then(async i => { this.fxIndex = i; await this.bytes('effects.mp3'); }).catch(e => { this.effectsReady = null; throw e; }); }
+  async effect(name) { await this.effects(); const e = this.fxIndex[name]; return e && { buffer: await this.clip('effects.mp3', e[0], e[1]), loop: e[2] }; }
   play(buffer, to, { vol = 1, rate = 1, pan = 0, when = 0 } = {}) { const a = this.a, s = a.createBufferSource(), g = a.createGain(), p = a.createStereoPanner(); s.buffer = buffer; s.playbackRate.value = rate; g.gain.value = vol; p.pan.value = pan; s.connect(g).connect(p).connect(to); s.start(when || a.currentTime); s.gain = g; return s; }
 
   // --- effects. `pan` is -1 for the left ear to 1 for the right; `far` is the distance in amos.

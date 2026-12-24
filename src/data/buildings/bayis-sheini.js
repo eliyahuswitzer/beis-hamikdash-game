@@ -1,3 +1,4 @@
+import { AIR } from '../cues.js';
 // Bayis Sheini by Mishnah Middos, in amos. +x is east, +z is south, y is up.
 // x = 0 is the east edge of the 187-amah Azarah; z = 0 is its north edge. y = 0 is the floor of Har Habayis at the east.
 // layout(prefs) returns plain data. The engine draws and collides whatever is listed, so another building is another file like this.
@@ -211,6 +212,13 @@ export function layout(prefs) {
     const m = 1.5 * q, y = EK + sv, r = AZ + 62, e = ax1 - m, w = ax0 + m, n = AZ + m, s = AZ + 32 - m, side = AZ + 32 - 2 * q + 10.5;
     p.corners = [[-38, r + 2, EK], [-38, side, null], [-30.6, side, null], [-29.3, side, y], [-29.3, s, y], [e, s, y, 1], [e, n, y, 1], [w, n, y, 1], [w, s, y, 1]];
   }
+  // What only this building needs to tell the engine: how it is lit and heard, how the first screen sees it, and where the owner of a korban walks.
+  p.levels = { EN, EY, EK, UL, AZ, ground: 0, sovev: EK + 3 }; // above this the player is up on the Mizbeach
+  p.glow = [{ zone: 'gazis', x: p.gazis.x, y: p.gazis.y + 11, z: p.gazis.z, color: '#ffe2b4', power: 130, dark: .95 }, { zone: 'heichal', x: -116, y: UL + 11, z: h1 - 8.6, color: '#ffb866', power: 90, lamps: 30, dark: 1.02, before: -98 }];
+  p.air = AIR; p.holy = ['yisrael', 'kohanim', 'south', 'between', 'ulam', 'heichal', 'gazis'];
+  p.home = q => { const a = -.13 + Math.sin(q * .05) * .2; return { pos: [-10 + Math.cos(a) * 128, 88 + Math.sin(q * .04) * 5, 67 + Math.sin(a) * 210 + 34], look: [-70, 30, 67] }; };
+  p.stand = { pos: [53, EN, 80], look: [-76, 52, 66] }; // in the Ezras Nashim, at the height of a person's eyes
+  p.ways = { ownerNorth: [[-7.5, 70], [-7.5, AZ - 14], [p.spots.lambSide.x + 1, AZ - 14], [p.spots.lambSide.x + .8, AZ - 16.6]], ownerBack: [[-33, AZ - 14], [-7.5, AZ - 14], [-5, 60]] };
   // Rules by place. The first match wins, so inner places come first.
   p.zones.push(
     { id: 'heichal', name: 'Heichal', x0: -176.6, x1: -92, z0: b0, z1: b1, src: ['heichal', 'shulchan', 'menorah', 'goldaltar', 'curtain', 'outline', 'marble'], needs: 'heichal', say: 'Only kohanim, for their avodah, go in here.', saySrc: 'between' },
@@ -237,6 +245,5 @@ export function layout(prefs) {
     semichah: [[-7.5, 64], [-7.5, AZ - 14]], stand: [[-7.5, AZ - 14]], out: [[30, MID], [150, MID], [175, MID], [175, -50], [-243, -50], [-243, 176], [-60, 176], [-60, 371]] });
   // People who walk about, each back and forth along a lane
   p.walkers.push([[4, 370], [4, 200], [-40, 176]], [[-66, 200], [-66, 365]], [[190, 200], [190, 60], [190, -40]], [[175, 150], [175, 178], [60, 176]], [[-243, -20], [-243, 150]], [[-200, -50], [-60, -50], [80, -50]], [[60, 260], [60, 236], [-30, 236]], [[106, 90], [60, 62], [34, 90]], [[95, 50], [125, 67], [95, 88]], [[-8, 20], [-8, 50]], [[-150, 257], [-90, 257]], [[130, 300], [40, 300]]);
-  p.levels = { EN, EY, EK, UL, AZ };
   return p;
 }

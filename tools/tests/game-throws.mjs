@@ -1,0 +1,4 @@
+// node game-throws.mjs tag phone|desk [delay in seconds]
+import {boot} from './game-boot.mjs';const [tag,ph,lag='0.1']=process.argv.slice(2),{p,step,snap,done}=await boot('two-throws',tag,ph);await step(.2);await snap('0');await p.click('#sheet [data-key="1"]');await step(.6);await snap('1');
+for(let n=0;n<8;n++){await p.evaluate(lag=>{const seen=[],h={};const set=(k,v)=>{if(!!h[k]!==v){h[k]=v;__key(k,v)}};for(let i=0;i<60*15;i++){const d=__g.run.debug();if(d.stage!=='aim')break;seen.push(d);const q=seen[Math.max(0,seen.length-1-Math.round(lag*60))],a=q.aim+q.vel*.35;set('right',a<-.06);set('left',a>.06);if(i>40)set('throw',true);if(h.throw&&q.height>2.7&&q.height<3.4&&Math.abs(q.aim)<.12)set('throw',false);__game.step(1/60)}for(const k in h)set(k,false)},+lag);if(n<2){await step(.25);await snap('f'+n);await step(1);await snap('s'+n);await step(1.9)}else await step(3.2)}
+console.log(JSON.stringify(await p.evaluate(()=>__g.run?.debug?.())));await done()

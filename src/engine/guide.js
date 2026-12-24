@@ -1,3 +1,4 @@
+import { mode } from './lang.js';
 import * as THREE from '../../vendor/three.module.min.js';
 // Everything that shows the way: arrows flowing along the ground, a ring and a bouncing arrow at the target, and the round map.
 export class Guide {
@@ -27,7 +28,7 @@ export class Guide {
     const v = (x, z) => { const m = g.getTransform(), p = m.transformPoint(new DOMPoint(x, z)); return [p.x, p.y]; }, dot = on && v(end.x, end.z), north = v(me.x, me.z - 400); g.setTransform(1, 0, 0, 1, 0, 0);
     const rim = ([x, y], r) => { const dx = x - n / 2, dy = y - n / 2, l = Math.hypot(dx, dy), m = Math.min(1, r / l); return [n / 2 + dx * m, n / 2 + dy * m]; };
     if (dot) { const [x, y] = rim(dot, n * .44); g.fillStyle = '#c4242b'; g.strokeStyle = '#fff'; g.lineWidth = n / 60; g.beginPath(); g.arc(x, y, n * .045, 0, 7); g.fill(); g.stroke(); }
-    { const [x, y] = rim(north, n * .43); g.fillStyle = '#1d2433'; g.font = `700 ${n * .1}px Assistant, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N', x, y); }
+    { const [x, y] = rim(north, n * .43); g.fillStyle = '#1d2433'; g.font = `700 ${n * .1}px Assistant, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(mode() === 'he' ? 'צ' : 'N', x, y); }
     g.translate(n / 2, n * .6); g.rotate(yaw - face); g.scale(n / 190, n / 190); g.fillStyle = '#1d2433'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -9); g.lineTo(7, 8); g.lineTo(0, 4); g.lineTo(-7, 8); g.closePath(); g.stroke(); g.fill();
   }
 }

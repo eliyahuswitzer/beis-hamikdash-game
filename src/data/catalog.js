@@ -1,21 +1,27 @@
-// What the start screen offers. To add a building, role or day: write its data file, then set `ready`.
-import * as sheini from './buildings/bayis-sheini.js';
-import { olahNedavah } from './missions/yisrael-olah.js';
-import { kohenKorban } from './missions/kohen-korban.js';
-export const BUILDINGS = [
-  { id: 'mishkan', name: 'Mishkan' }, { id: 'rishon', name: 'Bayis Rishon' },
-  { id: 'sheini', name: 'Bayis Sheini', ready: true, module: sheini }, { id: 'shlishi', name: 'Bayis Shlishi' } ];
-// `enter` lists zone ids open to the role at any time. Zones with `needs` open only while the mission grants that flag.
-export const ROLES = [
-  { id: 'yisrael', name: 'Yisrael', ready: true, enter: ['har', 'cheil', 'nashim', 'yisrael'] },
-  { id: 'levi', name: 'Levi' }, { id: 'kohen', name: 'Kohen', ready: true, enter: ['har', 'cheil', 'nashim', 'yisrael', 'kohanim', 'south', 'between', 'ulam', 'gazis'] }, { id: 'gadol', name: 'Kohen Gadol' } ];
-export const DAYS = [
-  { id: 'chol', name: 'Ordinary weekday', ready: true, sun: { az: 28, el: 36 } },
-  { id: 'shabbos', name: 'Shabbos' }, { id: 'chodesh', name: 'Rosh Chodesh' }, { id: 'pesach', name: 'Erev Pesach' }, { id: 'shavuos', name: 'Shavuos' }, { id: 'rosh', name: 'Rosh Hashanah' }, { id: 'yk', name: 'Yom Kippur' }, { id: 'sukkos', name: 'Sukkos' }, { id: 'chanukah', name: 'Chanukah' } ];
-// Shown greyed out on the first screen. Take a line out once it can be played.
-export const SOON = [
-  ['More games', 'Puzzles, two throws, and thirteen bows'], ['More troublemakers', 'Pickpockets, a runaway goat, and very hungry ravens'], ['Unusual korbanos', 'Each one with the story of how we got here'],
-  ['Your own character', 'Pick how you look, and how old you are'], ['A mentor', 'He sees everything, and he has comments'], ['Blemishes', 'Look twice. Not every strange lamb is pasul'],
-];
-export const MISSIONS = [ { building: 'sheini', role: 'yisrael', day: 'chol', mission: () => olahNedavah },
-  { building: 'sheini', role: 'kohen', day: 'chol', mission: kohenKorban } ]; // called with a random seed, so a mission may differ each time
+// What the game offers, gathered from the packs in src/packs/. What a pack may hold is described in docs/architecture.md.
+import * as packs from '../packs/index.js';
+import { SOURCES } from './sources.js';
+import { ISSURIM } from './rules.js';
+import { CUES } from './cues.js';
+import { SCENES } from '../engine/scenes.js';
+import { SHOWS, PROPS } from '../engine/acts.js';
+import { GAMES } from '../games/index.js';
+export const PACKS = Object.values(packs);
+// What is still to come, greyed out until a pack brings it, and the order on the first screen.
+export const BUILDINGS = [{ id: 'mishkan', name: 'Mishkan' }, { id: 'rishon', name: 'Bayis Rishon' }, { id: 'sheini', name: 'Bayis Sheini' }, { id: 'shlishi', name: 'Bayis Shlishi' }];
+export const ROLES = [{ id: 'yisrael', name: 'Yisrael' }, { id: 'levi', name: 'Levi' }, { id: 'kohen', name: 'Kohen' }, { id: 'gadol', name: 'Kohen Gadol' }];
+export const DAYS = [{ id: 'chol', name: 'Ordinary weekday' }, { id: 'shabbos', name: 'Shabbos' }, { id: 'chodesh', name: 'Rosh Chodesh' }, { id: 'pesach', name: 'Erev Pesach' }, { id: 'shavuos', name: 'Shavuos' }, { id: 'rosh', name: 'Rosh Hashanah' }, { id: 'yk', name: 'Yom Kippur' }, { id: 'sukkos', name: 'Sukkos' }, { id: 'chanukah', name: 'Chanukah' }];
+export const MISSIONS = [], SOON = [], EFFECTS = {}, SYSTEMS = [], SCREENS = {};
+const from = {}, add = (what, to, more = {}, pack) => { for (const [k, v] of Object.entries(more)) { if (k in to) throw Error(`Two things are called "${k}" in ${what}: one in the pack "${pack}", and one in ${from[what + k] ? `the pack "${from[what + k]}"` : 'the game itself'}.`); from[what + k] = pack; to[k] = v; } };
+const put = (list, items = [], pack) => { for (const o of items) { const i = list.findIndex(q => q.id === o.id); if (i < 0) list.push(o); else if (list[i].ready) throw Error(`Two packs bring "${o.id}": "${list[i].pack}" and "${pack}".`); else list[i] = o; o.pack = pack; } };
+for (const p of PACKS) {
+  put(BUILDINGS, p.buildings, p.id); put(ROLES, p.roles, p.id); put(DAYS, p.days, p.id); MISSIONS.push(...(p.missions || [])); SOON.push(...(p.soon || [])); SYSTEMS.push(...(p.systems || [])); GAMES.push(...(p.games || []));
+  for (const [what, to] of [['sources', SOURCES], ['issurim', ISSURIM], ['cues', CUES], ['scenes', SCENES], ['shows', SHOWS], ['props', PROPS], ['effects', EFFECTS], ['screens', SCREENS]]) add(what, to, p[what], p.id);
+}
+{ const seen = new Set(); for (const m of MISSIONS) { if (seen.has(m.id)) throw Error(`Two missions are called "${m.id}".`); seen.add(m.id); } }
+const fits = (want, id) => want === '*' || want === id || (Array.isArray(want) && want.includes(id));
+// The missions for what the player chose. `make` gives one of them its data, and remembers how, so that it can be saved.
+export const missionsFor = c => MISSIONS.filter(m => fits(m.building, c.building.id) && fits(m.role, c.role.id) && fits(m.day, c.day.id));
+export const make = (id, seed, opts) => { const m = MISSIONS.find(q => q.id === id); return m && { ...m.make(seed, opts), from: { id, seed, opts } }; };
+// A walk without a mission, for a building, role or day that has none yet.
+export const walk = c => ({ id: 'walk', free: true, title: c.building.name, steps: [], intro: '', from: { id: 'walk' } });

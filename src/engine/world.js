@@ -20,6 +20,12 @@ export function makeSky(day) {
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(2400, 32, 20), mat); mesh.frustumCulled = false; mesh.renderOrder = -1;
   return { mesh, dir, mat };
 }
+// Plain desert, for a building that isn't in Yerushalayim: flat around the building, with low dunes further off and hills behind them.
+export function makeSand() {
+  const g = new THREE.Group(), geo = new THREE.PlaneGeometry(4200, 4200, 160, 160).rotateX(-Math.PI / 2), p = geo.attributes.position, col = [], c = new THREE.Color(), a = new THREE.Color('#cbb083'), b = new THREE.Color('#a98a5d');
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = Math.hypot(x, z), far = THREE.MathUtils.smoothstep(d, 260, 900), hill = THREE.MathUtils.smoothstep(d, 1000, 1900); const n = Math.sin(x * .013 + 1.3 * Math.sin(z * .006)) * .5 + Math.sin(z * .017 + x * .004) * .3 + Math.sin((x + z) * .031) * .2; p.setY(i, -.35 + far * n * 9 + hill * (90 + 70 * Math.sin(x * .0031 + 2) * Math.cos(z * .0027))); c.copy(a).lerp(b, Math.min(1, .25 + n * .25 + hill * .6)); col.push(c.r, c.g, c.b); }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.computeVertexNormals(); const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })); m.receiveShadow = true; g.add(m); return g;
+}
 export function makeLand(plan, mats) {
   const g = new THREE.Group(); let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const cx = -37, cz = 135; // middle of Har Habayis

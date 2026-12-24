@@ -1,5 +1,5 @@
 // node mv.mjs tag [phone]: walking, running, the speed keys, jumping and crouching
-import {open} from './play.mjs';const [tag,ph]=process.argv.slice(2),{b,p}=await open(ph?390:900,ph?780:560,!!ph);await p.click('text=Go up');await p.click('button:text-is("Begin")');
+import {open} from './play.mjs';const [tag,ph]=process.argv.slice(2),{b,p}=await open(ph?390:900,ph?780:560,!!ph);await p.click('#sheet .go');await p.click('button:text-is("Begin")');
 const go=(keys,s)=>p.evaluate(({keys,s})=>{const G=__game;G.ctl.keys.clear();keys.forEach(k=>G.ctl.keys.add(k));const a=[G.me.x,G.me.z];let up=0;for(let i=0;i<s*60;i++){G.step(1/60);G.camera();up=Math.max(up,G.me.up)}G.render();G.ctl.keys.clear();return {far:+(Math.hypot(G.me.x-a[0],G.me.z-a[1])/s).toFixed(1),up:+up.toFixed(2),low:+G.me.low.toFixed(2)}},{keys,s}),pic=n=>p.screenshot({path:`/tmp/${tag}-${n}.jpg`,type:'jpeg',quality:82});
 await p.evaluate(()=>{Object.assign(__game.me,{x:60,z:200,y:0});__game.ctl.yaw=0});console.log('walk',await go(['KeyW'],1));console.log('run',await go(['KeyW','Shift'],1));
 if(ph){await p.tap('#jump');}else await p.keyboard.press('Space');console.log('jump',await go(['KeyW','Shift'],.3));await pic('jump');console.log('land',await go([],1));

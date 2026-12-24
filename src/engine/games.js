@@ -12,8 +12,8 @@ export class Games {
     addEventListener('keyup', e => { const b = this.keys.get(e.code); if (b) { b.up(); if (this.on) e.stopImmediatePropagation(); } }, true); addEventListener('blur', () => { for (const b of this.keys.values()) b.up(); });
   }
   best(id) { return save.games()[id] || null; }
-  play(game, seed = Math.random() * 1e9 | 0) {
-    this.stop(); Object.assign(this, { on: true, now: game, seed, free: true, kit: false }); this.place(game); this.dress(); document.body.classList.add('gaming'); this.ui.banner(game.name, game.goal || ''); this.run = game.start(this.api(seed)) || {}; return this.run;
+  play(game, seed = Math.random() * 1e9 | 0, inside) { // inside: a step of a mission is waiting for its result
+    this.stop(); Object.assign(this, { on: true, now: game, seed, free: true, kit: false, inside }); if (!inside) this.place(game); this.dress(); document.body.classList.add('gaming'); this.ui.banner(game.name, game.goal || ''); this.run = game.start(this.api(seed)) || {}; return this.run;
   }
   stop() {
     if (!this.on) return; const r = this.run; this.on = false; this.run = null; try { r?.end?.(); } catch (e) { console.error(e); }
@@ -63,6 +63,7 @@ export class Games {
   }
   // r: {medal: 'gold' | 'silver' | 'bronze' | null, title, lines: [], src: [[text, address]], score, lower: true when a smaller score is better, show: the score as text, next: {text, go}}
   finish(r) {
+    if (this.inside) { const done = this.inside, part = r.part ?? { gold: 1, silver: .8, bronze: .6 }[r.medal] ?? 0; this.inside = null; this.stop(); return done({ ...r, part }); }
     const g = this.now, was = this.best(g.id), better = r.score != null && (was?.score == null || (r.lower ? r.score < was.score : r.score > was.score)), up = RANK.indexOf(r.medal || '') - RANK.indexOf(was?.medal || ''), xp = up > 0 ? XP[r.medal] - (XP[was?.medal] || 0) : 0, seed = this.seed;
     save.setGame(g.id, { medal: up > 0 ? r.medal : was?.medal || '', score: better ? r.score : was?.score ?? null, show: better ? r.show ?? String(r.score) : was?.show ?? '' }); const rank = xp ? this.gain(xp) : ''; this.free = true; this.cam = this.cam || null; this.over = true; this.run = { end: this.run?.end };
     this.ui.gameOver({ ...r, name: g.name, better: better && was?.score != null, best: this.best(g.id).show, xp, rank, again: () => this.play(g), same: () => this.play(g, seed), list: () => { this.stop(); this.list(); }, home: () => { this.stop(); this.home(); } });

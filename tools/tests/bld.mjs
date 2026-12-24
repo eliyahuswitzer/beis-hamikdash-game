@@ -1,0 +1,5 @@
+import {open,shot} from './play.mjs';const ph=process.argv[3]==='phone';const {b,p}=await open(ph?390:1200,ph?780:720,ph);const B=process.argv[2];
+await p.click(`#sheet button:text-is("${B}")`);await p.waitForTimeout(1500);await shot(p,'bld-home');await p.click('#sheet .go');await p.waitForTimeout(400);console.log(await p.innerText('#sheet'));await shot(p,'bld-menu');
+await p.click('#sheet button:has-text("Just walk around")',{timeout:900}).catch(()=>{});await p.waitForTimeout(500);await p.evaluate(()=>{for(let i=0;i<40;i++){__game.step(1/60);__game.camera()}});await shot(p,'bld-walk');console.log(await p.evaluate(()=>[__game.w.zone,__game.me.x,__game.me.y,__game.me.z]));
+await p.evaluate(()=>{__game.ctl.keys.add('KeyW');for(let i=0;i<300;i++){__game.step(1/60);__game.camera()}__game.ctl.keys.clear()});await shot(p,'bld-walk2');
+await p.evaluate(()=>__game.day.on.home());await p.waitForTimeout(300);await p.click('#sheet button:text-is("Bayis Sheini")');await p.waitForTimeout(1500);await shot(p,'bld-back');await b.close();process.exit()

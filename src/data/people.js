@@ -52,3 +52,8 @@ export const GEO = [
     f: { text: 'He does dishes? In ten years he has not told us that he can do dishes. Keep him until after Yom Tov.', link: 'You are connected by a brother-in-law, and now he is yours.' } },
 ];
 export const NO_GOSSIP = { id: 'geo-gossip', opt: 'I heard a story about somebody there…', text: 'He holds up his hand. “Stories about people, no. Relatives, yes. Who do you know?”' };
+// Ways to end a talk politely, each with the answer to it. `work`: in the middle of an avodah, on the way back to it. No jokes about the avodah itself.
+export const BYE = {
+  free: [['I have to run. All the best!', 'Run in good health! But not here, please.'], ['It was good to meet you. Shalom!', 'Shalom, shalom! Send regards to whoever we have in common.'], ['Somebody is waiting for me. Be well!', 'Somebody is waiting for me, too. Since yesterday. Be well!'], ['I will let you go. All the best!', 'You are letting me go? I was being polite! All the best!']],
+  work: [['Let us get back to the korban', 'Of course. That is why we came.'], ['We will finish this another time', 'We will. My aunt has plenty more cousins.']],
+};

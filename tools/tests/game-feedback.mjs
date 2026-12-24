@@ -1,0 +1,8 @@
+// node game-feedback.mjs tag phone|desk game : pictures of a right answer, a wrong one, and a step up in speed
+import {boot} from './game-boot.mjs';const [tag,ph,game='shortcut-gang']=process.argv.slice(2),{p,step,snap,b}=await boot(game,tag,ph,7);await step(.2);await p.click('#sheet [data-key="1"]');
+const hit=ok=>p.evaluate(async ok=>{const d0=()=>__g.run.debug();for(let i=0;i<2000&&!(d0().need||d0().here);i++){__game.step(1/60);await 0;if(i%60===0)await new Promise(r=>setTimeout(r,1))}const d=d0(),want=d.need?d.need[0]:d.bad[0]||'ok',all=[...document.querySelectorAll('#pads button')].map(b=>b.dataset.id);const id=ok?want:all.find(x=>x!==want&&!(d.bad||[]).includes(x));__key(id,1);__key(id,0)},ok);
+// The marks last less than a second, and a picture takes longer here, so time stands still for the pictures.
+const still=v=>p.evaluate(v=>{window.__st??=window.setTimeout;window.setTimeout=v?((f,ms,...a)=>ms>=300&&ms<2500?0:__st(f,ms,...a)):__st;document.getElementById('__s')?.remove();if(v){const s=document.createElement('style');s.id='__s';s.textContent='*{animation-play-state:paused!important;animation-delay:-.45s!important}';document.head.append(s)}},v);
+const tidy=()=>p.evaluate(()=>{document.querySelectorAll('.g-float,.g-up').forEach(e=>e.remove());document.querySelectorAll('.yes,.no,.should').forEach(e=>e.classList.remove('yes','no','should'))});
+await still(1);await hit(1);await snap('yes');await tidy();await step(1);await hit(0);await snap('no');await tidy();await step(1);
+for(let i=0;i<40;i++){if(await p.evaluate(()=>!!document.querySelector('.g-up')))break;await hit(1);await step(.05)}await p.waitForTimeout(300);await snap('up');await b.close();process.exit()

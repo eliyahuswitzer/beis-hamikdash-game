@@ -8,7 +8,7 @@ const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness
 const lathe = (p, m, n = 24) => { const q = new THREE.Mesh(new THREE.LatheGeometry(p.map(a => new THREE.Vector2(...a)), n), m); q.castShadow = true; return q; }, mesh = (g, m, x = 0, y = 0, z = 0) => { const q = new THREE.Mesh(g, m); q.position.set(x, y, z); q.castShadow = true; return q; };
 const WATER = '#cfeaf2', WINE = '#6d1026', BLOOD = '#8e1410';
 // Things to hold or to put down. Each is built once and reused.
-const PROPS = {
+export const PROPS = {
   mug: () => lathe([[0, 0], [.15, 0], [.2, .1], [.2, .4], [.17, .4], [.16, .1], [0, .06]], std('#a4623c', { roughness: .9 })),
   cup: () => lathe([[0, 0], [.13, 0], [.05, .06], [.05, .2], [.2, .34], [.24, .62], [.21, .6], [.16, .36], [0, .3]], metal('#ffc04a')),
   pan: () => { const g = new THREE.Group(), m = metal('#e4e6ea', .3); g.add(mesh(new THREE.BoxGeometry(.7, .05, .6), m), mesh(new THREE.BoxGeometry(.7, .2, .05), m, 0, .1, .3), mesh(new THREE.BoxGeometry(.7, .2, .05), m, 0, .1, -.3), mesh(new THREE.BoxGeometry(.05, .2, .6), m, -.35, .1, 0), mesh(new THREE.CylinderGeometry(.035, .035, 1.1, 8).rotateZ(Math.PI / 2), m, -.85, .1, 0)); const c = coals(9, .26); c.position.y = .1; c.visible = false; g.add(c); g.userData.fill = c; return g; },

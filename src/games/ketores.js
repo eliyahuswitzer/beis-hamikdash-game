@@ -1,5 +1,6 @@
 // The chafinah of Yom Kippur: the Kohen Gadol pours the ketores from the spoon back into his own hands, alone, and spills nothing.
 // The game is the lesson before Yom Kippur, when the elders of the kehunah took him up to Beis Avtinas to teach him this (Yoma 19a).
+import { T } from '../engine/lang.js';
 import { clamp, ease, sefaria, el, looks, pads as makePads } from './kit.js';
 const YK = 'Mishneh_Torah%2C_Service_on_the_Day_of_Atonement';
 export const SRC = {
@@ -17,7 +18,7 @@ export const PARTS = [
 ];
 const PASS = .72, GOLD = 88, SILVER = 72, BRONZE = 50, N = 300; // how much must be left to pass a part in the lesson, the marks of the whole, and how many grains are drawn for full hands
 export default {
-  id: 'ketores', name: 'The hardest avodah', what: 'The ketores of Yom Kippur, from the spoon back into your own two hands. Very difficult', kind: 'skill', role: 'kohen',
+  id: 'ketores', music: 'hands', name: 'The hardest avodah', what: 'The ketores of Yom Kippur, from the spoon back into your own two hands. Very difficult', kind: 'skill', role: 'kohen',
   start(api) {
     const page = el('canvas', 'g-page'), c = page.getContext('2d'), r = api.rand; looks(api); api.layer.append(page); api.walk(false); api.light(20);
     let W, H, q = 1, S, X, Y, whole = false, part = -1, stage = 'wait', t = 0, idle = 0, amt = 0, fines = 0, tries = 0, note = '', pads = null, lost = {}, s = {}, fall = [], floor = [];
@@ -74,7 +75,7 @@ export default {
       api.finish({ medal, title: medal === 'gold' ? 'Full hands, from beginning to end' : medal ? 'Most of it stayed in your hands' : 'Your hands are learning', lines: [`${n} out of 100 reached the coals.`, ...(where ? [`You lost the most at “${where}”.`] : []), medal === 'gold' ? 'He did this once a year, fasting, after a night without sleep.' : medal ? 'This was only a lesson, so nothing is lost. The elder is already filling the vessel again.' : 'That is why they taught it to him before Yom Kippur, and not on it.'], src: Object.values(SRC), score: n, show: `${n} out of 100` });
     }
     // ---- drawing: the player looks down at his own hands
-    function size() { W = innerWidth; H = innerHeight; q = Math.min(devicePixelRatio || 1, 2); page.width = W * q; page.height = H * q; const low = H < 500 ? 60 : 150, top = W < 760 ? 120 : 40; S = Math.min(W * (W < 760 ? 1.12 : .9), (H - top - low) * 1.12); X = W / 2 - S / 2; Y = top + (H - top - low - S) / 2; }
+    function size() { W = innerWidth; H = innerHeight; q = Math.min(devicePixelRatio || 1, 2); page.width = W * q; page.height = H * q; const low = H < 500 ? 60 : 150, top = W < 760 && H > W ? 180 : 40; S = Math.min(W * (W < 760 ? 1.12 : .9), (H - top - low) * 1.12); X = W / 2 - S / 2; Y = top + (H - top - low - S) / 2; }
     const spoonY = () => id() === 'draw' ? .33 + .2 * ease(s.slide) : .53;
     const at = (x, y) => [X + x * S, Y + y * S];
     function disc(x, y, a, b, fill, turn = 0) { c.fillStyle = fill; c.beginPath(); c.ellipse(...at(x, y), a * S, b * S, turn, 0, 7); c.fill(); }
@@ -101,7 +102,7 @@ export default {
     }
     function puff(x, y, k, now) { for (let i = 0; i < 16; i++) { const f = (now * .16 + i / 16) % 1, [u, v] = at(x + Math.sin(i * 3 + now * .7) * .03 * (1 + f * 3), y - f * .34 * (1 + k)), a = S * (.03 + f * .16 * (1 + k * 2)); const g = c.createRadialGradient(u, v, 0, u, v, a); g.addColorStop(0, `rgba(238,234,226,${.3 * k ** .5 * (1 - f)})`); g.addColorStop(1, 'rgba(238,234,226,0)'); c.fillStyle = g; c.fillRect(u - a, v - a, a * 2, a * 2); } }
     // In the lesson a scale shows how level each hand is. When all of it is done at once there is none.
-    function scale(x, y, v, band, name) { if (whole) return; const w = .2, [u, z] = at(x, y); c.fillStyle = '#0006'; c.beginPath(); c.roundRect(u - w * S / 2, z, w * S, 12, 6); c.fill(); c.fillStyle = '#7fc796'; c.beginPath(); c.roundRect(u + band[0] * w * S / 2, z, (band[1] - band[0]) * w * S / 2, 12, 6); c.fill(); c.fillStyle = '#fff'; c.fillRect(u + clamp(v, -1, 1) * w * S / 2 - 3, z - 5, 6, 22); if (name) { c.font = '600 15px Assistant, sans-serif'; c.textAlign = 'center'; c.fillText(name, u, z - 12); } }
+    function scale(x, y, v, band, name) { if (whole) return; const w = .2, [u, z] = at(x, y); c.fillStyle = '#0006'; c.beginPath(); c.roundRect(u - w * S / 2, z, w * S, 12, 6); c.fill(); c.fillStyle = '#7fc796'; c.beginPath(); c.roundRect(u + band[0] * w * S / 2, z, (band[1] - band[0]) * w * S / 2, 12, 6); c.fill(); c.fillStyle = '#fff'; c.fillRect(u + clamp(v, -1, 1) * w * S / 2 - 3, z - 5, 6, 22); if (name) { c.font = '600 15px Assistant, sans-serif'; c.textAlign = 'center'; c.fillText(T(name), u, z - 12); } }
     function paint() {
       const now = performance.now() / 1000, k = id(), p = s; c.setTransform(q, 0, 0, q, 0, 0); c.fillStyle = '#3a322b'; c.fillRect(0, 0, W, H); const b = S * .3; for (let y = -1; y * b < H + b; y++) for (let x = -1; x * b < W + b; x++) { const h = Math.abs(Math.sin(x * 12.9 + y * 78.2) * 43758.5) % 1; c.fillStyle = `rgb(${92 + h * 20},${80 + h * 18},${66 + h * 15})`; c.fillRect(x * b + (y & 1 ? b / 2 : 0) + 1.5, y * b + 1.5, b - 3, b - 3); }
       { const g = c.createRadialGradient(W / 2, Y + S * .45, S * .1, W / 2, Y + S * .45, Math.max(W, H) * .72); g.addColorStop(0, 'rgba(255,205,130,.2)'); g.addColorStop(.5, 'rgba(40,24,12,.12)'); g.addColorStop(1, 'rgba(12,8,6,.78)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
@@ -113,7 +114,7 @@ export default {
       if (k === 'turn') { pan(.5, .1, 1, { long: .1 }); hand(.432, .6, -1, { curl: .5 }); hand(.568, .6, 1, { curl: .5 }); dust(.5, .575, .1, p.into); if (p.run > 0) for (let i = 0; i < p.run * 90; i++) { const f = r(); disc(.5 + (r() - .5) * .1 * (.5 + p.run), .47 + f * .1, .003, .003, grains[i][3]); } spoon(.5, .43 - p.tip * .02, p.left, { long: .5 - p.tip * .1, tip: p.tip }); scale(.5, .97, clamp(p.run / .48, 0, 1) * 2 - 1, [-1, 0], 'How fast it runs'); }
       if (k === 'heap') { pan(.5, .36, 1, { heap: p.far, long: .1 }); const y = .36 - p.sway * .13 + .1; hand(.432 - p.open * .03, y + .04, -1, { curl: .5 - p.open * .4 }); hand(.568 + p.open * .03, y + .04, 1, { curl: .5 - p.open * .4 }); dust(.5, y + .005, .1, p.left); puff(.5, .3, p.far * .5, now); if (!whole) { c.strokeStyle = '#7fc796'; c.lineWidth = 4; c.beginPath(); c.ellipse(...at(.5, .36), .18 * S, .16 * S, 0, Math.PI * 1.12, Math.PI * 1.88); c.stroke(); } }
       if (k === 'smoke') { const back = p.steps * .03; pan(.5, .33 - back, 1, { heap: amt, long: .1 }); hand(.36, .8, -1, { curl: .2 }); hand(.64, .8, 1, { curl: .2 }); puff(.5, .28 - back, .5 + p.fill, now); c.fillStyle = `rgba(226,221,211,${.86 * p.fill ** 1.5})`; c.fillRect(0, 0, W, H); }
-      for (const g of fall) disc(g.x, g.y - Math.sin(g.t / .35 * Math.PI) * .02, g.g[2] * .0036, g.g[2] * .0036, g.g[3]); if (note && stage !== 'wait' && part >= 0) { c.font = '700 20px Assistant, sans-serif'; c.textAlign = 'center'; c.fillStyle = '#1d2433d0'; const w = c.measureText(note).width + 30, y = Math.max(Y + S * .02, W < 760 ? 172 : 90); c.beginPath(); c.roundRect(W / 2 - w / 2, y - 24, w, 36, 18); c.fill(); c.fillStyle = '#fff'; c.fillText(note, W / 2, y + 1); }
+      for (const g of fall) disc(g.x, g.y - Math.sin(g.t / .35 * Math.PI) * .02, g.g[2] * .0036, g.g[2] * .0036, g.g[3]); if (note && stage !== 'wait' && part >= 0) { c.font = '700 20px Assistant, sans-serif'; c.textAlign = 'center'; c.fillStyle = '#1d2433d0'; const w = c.measureText(T(note)).width + 30, y = Math.max(Y + S * .02, W < 760 ? 172 : 90); c.beginPath(); c.roundRect(W / 2 - w / 2, y - 24, w, 36, 18); c.fill(); c.fillStyle = '#fff'; c.fillText(T(note), W / 2, y + 1); }
     }
     size(); paint(); intro();
     return { tick, debug: () => ({ id: id(), stage, s, amt, t, fines, kept: kept(), lost }) };

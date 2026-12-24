@@ -1,7 +1,6 @@
-import { kohenKorban } from '../data/missions/kohen-korban.js';
-import { JOBS, LOTS, avodah } from '../data/missions/avodos.js';
+import { JOBS, LOTS } from '../data/missions/avodos.js';
 import { RANKS, TASKS, LOST, LEAD, THUMB, NOTE, rank, opened, needs } from '../data/adventure.js';
-import { SRC } from '../data/goral.js';
+import { SRC, COMPLAINTS, SORRY } from '../data/goral.js';
 import { NEW, save } from './save.js';
 // What the kohen does today: a Yisrael's korban, or an avodah that he wins in the goral. It also keeps the adventure's experience.
 // `on` gives {play(def), goral(opts), home(), hub(sheet), rand()}.
@@ -17,35 +16,39 @@ export class Day {
       text: () => save.toText(this.a), load: t => { const d = save.fromText(t); if (!d) return false; this.a = d.adventure; this.keep(); if (Object.keys(d.prefs).length) save.setPrefs(d.prefs); return true; }, fresh: () => { this.a = NEW(); this.keep(); }, again: () => this.hub(), back: () => { this.adventure = false; this.on.home(); } });
   }
   go(t) {
-    this.task = t; if (t.types) return this.on.play(kohenKorban(this.on.rand(), t.types[Math.floor(Math.random() * t.types.length)])); if (t.id === 'lead') return this.lead();
+    this.task = t; if (t.types) return this.on.play(this.on.make(`korban-${t.types[Math.floor(Math.random() * t.types.length)]}`, this.on.rand())); if (t.id === 'lead') return this.lead();
     const open = opened(this.a.xp); this.lots = LOTS.filter(l => open.has(l.id)); this.lot();
   }
-  // ---- free play
-  menu() {
-    this.on.rest(); this.adventure = false; const avodos = [['deshen', 'ketores', 'toFire', 'menorah', 'ash'], ['shechitah', 'dam', 'head', 'soles', 'chavitin', 'wine']].flat();
-    this.ui.menu({ title: 'What do you want to do today?', list: [
-      { text: "Bring a Yisrael's korban", what: 'He tells you which one it is, and you have the right thing in mind', go: () => { this.task = null; this.on.play(kohenKorban(this.on.rand())); } },
-      { text: 'Join the morning goralos', what: 'Put out your fingers, and win an avodah of the daily tamid', go: () => { this.task = { id: 'morning' }; this.lots = [...LOTS]; this.lot(); } },
-      { text: 'Run the goral as the memuneh', what: 'Work out who won', go: () => { this.task = { id: 'lead' }; this.lead(); } }],
-      more: 'Or do an avodah without playing the goral', jobs: avodos.map(id => ({ text: JOBS[id].name, go: () => { this.task = { id: 'job', job: id }; this.on.play(avodah(id, this.on.rand())); } })), back: () => this.on.home() });
+  // ---- free play: everything that the building, role and day offer. The packs decide what is in it.
+  pick() {
+    this.on.rest(); this.adventure = false; const all = this.on.missions(), groups = new Map(), play = m => { this.task = null; this.on.play(this.on.make(m.id, this.on.rand()), true); }; if (!all.length) return this.on.walk();
+    for (const m of all) { const g = m.group || ''; if (!groups.has(g)) groups.set(g, []); groups.get(g).push({ text: m.name, what: m.what, done: this.on.done(m.key || m.id), go: () => play(m) }); }
+    if (this.on.served()) groups.set('The goralos', [{ text: 'Join the morning goralos', what: 'Put out your fingers, and win an avodah of the daily tamid', go: () => this.first() }, { text: 'Run the goral as the memuneh', what: 'Work out who won', go: () => { this.task = { id: 'lead' }; this.lead(); } }]);
+    this.ui.menu({ title: this.on.title() || 'What do you want to do today?', groups: [...groups].map(([name, items]) => ({ name, items })), back: () => this.on.home(),
+      top: [...(all.length > 1 ? [{ text: 'Surprise me', what: 'One of these, and you find out on the way', go: () => play(all[Math.floor(Math.random() * all.length)]) }] : []), { text: 'Just walk around', what: 'No task and no arrows. Go where you like', go: () => this.on.walk() }] });
   }
   // The first goral of the morning, for a game that leads into it.
   first() { this.adventure = false; this.task = { id: 'morning' }; this.lots = [...LOTS]; this.lot(); }
   // ---- the goral
   lot() {
     const l = this.lots.shift(); if (!l) return this.over(); if (l.id === 'lot3' && this.adventure && this.a.ketores) return this.ui.ask('The third goral is for the ketores', '“Whoever has never offered it, come and take part.” You have already done it once, so you leave this one to the others.', [{ text: 'Go on', go: () => this.lot() }], null, l.src);
-    this.on.goral({ lot: l, done: r => { const job = l.jobs[r.place]; if (r.fined) this.gain(THUMB); if (job) { const j = JOBS[job]; this.ui.ask('You won!', `The count of ${r.total} ${r.place ? `ended with ${r.name}, and you stand ${ORDER[r.place]} after him. So you get job ${r.place + 1} of the thirteen` : 'ended with you'}: ${j.name[0].toLowerCase()}${j.name.slice(1)}.`, [{ text: 'Go and do it', go: () => this.on.play(avodah(job, this.on.rand())) }], null, l.src); return; }
-      const more = this.lots[0], xp = this.adventure ? ` You gain ${LOST} experience for taking part.` : ''; if (this.adventure) this.gain(LOST);
-      this.ui.ask(`${r.name} won`, `${l.jobs.length > 1 ? 'The jobs went to him and to the twelve after him, and they did not reach you.' : `He gets ${JOBS[l.jobs[0]].name[0].toLowerCase()}${JOBS[l.jobs[0]].name.slice(1)}.`}${xp}`, [...(more ? [{ text: `Stay for ${more.name.toLowerCase()}`, go: () => this.lot() }] : []), { text: this.adventure ? 'Come back tomorrow' : 'Draw again from the first goral', go: () => { if (this.adventure) this.over(); else { this.lots = [...LOTS]; this.lot(); } } }, ...(this.adventure ? [] : [{ text: 'Go back to the start', esc: true, go: () => this.on.home() }])], null, SRC.how); } });
+    this.on.goral({ lot: l, done: r => { const job = l.jobs[r.place]; if (r.fined) this.gain(THUMB); if (job) { const j = JOBS[job]; this.ui.ask('You won!', `The count of ${r.total} ${r.place ? `ended with ${r.name}, and you stand ${ORDER[r.place]} after him. So you get job ${r.place + 1} of the thirteen` : 'ended with you'}: ${j.name[0].toLowerCase()}${j.name.slice(1)}.`, [{ text: 'Go and do it', go: () => this.on.play(this.on.make(`avodah-${job}`, this.on.rand())) }], null, l.src); return; }
+      const more = this.lots[0], xp = this.adventure ? ` You gain ${LOST} experience for taking part.` : ''; if (this.adventure) this.gain(LOST); let tries = 0;
+      const panel = (title, text, sorry) => { const c = COMPLAINTS[Math.min(tries, COMPLAINTS.length - 1)]; this.ui.ask(title, text, [...(sorry ? [{ text: SORRY.ask, go: () => this.sorry(r, tries, panel) }] : []), ...ways(), ...(sorry !== false && this.ui.on.allowed() ? [{ text: c.ask, mark: [c.ask], go: () => { tries++; const lost = -this.pay(-c.cost); this.on.recount(c.says, () => panel(`Still ${r.name}`, `${c.after}${lost ? ` You accused him for nothing, and it costs you ${lost} experience.` : ' You accused him for nothing.'}`, true)); } }] : [])], null, SRC.how); };
+      const ways = () => [...(more ? [{ text: `Stay for ${more.name.toLowerCase()}`, go: () => this.lot() }] : []), { text: this.adventure ? 'Come back tomorrow' : 'Draw again from the first goral', go: () => { if (this.adventure) this.over(); else { this.lots = [...LOTS]; this.lot(); } } }, ...(this.adventure ? [] : [{ text: 'Main menu', esc: true, go: () => this.on.home() }])];
+      panel(`${r.name} won`, `${l.jobs.length > 1 ? 'The jobs went to him and to the twelve after him, and they did not reach you.' : `He gets ${JOBS[l.jobs[0]].name[0].toLowerCase()}${JOBS[l.jobs[0]].name.slice(1)}.`}${xp}`); } });
   }
   lead() {
-    this.on.goral({ lot: LOTS[0], lead: true, done: r => { const xp = r.right ? LEAD : LOST, up = this.adventure && this.gain(xp); this.ui.ask(r.right ? 'You counted correctly' : `The count ended with ${r.name}`, `${r.right ? `${r.name} wins the terumas hadeshen.` : 'You go around over the fingers, so a man who puts out two is counted twice.'}${this.adventure ? ` You gain ${xp} experience.${up ? ` You are now: ${up}.` : ''}` : ''}`, [{ text: 'Run another goral', go: () => this.lead() }, { text: this.adventure ? 'Finish the day' : 'Go back to the start', esc: true, go: () => this.adventure ? this.over() : this.on.home() }], null, SRC.officer); } });
+    this.on.goral({ lot: LOTS[0], lead: true, done: r => { const xp = r.right ? LEAD : LOST, up = this.adventure && this.gain(xp); this.ui.ask(r.right ? 'You counted correctly' : `The count ended with ${r.name}`, `${r.right ? `${r.name} wins the terumas hadeshen.` : 'You go around over the fingers, so a man who puts out two is counted twice.'}${this.adventure ? ` You gain ${xp} experience.${up ? ` You are now: ${up}.` : ''}` : ''}`, [{ text: 'Run another goral', go: () => this.lead() }, { text: this.adventure ? 'Finish the day' : 'Main menu', esc: true, go: () => this.adventure ? this.over() : this.on.home() }], null, SRC.officer); } });
   }
+  // Changes the experience by n, and returns what really changed, because a rank is never lost.
+  pay(n) { const was = this.a.xp; this.gain(n); return this.a.xp - was; }
+  sorry(r, tries, panel) { const got = this.pay(SORRY.gain); this.on.sorry(SORRY, () => panel('Well said', `${tries > 1 ? `After ${tries} complaints, that took courage.` : 'You said it at once, and you meant it.'} You gain ${got} experience for kindness.`, false)); }
   over() { if (!this.adventure) return this.on.home(); this.a.day++; this.keep(); this.hub(); }
   gain(n) { const was = rank(this.a.xp); this.a.xp = Math.max(RANKS[was].xp, this.a.xp + n); this.keep(); const now = rank(this.a.xp); return now > was ? RANKS[now].name : ''; } // a rank is never lost
   // ---- after a mission: what the last page adds
   finished(m) {
-    if (!this.adventure) return { again: this.task?.id === 'morning' ? 'Go to the goralos again' : this.task?.job ? 'Do it again' : 'Bring another korban', go: () => { const t = this.task; if (t?.id === 'morning') { this.lots = [...LOTS]; this.lot(); } else if (t?.job) this.on.play(avodah(t.job, this.on.rand())); else this.on.play(kohenKorban(this.on.rand())); }, menu: () => this.menu() };
+    if (!this.adventure) { const f = m.def.from, q = this.on.missions().find(o => o.id === f?.id); return { again: this.task?.id === 'morning' ? 'Go to the goralos again' : q?.again || 'Do it again', go: () => this.task?.id === 'morning' ? this.first() : f ? this.on.play(this.on.make(f.id, this.on.rand(), f.opts), true) : this.pick(), menu: () => this.pick() }; }
     if (m.paid && m.score > m.paid.xp) { m.paid.up = this.gain(m.score - m.paid.xp); m.paid.xp = m.score; } if (!m.paid) { m.paid = { xp: Math.max(0, m.score) }; m.paid.up = this.gain(m.paid.xp); this.a.done[m.def.id] = (this.a.done[m.def.id] || 0) + 1; if (m.def.id === 'ketores') this.a.ketores = true; this.a.day++; this.keep(); }
     const r = rank(this.a.xp), next = RANKS[r + 1]; return { lines: [`You gain ${m.paid.xp} experience.${next ? ` ${next.xp - this.a.xp} more to reach: ${next.name}.` : ''}`], up: m.paid.up, again: 'Start the next day', go: () => this.hub() };
   }

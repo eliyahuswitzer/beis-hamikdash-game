@@ -3,7 +3,7 @@ const [tag,role,mode='allow',ph]=process.argv.slice(2),{open}=await import('./pl
 const shot=async n=>{await p.evaluate(()=>{__game.step(.016);for(let i=0;i<60;i++)__game.camera();__game.render()});await p.screenshot({path:`/tmp/${tag}-${n}.jpg`,type:'jpeg',quality:80})},txt=async()=>(await p.evaluate(()=>{const s=document.getElementById('sheet');return s.hidden?'':s.innerText})).replace(/\n+/g,' / '),step=n=>p.evaluate(n=>{for(let i=0;i<n;i++)__game.step(1/60)},n);
 if(role==='kohen')await p.click('#sheet button:text-is("Kohen")');
 if(mode==='block'){await p.click('#sheet button:has-text("Preferences")');await p.click('text=Do not allow them');console.log(await p.evaluate(()=>localStorage.getItem('beis-hamikdash-prefs')));await p.click('#sheet .go').catch(()=>{});}
-await p.click('text=Go up');if(await p.isVisible('.big'))await p.click('.big');await p.click('button:text-is("Begin")');
+await p.click('#sheet .go');if(await p.isVisible('.big'))await p.click('.big');await p.click('button:text-is("Begin")');
 const go=(x,z)=>p.evaluate(([x,z])=>{const G=__game;Object.assign(G.me,{x,z,y:G.floor(x,z,1e5),eyeY:G.floor(x,z,1e5)});G.step(.016)},[x,z]);
 const seen={};const Z={har:[60,250],cheil:[155,60],nashim:[70,60],yisrael:[-3,50],kohanim:[-14,40],south:[-17,100],seals:null,top:null};
 const S=await p.evaluate(()=>__game.plan().spots);Z.seals=[S.seals.x,S.seals.z];Z.top=[S.fireSide.x,S.fireSide.z];
