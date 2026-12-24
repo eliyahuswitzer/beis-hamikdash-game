@@ -35,6 +35,8 @@ Each recording below is CC0: its maker gave up all rights to it, so it may be us
 | crowd | Large_crowd_far_away_stereo.wav | eguobyte | https://freesound.org/s/360702/ |
 | cheer | Crowd Cheer | FoolBoyMedia | https://freesound.org/s/397434/ |
 | gasp | Gasp 1 with surprise.wav | jayfrosting | https://freesound.org/s/333412/ |
+| cry | Crying 4.wav, and the sniff below at its end | ecfike | https://freesound.org/s/154428/ |
+| sniff | Man Sniffling | SteveOShore | https://freesound.org/s/157163/ |
 | clap | clapping.mp3 | Willygoat | https://freesound.org/s/411042/ |
 | trumpets | Trumpet - sustain - E#5 (Sum_SHTrumpet_sus_F4_v3_rr1.wav) | Samulis | https://freesound.org/s/374161/ |
 | harp | Harp Whimsical Riff.wav | luckylittleraven | https://freesound.org/s/415433/ |

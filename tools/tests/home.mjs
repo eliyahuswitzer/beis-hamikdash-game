@@ -1,0 +1,1 @@
+import {open} from './play.mjs';for(const [n,w,h,t] of [['d',1280,800,0],['l',1280,680,0],['p',390,780,1]]){const {b,p}=await open(w,h,t);await p.evaluate(()=>{__game.step(.1);__game.camera();__game.render()});await p.screenshot({path:`/tmp/home-${n}.jpg`,type:'jpeg'});await b.close()}process.exit()

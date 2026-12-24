@@ -53,3 +53,9 @@ To add a day or role, add a mission file, list it in `MISSIONS`, and set `ready`
 - Walking speed, jumping and crouching are in `step` in `src/main.js`.
 - `src/audio/`: voices, effects and music. `src/audio/SOUNDS.md` has the credits and licenses.
 - Tests: `pp.mjs` people, `mv.mjs` movement, `bl.mjs` the blood, `sc.mjs` one scene, `dr.mjs` doors.
+- `src/engine/fire.js`: the flames, coals, sparks and smoke. `burn(kind)` lays something on the pile, and it shrinks as it burns.
+- `src/engine/drain.js`: the two holes at the corner of the yesod, and the see-through view of the shitin. A scene opens it with `drain(k)`.
+- Things the player uses are taken from a table first, with `show: 'take'` and `effect: 'carry:…'`.
+- `landed` in `src/main.js` decides what a jump from a height does.
+- `SOON` in `src/data/catalog.js` is the "Coming soon" list on the first screen.
+- Tests: `fi.mjs` the fire, `jump.mjs` jumping off the Mizbeach, `home.mjs` the first screen.

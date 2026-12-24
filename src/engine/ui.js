@@ -1,7 +1,7 @@
 import { SOURCES, QUESTIONS } from '../data/sources.js';
 import { FEEDBACK, feedbackLink } from '../data/feedback.js';
 import { SHITOS } from '../data/shitos.js';
-import { BUILDINGS, ROLES, DAYS } from '../data/catalog.js';
+import { BUILDINGS, ROLES, DAYS, SOON } from '../data/catalog.js';
 const $ = id => document.getElementById(id), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const STATUS = { read: 'Checked in a translation or digest', recall: 'Cited from memory, still to be checked', guess: 'A guess', rav: 'An open question' };
 const cite = id => { const s = SOURCES[id], d = el('div', 'cite'); d.append(el('p', '', s.say), el('small', s.status, `${s.ref}. ${STATUS[s.status]}.`)); return d; };
@@ -25,7 +25,8 @@ export class UI {
     s.append(el('h1', '', 'Beis Hamikdash'), el('p', 'lead', 'Walk the Bayis Sheini, follow the arrows, and do the avodah of your role.'));
     const row = (name, list, key) => { const f = el('fieldset'); f.append(el('legend', '', name)); for (const o of list) { const b = this.button(o.name, () => { this.on.pick(key, o); this.home(false, start); }); b.disabled = !o.ready; b.setAttribute('aria-pressed', String(this.on.choice()[key] === o)); f.append(b); } s.append(f); };
     row('Building', BUILDINGS, 'building'); row('Who you are', ROLES, 'role'); row('Day', DAYS, 'day');
-    s.append(el('p', 'note', 'The greyed-out choices are not built yet. Every step has its source, so look it up, and tell us what to correct.'));
+    { const f = el('fieldset', 'soon'); f.append(el('legend', '', 'Coming soon')); const w = el('div'); for (const [n, t] of SOON) { const b = this.button('', () => {}); b.disabled = true; b.append(el('b', '', n), el('span', '', t)); w.append(b); } f.append(w); s.append(f); }
+    s.append(el('p', 'note', 'The greyed-out choices are on their way. Every step has its source, so look it up, and tell us what to correct.'));
     const a = el('div', 'acts'); a.append(this.button(state ? 'Continue' : 'Go up', start, 'go'), this.button('Adventure', () => this.on.adventure()), this.button('Preferences', () => this.on.prefs()), this.button('Sources', () => this.sources())); if (FEEDBACK.url) a.append(this.button('Feedback and ideas', () => this.feedback())); s.append(a);
   }, 'home'); }
   // Free play for a kohen: what to do today.

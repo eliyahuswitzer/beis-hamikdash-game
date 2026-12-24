@@ -51,18 +51,3 @@ export function makeLand(plan, mats) {
     const l = homes.filter((_, i) => i % groups === k), pose = l.map(() => [Math.round(r() * 3) * Math.PI / 2 + (r() - .5) * .3, .85 + r() * .35]), fn = (q, e, i) => { q.position.set(e[0], e[1] + .5, e[2]); q.rotation.y = pose[i][0]; q.scale.setScalar(pose[i][1]); }; add(join(S), wall, l, fn, () => c.setHSL(.095 + r() * .02, .2 + r() * .12, .74 + r() * .16)); add(join(D), hole, l, fn, () => c.set('#ffffff')).castShadow = false; }
   return g;
 }
-// Wood fire, embers and the straight column of smoke.
-export function makeFire(spot) {
-  const g = new THREE.Group(), blob = document.createElement('canvas'); blob.width = blob.height = 64; const q = blob.getContext('2d'), k = q.createRadialGradient(32, 32, 0, 32, 32, 32); k.addColorStop(0, 'rgba(255,255,255,1)'); k.addColorStop(.4, 'rgba(255,255,255,.45)'); k.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = k; q.fillRect(0, 0, 64, 64);
-  const tex = new THREE.CanvasTexture(blob), parts = [];
-  const logs = new THREE.MeshStandardMaterial({ color: '#2b2019', roughness: 1, emissive: '#ff5a10', emissiveIntensity: .03 });
-  for (let i = 0; i < 18; i++) { const l = new THREE.Mesh(new THREE.CylinderGeometry(.4, .45, 9, 7), logs); l.rotation.set(Math.PI / 2, 0, i % 6 < 3 ? 0 : Math.PI / 2); l.position.set(spot.x + (i % 6 < 3 ? (i % 3 - 1) * 3 : 0), spot.y + .5 + Math.floor(i / 3) * .7, spot.z + (i % 6 < 3 ? 0 : (i % 3 - 1) * 3)); l.castShadow = true; g.add(l); }
-  const add = (n, kind) => { for (let i = 0; i < n; i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, fog: kind === 'smoke', blending: kind === 'fire' ? THREE.AdditiveBlending : THREE.NormalBlending })); m.userData = { kind, p: i / n, a: i * 2.4 }; parts.push(m); g.add(m); } };
-  add(34, 'fire'); add(46, 'smoke');
-  const light = new THREE.PointLight('#ff9a50', 50, 50, 1.6); light.position.set(spot.x, spot.y + 6, spot.z); g.add(light);
-  const o = { group: g, boost: 0, update(t) { for (const m of parts) { const u = m.userData;
-    if (u.kind === 'fire') { const f = (u.p + t * .75) % 1, w = 3.6 * (1 - f * .7); m.position.set(spot.x + Math.cos(u.a) * w * .8, spot.y + 3 + f * (7 + 6 * o.boost), spot.z + Math.sin(u.a) * w * .8); m.scale.setScalar((3.6 - f * 2.4) * (1 + o.boost * .5)); m.material.color.setRGB(5.5, 2.3 - f * 1.7, .34 - f * .3); m.material.opacity = Math.sin(f * Math.PI) * .55; }
-    else { const f = (u.p + t * .035) % 1; m.position.set(spot.x + Math.cos(u.a) * (1 + f * 3), spot.y + 9 + f * 190, spot.z + Math.sin(u.a) * (1 + f * 3)); m.scale.setScalar(6 + f * 15); m.material.color.setScalar(.8 + f * .15); m.material.opacity = (1 - f) * (.2 + .2 * o.boost) * Math.min(1, f * 12); } }
-    light.intensity = 45 + Math.sin(t * 11) * 9 + Math.sin(t * 17.3) * 7; } };
-  return o;
-}
