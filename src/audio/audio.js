@@ -1,6 +1,7 @@
 // All the sound of the game: effects, the air of the place, spoken lines, and thoughts. No dependencies.
 // It replaces src/engine/sound.js: start, step, water, coins, chime, song, noise and tone still work as they did.
 import { sentences, key } from './text.js';
+import { DOING } from './doing.js';
 
 // Effects that come in several versions, so that they don't repeat, and how loud each one is beside the others.
 const SETS = { step: ['step1', 'step2', 'step3', 'step4', 'step5'], shoe: ['shoe1', 'shoe2'], coins: ['coins1', 'coins2', 'coins3'], baa: ['baa1', 'baa2'] };
@@ -10,7 +11,7 @@ const wait = s => new Promise(r => setTimeout(r, s * 1000));
 export class Sound {
   constructor(o = {}) {
     this.base = new URL(o.clips || './clips/', import.meta.url); this.cast = o.cast || null;
-    this.volume = { voices: 1, effects: 1, world: 1, music: .5, narrator: 1 }; this.muted = false; this.deviceVoice = true; this.held = {}; this.air = {}; this.files = {}; this.ready = {}; this.turn = 0; this.line = null; this.scene = 'calm'; this.pace = 1; this.heard = new Map(); this.hebrew = null;
+    this.volume = { voices: 1, effects: 1, world: 1, music: .5, narrator: 1 }; this.muted = false; this.deviceVoice = true; this.held = {}; this.air = {}; this.files = {}; this.ready = {}; this.turn = 0; this.line = null; this.scene = 'calm'; this.pace = 1; this.heard = new Map(); this.did = new Set(); this.tells = 'all'; this.hebrew = null;
     // Any click, tap or key wakes the sound, so it can't stay silent because one call to start() was missed or refused.
     if (o.wake !== false) for (const e of ['pointerdown', 'pointerup', 'keydown']) addEventListener(e, () => this.start(), true);
     document.addEventListener('visibilitychange', () => { const a = this.a; if (!a) return; this.seen = null; if (document.hidden) { a.suspend(); this.tune?.pause(); } else { a.resume(); this.playing(); } });
@@ -122,7 +123,7 @@ export class Sound {
   say(l) { return this.voice(l, false); }
   think(l) { return this.voice(l, true); }
   // A thought that comes back is quieter: the second time clearly, from the third a little more, and never lower than that. fresh() starts over, for a new mission.
-  fresh() { this.heard.clear(); }
+  fresh() { this.heard.clear(); this.did.clear(); }
   again(text) { const k = key(text), n = this.heard.get(k) || 0; this.heard.set(k, n + 1); return [1, .55, .42][Math.min(n, 2)]; }
   // Fetches voices early: the player's own, and those of the people named in `who`. Any other is fetched when it first speaks.
   prepare(lang, who = []) { if (lang === 'en' && this.hebrew) lang = 'he'; if (this.a) return this.index().then(i => Promise.all([...new Set(['me', ...who].map(w => `voice-${lang}-${this.voiceOf(w)}.mp3`))].filter(p => i.packs.includes(p)).map(p => this.bytes(p)))).catch(() => {}); }
@@ -148,16 +149,30 @@ export class Sound {
     } else await this.device(text, lang, mind, soft);
     if (turn === this.turn) { this.speaking = false; this.line = null; this.lift(); }
   }
-  // The narrator, who tells how a step came out. He waits until nobody is speaking or thinking, and gives way when somebody starts. `still` says whether
+  // The narrator tells how a step came out. He waits until nobody is speaking or thinking, and gives way when somebody starts. `still` says whether
   // his words are still of use: when it answers false he stays silent. A line that comes back is quieter, and one with no recording is not said at all.
+  // A source in brackets is left out.
   async narrate({ text, lang = 'en', still = () => true }) {
-    if (!this.a || !text) return; if (lang === 'en' && this.hebrew) { const h = this.hebrew(text); if (h && h !== text) { text = h; lang = 'he'; } } this.untell(); if (this.muted || !this.volume.narrator) return; const tale = this.tale;
+    if (!this.a || !text) return; if (lang === 'en' && this.hebrew) { const h = this.hebrew(text); if (h && h !== text) { text = h; lang = 'he'; } } text = text.replace(/\s*\([^)]*\d[^)]*\)/g, '');
+    const tale = this.tale = (this.tale || 0) + 1; for (let n = 0; this.doingNow && n < 25; n++) { await wait(.2); if (tale !== this.tale) return; } // what he is saying about the action itself comes to its end first
+    this.untell(false); if (this.muted || !this.volume.narrator) return;
     try {
-      const i = await this.index(), found = this.recorded(i.clips[lang] || {}, sentences(text), 'narrator', true); if (!found) return; const clips = await Promise.all(found.map(c => this.clip(i.packs[c[0]], c[1], c[2])));
+      const clips = await this.told(text, lang); if (!clips) return;
       for (let n = 0; this.speaking && n < 60; n++) { await wait(.2); if (tale !== this.tale) return; if (!this.speaking) await wait(.25); } if (tale !== this.tale || this.speaking || !still()) return;
-      let t = this.a.currentTime + .05; const vol = this.again(text); this.under(.6); this.telling = clips.map(b => { const s = this.play(b, this.bus.tell, { when: t, vol }); t += b.duration + .22; return s; }); await wait(t - this.a.currentTime);
-    } catch {} if (tale === this.tale && this.telling) { this.telling = null; if (!this.speaking) this.under(1); }
+      await this.tell(clips, this.again(text));
+    } catch {} if (tale === this.tale) this.quiet();
   }
+  // What is being done, said as the movement starts: doing(step), with the step of the mission. It never waits and never talks over anybody. Once in a mission for each action, and not when the
+  // player is going fast. `sound.tells = 'results'` turns only this off. The lines are in doing.js.
+  async doing(step, now = performance.now()) {
+    const l = step && (DOING[step.title] || DOING[step.verb]); if (!this.a || !l || this.tells === 'results' || this.muted || !this.volume.narrator || this.speaking || this.telling) return;
+    if (this.did.has(l) || now - (this.didAt ?? -1e9) < 7000) return; this.did.add(l); this.didAt = now; const [en, he] = l[Math.random() * l.length | 0], tale = this.tale = (this.tale || 0) + 1; this.doingNow = true;
+    try { const clips = await this.told(this.hebrew ? he : en, this.hebrew ? 'he' : 'en'); if (clips && tale === this.tale && !this.speaking && performance.now() - now < 1200) await this.tell(clips, .9); } catch {}
+    this.doingNow = false; if (tale === this.tale) this.quiet();
+  }
+  async told(text, lang) { const i = await this.index(), found = this.recorded(i.clips[lang] || {}, sentences(text), 'narrator', true); return found && Promise.all(found.map(c => this.clip(i.packs[c[0]], c[1], c[2]))); }
+  async tell(clips, vol) { let t = this.a.currentTime + .05; this.under(.6); this.telling = clips.map(b => { const s = this.play(b, this.bus.tell, { when: t, vol }); t += b.duration + .22; return s; }); await wait(t - this.a.currentTime); }
+  quiet() { if (!this.telling) return; this.telling = null; if (!this.speaking) this.under(1); }
   untell(waiting = true) { if (waiting) this.tale = (this.tale || 0) + 1; if (!this.telling) return; const t = this.a.currentTime; for (const s of this.telling) { s.gain.gain.setTargetAtTime(0, t, .06); try { s.stop(t + .4); } catch {} } this.telling = null; this.under(1); }
   // The device's own voice, for a line that has no recording yet, and only a man's: with none, nothing is said. It can't be given an echo, so a thought is only softer and slower.
   device(text, lang, mind, soft = 1) {

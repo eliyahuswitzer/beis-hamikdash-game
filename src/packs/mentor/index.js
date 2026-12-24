@@ -26,13 +26,14 @@ const system = {
       if (!whole) return later(pick(L.BETTER), 2); if (L.WELL[step.id]) return later(L.WELL[step.id]); if (quick && speed.count % 2) return later(pick(L.PROMPT)); if (m.i % 4 === 3) later(pick(L.GOOD));
     });
     w.before('finish', async ({ mission: m }) => {
-      card.hide(); pending = null; const told = faced ||= await answerFor(w, m); if (w.mission !== m || m.step) { faced = null; return; } const why = cause(m), c = speed.count, off = m.fines.some(f => f.points < 0), last = why === 'spill_neck' ? L.LAST.spill_neck : why === 'wrong_name' ? L.LAST.uncredited : why ? L.LAST.thought : off || m.results.some(r => r.got < r.of && !m.picks.some(p => p.none && p.step === r.id)) ? L.LAST.good : m.picks.some(p => p.none) ? L.LAST.nothing : L.LAST.whole;
+      card.hide(); pending = null; if (m.seen && !cause(m)) return; // whoever only watched is not judged
+      const told = faced ||= await answerFor(w, m); if (w.mission !== m || m.step) { faced = null; return; } const why = cause(m), c = speed.count, off = m.fines.some(f => f.points < 0), last = why === 'spill_neck' ? L.LAST.spill_neck : why === 'wrong_name' ? L.LAST.uncredited : why ? L.LAST.thought : off || m.results.some(r => r.got < r.of && !m.picks.some(p => p.none && p.step === r.id)) ? L.LAST.good : m.picks.some(p => p.none) ? L.LAST.nothing : L.LAST.whole;
       if (c && !m.outcome?.stop) give(w, c * PER_STEP, c === 1 ? 'Went straight to it, once' : `Went straight to it, ${c} times`);
       const said = told?.honest ? `${last} ${L.LAST.told}` : last; m.closing = [...(!why && isOwners(w) && (comforted || !['chatas', 'asham'].includes(m.def.type)) ? [['mentor-by', m.def.owner], ['mentor-end owner', `“${L.THANKS[m.def.type]}”`]] : []), ['mentor-by', `${L.MENTOR.name}, ${L.MENTOR.what}`], ['mentor-end', `“${said}”`]]; w.speak(L.MENTOR.name, said);
     });
   },
   tick(dt, w) {
-    card.tick(dt, w.live); if (!w.live || w.def?.free || !w.mission?.step) return;
+    card.tick(dt, w.live); if (!w.live || w.mission?.fx.watching?.() || w.def?.free || !w.mission?.step) return;
     if (speed.tick(dt, w) && !lost) { lost = true; later(L.LOST_WAY); }
     if (open(w, comforted || talking)) { // he waits for the semichah
       hint += dt; if (!wept && hint > .9 && cries(w.def)) { wept = true; w.owner.pose = 'weep'; w.sound.fx('sniff'); w.ui.say(L.COMFORT.tears); }

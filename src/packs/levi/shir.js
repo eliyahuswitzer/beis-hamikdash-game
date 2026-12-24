@@ -40,11 +40,11 @@ function sing(api, shir, speeds, rehearsal) {
   const s = api.scale, d = rehearsal ? { x: 13, z: MID + 20 } : api.plan.spots.duchan, y = api.floor(d.x, d.z), around = innerWidth < innerHeight ? 1.5 : 1; api.walk(false); api.put(d.x, d.z, rehearsal ? 0 : Math.PI / 2);
   if (rehearsal) { api.camera({ pos: [d.x + 8.5 * s * around, y + 3.6 * s, d.z - 3.4 * s], look: [d.x - 1, y + 2.4 * s, d.z] }); for (let i = 0; i < 6; i++) api.person('levi', i + 1, { x: d.x - .4 - (i % 2) * 1.6, z: d.z + (i < 3 ? i - 3 : i - 2) * 2.2, face: 0 }); }
   else api.camera({ pos: [d.x - 7.5 * s * around, y + 3.7 * s, d.z + 3.2 * s], look: [d.x + 1, y + 2.6 * s, d.z - 1.2 * s] });
-  let t = 0, i = 0, r = 0, ok = 0, on = !rehearsal, over = false, part = -1, teased = false, voice = 0; word.textContent = T('Get ready');
+  let t = 0, i = 0, r = 0, ok = 0, on = !rehearsal, over = false, part = -1, teased = false, voice = 0; word.textContent = T(shared.goal);
   if (rehearsal) api.ask('A rehearsal', 'Tomorrow you sing at the tamid. Today you practice with your brothers next to the chambers where the instruments are kept.', [{ text: 'Sing', go: () => { on = true; } }], 'Hold Low or High for as long as each note lasts, and let go of both when the trumpets blow. Each part is faster than the one before.', [klei(3, 7)]);
   function judge(good, q, id, say) { q.done = true; q.e.className += good ? ' yes' : ' no'; if (good) { ok++; sum.right(id); } else sum.wrong(null, id && q.id ? [q.id] : []); if (say) word.textContent = T(say); }
   function tick(dt) {
-    if (!on || over) return; t += dt; wait.tick(dt); roll.style.transform = `translateX(${LINE - t * PX}px)`; const p = score.parts.findLastIndex(a => t >= a - 1.6); if (p > part) { part = p; if (rehearsal) sum.level(p + 1, speeds[p]); api.banner(T('The shir of the day'), `Part ${p + 1} of 3`); }
+    if (!on || over) return; t += dt; wait.tick(dt); roll.style.transform = `translateX(${LINE - t * PX}px)`; const p = score.parts.findLastIndex(a => t >= a - (a === score.parts[0] ? LEAD : 1.6)); if (p > part) { part = p; if (rehearsal) sum.level(p + 1, speeds[p]); api.banner(T('The shir of the day'), `Part ${p + 1} of 3`); }
     const low = pads.held('low'), high = pads.held('high'), n = score.notes[i], q = score.rests[r];
     if (n && t >= n.a) {
       if (!n.on) { n.on = true; n.good = n.bad = 0; n.e.classList.add('now'); word.textContent = T(n.id === 'low' ? 'Low' : 'High'); api.sound.tone?.(SCALE[n.h] / 2, n.b - n.a + .3, .07, 'triangle'); voice = 0; }

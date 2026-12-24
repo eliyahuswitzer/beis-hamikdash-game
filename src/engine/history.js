@@ -8,7 +8,7 @@ export class History {
   // Called every frame. A quiet moment is kept a few times a second, and becomes the "just before" of what comes next.
   tick(dt) { if ((this.wait -= dt) > 0 || !this.o.ready()) return; this.wait = .35; this.still = this.o.take(); }
   add(e) {
-    if (!this.still) this.still = this.o.take(); this.list.length = this.at; this.tip = null; this.list.push({ points: e.points, text: e.text, step: e.step, hidden: !!e.hidden, skipped: !!e.skipped, total: e.total, before: this.still }); if (this.list.length > MOST) this.list.shift(); this.at = this.list.length;
+    if (!this.still) this.still = this.o.take(); this.list.length = this.at; this.tip = null; this.list.push({ points: e.points, text: e.text, step: e.step, hidden: !!e.hidden, skipped: !!e.skipped, watched: !!e.watched, total: e.total, before: this.still }); if (this.list.length > MOST) this.list.shift(); this.at = this.list.length;
   }
   open() { for (const e of this.list) e.hidden = false; } // what a thought was worth is known only once the result is fixed
   // To just before entry `i`. One past the last entry is where he was when he went back.

@@ -39,7 +39,7 @@ export class Store {
     this.id = (alive.find(p => p.id === d.now) || d.list.find(p => !p.gone)).id;
   }
   // Read again each time, so that two open tabs don't erase each other.
-  read() { let d = this.memory; try { d = JSON.parse(this.box.getItem(KEY)) || d; } catch {} const f = tidyFamily(d) || { v: VERSION, fid: null, list: [] }; return { ...f, now: d?.now, saved: num(d?.saved) }; }
+  read() { let d = this.memory; try { d = JSON.parse(this.box.getItem(KEY)) || d; } catch {} const f = tidyFamily(d) || { v: VERSION, fid: null, list: [] }; return { ...f, now: d?.now, saved: num(d?.saved), login: !!d?.login }; }
   write(d) { this.memory = d; try { this.box.setItem(KEY, JSON.stringify(d)); return true; } catch { return false; } }
   blank(name, color) { const t = Date.now(); return { id: newId(), name: tidyName(name), color, made: t, t, data: {}, at: {}, era: {} }; }
   tell(what) { for (const f of this.heard) f(what); }
@@ -62,7 +62,10 @@ export class Store {
   family() { const { v, fid, list } = this.read(); return { v, fid, list }; }
   get fid() { return this.read().fid; }
   get saved() { return this.read().saved; }
-  link(fid, saved = Date.now()) { const d = this.read(); d.fid = fid; d.saved = saved; this.write(d); }
+  // Whether a Google login remembers the code. Only yes or no, and only on this device. Never whose login it is.
+  get login() { return this.read().login; }
+  mark(yes = true) { const d = this.read(); d.login = !!d.fid && yes; this.write(d); }
+  link(fid, saved = Date.now()) { const d = this.read(); if (d.fid !== fid) d.login = false; d.fid = fid; d.saved = saved; this.write(d); }
   unlink() { this.link(null, 0); }
   // Takes in a copy. `whole` puts it in place of what is here. It says whether the player who is playing changed.
   take(family, whole) {

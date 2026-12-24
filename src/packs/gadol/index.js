@@ -9,6 +9,7 @@ export default {
   missions: [morning, chavitin, ...chosen], scenes, shows, props, cues, games: [dress, halves],
   effects: {
     'gadol-gold'(w) { w.body?.userData.wear?.(GOLD); },
+    'gadol-aside'(w) { const { x, z } = w.me; [['right', -5], ['left', 5], ['behind', 8]].forEach(([id, d]) => w.helper(id)?.go([[x + 1, z + d], [x - 1, z + d]], 5)); }, // so that they don't stand between him and the way out
     'gadol-others'(w) { ['right', 'left', 'behind'].forEach((id, i) => w.wait(i * .7).then(() => w.helper(id)?.go([[-86, 67.5 + (i - 1) * 2], [-104, 67.5 + (i - 1) * 2]], 4))); },
     'gadol-segan'(w) { const z = w.plan.levels.AZ; const s = w.plan.spots; w.helper('segan')?.go([[-60, 100], [s['gadol-ramp'].x + 3, z + 60], [s['gadol-ramp'].x + 2.4, z + 44]], 8); w.helper('first')?.go([[-40, z + 62], [-40, z + 30], [-41.5, z + 26]], 5); },
     'gadol-wine'(w) { w.carry = 'jug'; },

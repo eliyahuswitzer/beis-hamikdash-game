@@ -47,7 +47,8 @@ function push(api, rounds, listed) {
     over = true; api.pose(null); pads.show(false); card.hidden = true; const n100 = Math.round(ok / total * 100);
     api.finish({ part: ok / total, medal: n100 >= 90 ? 'gold' : n100 >= 70 ? 'silver' : n100 >= 45 ? 'bronze' : null, title: n100 >= 90 ? 'Like one Levi with four hands' : n100 >= 45 ? 'The gate did what you wanted' : 'The gate won today', lines: [`${ok} of ${total} steps were in time.`, slams ? `You let it bang ${slams === 1 ? 'once' : `${slams} times`}.` : 'It never banged.', 'The gate of the Heichal was so loud that people heard it open in Yericho.'], src: [klei(7, 3), middos(1, 3), TAMID], score: sum.points, show: `${sum.points} points` });
   }
-  return { tick, end() { api.pose(null); if (listed) setGate(d, first > .5 ? 1 : 0); }, debug: () => ({ t: R?.t, next: R?.steps.find(z => !z.done), ease: R && R.t >= R.ease.a, ok, k: d.k, n }) };
+  const inside = () => api.put(d.x + 6.5, d.z, 0); // the gate is his to watch from inside, so he never ends up on the wrong side of it
+  return { tick, end() { api.pose(null); inside(); if (listed) setGate(d, first > .5 ? 1 : 0); }, debug: () => ({ t: R?.t, next: R?.steps.find(z => !z.done), ease: R && R.t >= R.ease.a, ok, k: d.k, n }) };
 }
 const TAMID = ['Mishnah Tamid 3:8', 'https://www.sefaria.org/Mishnah_Tamid.3.8'];
 const base = { goal: 'Step when he calls, and hold both at the end', kind: 'skill', role: 'levi', music: 'hands' };

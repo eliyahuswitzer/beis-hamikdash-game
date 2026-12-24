@@ -8,6 +8,8 @@ export class Mission {
   get step() { const s = this.def.steps[this.i], c = s?.corner == null ? null : this.order[s.corner]; return c == null || c === s.corner ? s : { ...s, at: `corner${c}`, aim: `horn${c}`, title: s.title.replace(/(south|north)(east|west)/, ['southeast', 'northeast', 'northwest', 'southwest'][c]) }; }
   get spots() { return this.plan.spots; }
   get score() { return this.results.reduce((a, r) => a + (r.hidden ? 0 : r.got), 0) + this.fines.reduce((a, f) => a + f.points, 0); }
+  // How many steps were only watched.
+  get seen() { return this.results.filter(r => r.watched).length; }
   get max() { return this.def.steps.reduce((a, s) => a + s.points, 0); }
   save() { return { i: this.i, id: this.step?.id, results: this.results, flags: [...this.flags], fines: this.fines, picks: this.picks, order: [...this.order], outcome: this.outcome, wrongAt: this.wrongAt, met: this.met, kind: [...(this.kind || [])], missed: this.missed, leg: this.leg, turned: this.turned, seenVia: this.seenVia, paid: this.paid, logged: this.logged, watched: this.watched }; }
   load(d) {
@@ -24,14 +26,14 @@ export class Mission {
   async end() { const n = this.ends = (this.ends || 0) + 1, done = () => { if (!this.def.free) this.ui.finish(this); this.fx.emit?.('end', { mission: this }); }; this.closing = []; if (this.def.free || !this.fx.before) return done(); await this.fx.before('finish', { mission: this }); if (n === this.ends && !this.step && this.fx.running(this)) done(); }
   rewind(id) { const i = this.def.steps.findIndex(s => s.id === id), was = this.score; if (this.i <= i) return; this.results.length = i; this.fx.emit?.('score', { points: this.score - was, text: 'The korban was lost, and that part starts again', total: this.score }); this.flags.clear(); this.ui.score(this); this.go(i); } // when the korban is lost, that part starts again
   // The step counts as done the way it should be, and gives no points.
-  skip() {
-    const s = this.step; this.results.push({ id: s.id, got: 0, of: s.points, skipped: true }); this.fx.emit?.('step', { step: s, got: 0, of: s.points, skipped: true }); if (s.effect) this.fx.run(s.effect); if (s.talk) this.met = true;
+  skip(watched) {
+    const s = this.step; this.results.push({ id: s.id, got: 0, of: s.points, skipped: true, watched }); this.fx.emit?.('step', { step: s, got: 0, of: s.points, skipped: true, watched }); if (s.effect) this.fx.run(s.effect); if (s.talk) this.met = true;
     if (s.settle) { const r = this.outcome = this.def.settle(this.picks); for (const q of this.results) q.hidden = false; this.fx.emit?.('settled'); if (r.points < 0) this.fine(r.points, r.title, r.src); this.ui.score(this); if (r.stop || r.points < 0) return this.ui.outcome({ title: r.title, points: r.points, lines: r.lines, src: r.src }, () => this.go(r.stop ? this.def.steps.length : this.i + 1)); }
     this.go(this.i + 1);
   }
   // The step where it went wrong, or -1 when nothing ended or spoiled the korban.
   mistake() { if (this.wrongAt != null) return this.wrongAt; const p = this.outcome?.points < 0 && this.picks.find(q => q.id); return p ? this.def.steps.findIndex(s => s.id === p.step) : -1; }
-  fine(points, act, src) { this.fines.push({ points, act, src, at: this.i }); this.ui.score(this); this.fx.emit?.('score', { points, text: act, step: this.step?.id, total: this.score }); }
+  fine(points, act, src) { if (points > 0 && this.fx.watching?.()) return; this.fines.push({ points, act, src, at: this.i }); this.ui.score(this); this.fx.emit?.('score', { points, text: act, step: this.step?.id, total: this.score }); }
   // The turns still ahead of the player, ending at the target. When something is in the way of the next one, `nav` finds a way there first.
   route(p) {
     const rail = this.rail(p); if (rail) return rail;
@@ -53,11 +55,11 @@ export class Mission {
     return pts.slice(this.leg);
   }
   finish(say, part = 1) {
-    const s = this.step, th = this.thought, p = s.mind && this.picks.at(-1), none = p?.none && p.step === s.id, got = this.lost ? 0 : Math.round(s.points * part * (this.missed ? .5 : 1)) - (none ? 5 : 0), hidden = !!s.src && !!s.choices && s.mind; this.lost = false; this.results.push({ id: s.id, got, of: s.points, hidden, mind: s.mind }); this.ui.score(this); this.fx.emit?.('step', { step: s, got, of: s.points, hidden });
+    const s = this.step, th = this.thought, p = s.mind && this.picks.at(-1), none = p?.none && p.step === s.id, watched = !!this.fx.watching?.(), got = this.lost || watched ? 0 : Math.round(s.points * part * (this.missed ? .5 : 1)) - (none ? 5 : 0), hidden = !watched && !!s.src && !!s.choices && s.mind; this.lost = false; this.results.push({ id: s.id, got, of: s.points, hidden, mind: s.mind, watched }); this.ui.score(this); this.fx.emit?.('step', { step: s, got, of: s.points, hidden, skipped: watched, watched });
     const line = say || (this.missed && s.wrongSay) || (none ? (th ? 'You did it while thinking about something else.' : 'You did it with nothing in mind.') : s.done); if (line) this.fx.narrate?.(line);
-    this.ui.say(line, say ? SPILT : s.src || s.source, hidden || !s.points ? null : got); this.fx.run('chime'); if (s.effect) this.fx.run(s.effect);
+    this.ui.say(line, say ? SPILT : s.src || s.source, hidden || watched || !s.points ? null : got); this.fx.run('chime'); if (s.effect) this.fx.run(s.effect);
     if (s.settle) { // the blood is on the Mizbeach, so the result is fixed
-      const r = this.outcome = this.def.settle(this.picks); for (const q of this.results) q.hidden = false; this.fx.emit?.('settled'); if (r.points) this.fine(r.points, r.title, r.src); this.ui.score(this);
+      const r = this.outcome = this.def.settle(this.picks); for (const q of this.results) q.hidden = false; this.fx.emit?.('settled'); if (r.points < 0 || r.points && !this.seen) this.fine(r.points, r.title, r.src); this.ui.score(this);
       const next = () => this.go(r.stop ? this.def.steps.length : this.i + 1), show = () => this.ui.outcome({ title: r.title, points: this.results.filter(q => q.mind).reduce((a, q) => a + q.got, 0) + r.points, lines: r.lines, src: r.src }, next); this.busy = true; this.fx.after(() => { this.busy = false; show(); }); return;
     }
     this.go(this.i + 1);

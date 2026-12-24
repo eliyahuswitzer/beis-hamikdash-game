@@ -22,7 +22,7 @@ export const morning = {
         { id: 'dress', type: 'game', points: 20, title: 'Put on the eight garments', at: 'gadol-dresser', verb: 'Get dressed', hold: 0, game: 'gadol-dress', pass: .3, effect: 'gadol-gold', src: [klei(10, 1), klei(10, 3)], done: 'The bells of the me’il ring when you walk. Nobody is ever surprised by a Kohen Gadol.' },
         wash(),
         go('enter', 'bowing', 'Go into the Heichal to bow', { grant: 'heichal', src: [klei(5, 11), tamid(7, 1)], done: 'Three kohanim hold you: at your right, at your left, and by the stones of the ephod.' }),
-        at('bow', 'bowing', 'Bow in the Heichal', 'Bow down', 'gadol-bow', 'west', { hold: 1.4, anim: 'bow', points: 15, src: [klei(5, 11), tamid(7, 1)], done: 'The three help you up.' }),
+        at('bow', 'bowing', 'Bow in the Heichal', 'Bow down', 'gadol-bow', 'west', { hold: 1.4, anim: 'bow', points: 15, effect: 'gadol-aside', src: [klei(5, 11), tamid(7, 1)], done: 'The three help you up.' }),
         go('leave', 'heichalOut', 'Leave the Heichal', { revoke: 'heichal', effect: 'gadol-others', src: [klei(5, 11)], done: 'The segan heard your steps, and lifted the paroches. Now the other kohanim go in to bow.' }),
         go('ramp', 'gadol-ramp', 'Go up the ramp with the segan at your right', { effect0: 'gadol-segan', src: [klei(5, 13), tamid(7, 3)], done: 'You are halfway up.' }),
         at('hand', 'gadol-ramp', 'Give the segan your right hand', 'Give him your hand', 'gadol-hand', 'fire', { hold: 1, points: 5, src: [klei(5, 13), tamid(7, 3)], done: 'He takes your right hand and brings you up. The ramp is steep, and the ephod is not light.' }),
@@ -40,7 +40,7 @@ const TABLE = (p, id, x, z) => { const y = p.levels.EY; p.box('marble', x - 1.1,
 export const chavitin = {
   id: 'gadol-chavitin', building: 'sheini', role: 'gadol', day: 'chol', name: 'Make your chavitin', what: 'Twelve chalos, scalded, baked and fried, and cut in two by eye',
   make(seed = 1) {
-    return { id: 'gadol-chavitin', seed, title: 'Make the chavitin', finished: 'The chavitin are ready', again: 'Make them again', start: 'gadol-kitchen', hour: -.8, wear: 'gold', inside: true, sheep: 'away', crowd: .5, introSrc: [maaseh(13, 2), temidin(3, 18)],
+    return { id: 'gadol-chavitin', seed, title: 'Make the chavitin', finished: 'The chavitin are ready', again: 'Make them again', start: 'gadol-kitchen', hour: 1, wear: 'gold', inside: true, sheep: 'away', crowd: .5, introSrc: [maaseh(13, 2), temidin(3, 18)],
       intro: 'Every day you bring chavitin of your own: an issaron of fine flour, half in the morning and half in the evening. The makers of the chavitin work in a chamber by Nikanor. Today you do it yourself, and they are standing very close behind you.',
       place(p, w) { common(p); ['flour', 'water', 'oven', 'pan'].forEach((id, i) => TABLE(p, id, -.7, MID + 20 + i * 4.4)); p.spots['gadol-kitchen'] = { x: -6, z: MID + 13, yaw: Math.PI }; state.easy = w?.easy ?? true; },
       helpers: [{ id: 'baker', kind: 'kohen', at: 'gadol-kitchen', face: 270, name: 'The maker of the chavitin' }],
@@ -51,7 +51,7 @@ export const chavitin = {
         at('bake', 'gadol-oven', 'Bake them a little', 'Bake them', 'gadol-bake', 'gadol-oven', { src: [maaseh(13, 3)], done: 'Only a little. They are not finished yet.' }),
         at('fry', 'gadol-pan', 'Fry them on the machavas with the rest of their oil', 'Fry them', 'gadol-fry', 'gadol-pan', { hold: 0, perform: 4, points: 15, ask: 'How long do you fry them?', choices: [{ text: 'Not too much. They should be between cooked and raw', id: null }, { text: 'Until they are hard and brown all the way through', mark: ['hard and brown all the way through'], miss: 'The Torah calls them “tufinei”, between cooked and raw, so he does not cook them very much.' }], src: [maaseh(13, 3)], done: 'They smell wonderful. Nobody eats any. All of it goes to the Mizbeach.' }),
         { id: 'halve', type: 'game', points: 30, title: 'Cut every chalah in two, by eye', at: 'gadol-flour', verb: 'Cut them', hold: 0, game: 'gadol-halves', pass: .3, effect: 'carry:breads', src: [maaseh(13, 4)], done: 'Half for the morning, and half for the evening. Each half is folded and broken.' },
-        at('table', 'gadol-kevesh', 'Bring the morning half to the lower part of the ramp', 'Set them down', 'setDown', 'gadol-kevesh', { effect: 'carry:none', src: [temidin(3, 18), maaseh(13, 4), tamid(4, 3)], done: 'They wait here with half a kometz of levonah, until after the flour of the tamid.' }),
+        at('table', 'gadol-kevesh', 'Bring the morning half to the lower part of the ramp', 'Set them down', 'gadol-set', 'gadol-kevesh', { effect: 'carry:none', src: [temidin(3, 18), maaseh(13, 4), tamid(4, 3)], done: 'They wait here with half a kometz of levonah, until after the flour of the tamid.' }),
       ] };
   },
 };
