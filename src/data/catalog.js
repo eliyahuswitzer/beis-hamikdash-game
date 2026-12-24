@@ -14,8 +14,8 @@ export const DAYS = [
   { id: 'shabbos', name: 'Shabbos' }, { id: 'chodesh', name: 'Rosh Chodesh' }, { id: 'pesach', name: 'Erev Pesach' }, { id: 'shavuos', name: 'Shavuos' }, { id: 'rosh', name: 'Rosh Hashanah' }, { id: 'yk', name: 'Yom Kippur' }, { id: 'sukkos', name: 'Sukkos' }, { id: 'chanukah', name: 'Chanukah' } ];
 // Shown greyed out on the first screen. Take a line out once it can be played.
 export const SOON = [
-  ['Races and challenges', 'Up the ramp, against the clock and the crowds'], ['Troublemakers', 'Pickpockets, a runaway goat, and very hungry ravens'], ['Unusual korbanos', 'Each one with the story of how we got here'],
-  ['Your own character', 'Pick how you look, and how old you are'], ['A mentor', 'He sees everything, and he has comments'], ['Blemishes', 'Look twice. Not every strange lamb is pasul'], ['Hebrew', 'The whole game, or only the Hebrew words'],
+  ['More games', 'Puzzles, two throws, and thirteen bows'], ['More troublemakers', 'Pickpockets, a runaway goat, and very hungry ravens'], ['Unusual korbanos', 'Each one with the story of how we got here'],
+  ['Your own character', 'Pick how you look, and how old you are'], ['A mentor', 'He sees everything, and he has comments'], ['Blemishes', 'Look twice. Not every strange lamb is pasul'],
 ];
 export const MISSIONS = [ { building: 'sheini', role: 'yisrael', day: 'chol', mission: () => olahNedavah },
   { building: 'sheini', role: 'kohen', day: 'chol', mission: kohenKorban } ]; // called with a random seed, so a mission may differ each time

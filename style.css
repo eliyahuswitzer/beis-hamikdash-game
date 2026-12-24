@@ -53,7 +53,7 @@ ol{margin:0;padding-inline-start:22px;display:grid;gap:7px}
 #help{position:fixed;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);width:min(600px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:var(--linen);border-radius:10px;padding:26px;display:grid;gap:16px;justify-items:start;box-shadow:0 0 0 100vmax #1d243366,0 18px 60px #1d243355}
 #help dl{display:grid;grid-template-columns:max-content 1fr;margin:0;width:100%}#help dt,#help dd{margin:0;padding:7px 0;border-top:1px solid var(--line)}#help dt{font-weight:700;color:var(--tech);padding-inline-end:22px}
 #keys{width:44px;padding:0;font-weight:700}
-.opt mark{background:#d5e3ff;color:var(--ink);font-weight:700;border-radius:4px;padding:1px 4px}
+.opt mark{background:#fbe0dd;color:var(--red);font-weight:700;border-radius:4px;padding:1px 4px;text-decoration:underline wavy 1.5px;text-underline-offset:4px}
 a.go{display:inline-flex;align-items:center;background:var(--tech);color:#fff;border-radius:6px;padding:10px 22px;text-decoration:none;font-weight:600}
 .big{display:grid;gap:2px;text-align:start;width:100%;padding:11px 16px}.big span{font-weight:400;font-size:15px;opacity:.85}.big span:empty{display:none}
 #sheet.menu{width:min(520px,calc(100% - 24px));gap:9px}.bar{height:10px;border-radius:5px;background:#dfe5f2;overflow:hidden}.bar i{display:block;height:100%;background:var(--tech)}.up{background:#d5e3ff;border-radius:6px;padding:8px 12px;font-weight:700}
@@ -76,3 +76,14 @@ a.go{display:inline-flex;align-items:center;background:var(--tech);color:#fff;bo
 @media(pointer:coarse) and (max-height:500px){#act{bottom:78px;right:14px}#more{bottom:20px;right:218px}#map{width:120px;height:120px}#toast{bottom:78px;right:auto;left:50%;transform:translateX(-50%);max-width:46%}#sheet.home{padding-top:14px}#sheet.home h1{font-size:28px}#sheet.home .lead,#sheet.home .note{display:none}}
 @media(max-width:760px){#sheet.home{max-height:76%}}@media(min-width:761px) and (max-height:500px){#sheet.home fieldset{margin-inline-end:-28px}#sheet.home .acts{bottom:-32px}}
 #sheet.home{grid-auto-rows:max-content}#help dt{padding-inline-end:12px}
+#game{position:fixed;inset:0;z-index:3;pointer-events:none}#game>*{pointer-events:auto}[data-mode=home] #game,.sheeted #game,.sheeted #pads{visibility:hidden}
+#pads{position:fixed;z-index:4;left:14px;right:14px;bottom:20px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;pointer-events:none}#pads button{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;min-width:92px;min-height:72px;font-size:18px;border:0;border-radius:16px;background:var(--linen);box-shadow:0 3px 14px #1d243344;display:grid;place-items:center;gap:2px}#pads button[data-on]{background:var(--tech);color:#fff;transform:translateY(2px)}#pads .left{margin-inline-end:auto}#pads .right{margin-inline-start:auto}#pads kbd{font:700 14px Assistant,sans-serif;color:var(--tech)}#pads [data-on] kbd{color:#fff}@media(pointer:coarse){#pads kbd{display:none}}
+.driven #moves,.driven #map,.driven #act,.driven #mark,.gaming #more{display:none!important}
+.medal{font-weight:700!important;color:#8a6a12;font-size:15px}.medal.silver{color:#5d6675}.medal.bronze{color:#96562b}.medal.big{font:700 34px "Frank Ruhl Libre",Georgia,serif}
+.langs{display:flex;gap:4px;justify-self:end;margin-bottom:-8px}.langs button{min-height:36px;padding:4px 10px;font-size:14px;border-radius:18px}
+[dir=rtl]{letter-spacing:0}[dir=rtl] .refs,[dir=rtl] .cite small{unicode-bidi:plaintext}
+#beats .warn{color:var(--red)}#beats .warn::before{content:"!";color:#fff;background:var(--red);display:inline-block;width:22px;border-radius:50%;text-align:center;line-height:22px}
+.off{color:var(--red);font-weight:600}
+.say{border-color:var(--tech);color:var(--tech)}#say{color:var(--tech)}@media(max-width:760px),(pointer:coarse) and (max-height:500px){#say{width:44px;padding:0!important;font-size:0!important}#say::before{content:"✉";font-size:21px}}
+.fine{flex:1 0 100%;display:flex;align-items:center;gap:12px}.fine p{font-size:14px;line-height:1.35;margin:0;color:#5b6172}.fine button{flex:none}
+#sheet.home .acts>button{flex:1 1 0;min-width:0;display:grid;gap:3px;align-content:start;text-align:start;padding:10px 12px}.acts>button small{font-size:13px;line-height:1.25;font-weight:400;opacity:.85}#sheet.home .acts{gap:8px}.soon>div{scrollbar-width:none}

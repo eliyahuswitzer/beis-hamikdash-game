@@ -1,6 +1,5 @@
 {
-  "me": "adam",
-  "others": ["david", "jonathan", "michael", "daniel", "ariel", "ethan"],
-  "names": { "Elazar ben Shimon": "david", "Yehuda ben Levi": "jonathan", "Chananya ben Yosef": "michael", "Matisyahu ben Dan": "daniel", "Two witnesses warn you": "ariel" },
-  "speed": { "say": 1.0, "think": 0.92 }
+  "me": "me",
+  "others": ["elazar", "yehuda", "chananya", "matisyahu"],
+  "names": { "Elazar ben Shimon": "elazar", "Yehuda ben Levi": "yehuda", "Chananya ben Yosef": "chananya", "Matisyahu ben Dan": "matisyahu", "Two witnesses warn you": "witness" }
 }

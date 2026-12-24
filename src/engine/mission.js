@@ -16,6 +16,10 @@ export class Mission {
     if (s.grant) this.flags.add(s.grant); if (s.revoke) this.flags.delete(s.revoke); if (s.effect0) this.fx.run(s.effect0);
   }
   rewind(id) { const i = this.def.steps.findIndex(s => s.id === id); if (this.i <= i) return; this.results.length = i; this.flags.clear(); this.ui.score(this); this.go(i); } // when the korban is lost, that part starts again
+  // The step where it went wrong, or -1 when nothing ended or spoiled the korban.
+  mistake() { if (this.wrongAt != null) return this.wrongAt; const p = this.outcome?.points < 0 && this.picks.find(q => q.id); return p ? this.def.steps.findIndex(s => s.id === p.step) : -1; }
+  // Back in time to that step. The points that were taken off stay off.
+  back(i) { const id = this.def.steps.slice(i).map(s => s.id); this.picks = this.picks.filter(p => !id.includes(p.step)); this.results.length = i; for (const q of this.results) q.hidden = !!q.mind; this.outcome = null; this.wrongAt = null; this.busy = false; this.lost = false; this.ui.score(this); this.go(i); }
   fine(points, act) { this.fines.push({ points, act }); this.ui.score(this); }
   // The turns still ahead of the player, ending at the target. When something is in the way of the next one, `nav` finds a way there first.
   route(p) {
@@ -39,19 +43,19 @@ export class Mission {
   // Some steps end with a talk or a choice. A wrong thought costs that step; what it does to the korban is settled later.
   close() {
     const s = this.step; if (!s.talk && !s.choices) return this.finish(); this.busy = true; const end = spilt => { this.busy = false; this.finish(this.spill(spilt)); }, done = skip => s.perform && !skip ? this.fx.perform(s, end, () => this.tooLate()) : end(); // the thought comes first, and then the player sees himself do it
-    if (s.talk) return this.fx.speak(s.talk.who, s.talk.text), this.ui.ask(s.talk.who, s.talk.text, [{ text: 'I will remember', go: done }, ...(s.talk.geo && !this.met ? [{ text: 'Play Jewish geography', go: () => { this.met = true; this.fx.geo(s.talk, () => this.talkAgain(s, done)); } }] : [])], this.fx.easy() ? 'What he said will stay in the corner of your screen.' : s.talk.note);
-    const pick = c => { if (s.mind) this.fx.think(c.text); if (c.rule || c.id) { if (!this.fx.allowed()) { this.missed = true; this.ui.ask('Not like that', 'That would be assur, and it is turned off in your settings. Pick another.', s.choices.filter(o => !o.rule && !o.id && !o.miss).map(o => ({ text: o.text, mark: o.mark, go: () => pick(o) }))); return; } }
+    if (s.talk) return this.fx.speak(s.talk.who, s.talk.text), this.ui.ask(s.talk.who, s.talk.text, [{ text: 'I will remember', go: () => { this.fx.think('I will remember'); done(); } }, ...(s.talk.geo && !this.met ? [{ text: 'Play Jewish geography', go: () => { this.met = true; this.fx.geo(s.talk, () => this.talkAgain(s, done)); } }] : [])], this.fx.easy() ? 'What he said will stay in the corner of your screen.' : s.talk.note);
+    const pick = c => { if (s.mind) this.fx.think(c.text); if (c.rule || c.id) { if (!this.fx.allowed()) { this.missed = true; this.ui.ask('Not like that', 'That would be assur, and it is turned off in your settings. Pick another.', s.choices.filter(o => !o.rule && !o.id && !o.miss).map(o => ({ text: o.text, go: () => pick(o) }))); return; } }
       if (c.miss) { this.lost = true; return this.ui.ask('Not like that', c.miss, [{ text: 'Do it the right way', go: () => done() }]); }
       if (c.rule) { this.busy = false; this.fx.wrong(c.rule, c.text, () => { this.lost = true; done(true); }); return; } this.lost = !!c.id; if (s.mind) this.picks.push({ step: s.id, id: c.id, text: c.text }); done(); };
-    this.ui.ask(s.ask, s.title + '.', s.choices.map(c => ({ text: c.text, mark: c.mark, go: () => pick(c) })));
+    this.ui.ask(s.ask, s.title + '.', s.choices.map(c => ({ text: c.text, mark: this.fx.easy() && c.mark, go: () => pick(c) })));
   }
   // Blood that ran out before the bowl was there. The first moment is free, and some loss costs points.
   spill(t) { if (!(t > 1.6)) return; this.fine(-2 * Math.ceil(t - 1.6), 'Let some of the blood spill'); return 'Some of it spilled. It is still kosher, since you caught the main blood, but try to catch it all.'; }
   tooLate() {
-    const s = this.step; this.busy = false; this.results.push({ id: s.id, got: 0, of: s.points }); for (const q of this.results) q.hidden = false; const r = this.outcome = { stop: true, title: 'The blood spilled, and the korban is pasul', points: -50, lines: ['The dam hanefesh, the main blood that comes out at the shechitah, ran onto the floor before you held the bowl there. What drips afterward is dam hatamtzis, and it does not count.', 'Gathering the blood up from the floor does not help.', 'Next time, have the bowl ready.'], src: LATE };
+    const s = this.step; this.busy = false; this.wrongAt = this.i; this.results.push({ id: s.id, got: 0, of: s.points }); for (const q of this.results) q.hidden = false; const r = this.outcome = { stop: true, title: 'The blood spilled, and the korban is pasul', points: -50, lines: ['The dam hanefesh, the main blood that comes out at the shechitah, ran onto the floor before you held the bowl there. What drips afterward is dam hatamtzis, and it does not count.', 'Gathering the blood up from the floor does not help.', 'Next time, have the bowl ready.'], src: LATE };
     this.fines.push({ points: r.points, act: r.title }); this.ui.score(this); this.busy = true; this.ui.outcome(r, () => { this.busy = false; this.go(this.def.steps.length); });
   }
-  talkAgain(s, done) { this.busy = true; this.fx.speak(s.talk.who, 'So, back to the korban.'); this.ui.ask(s.talk.who, `“So, back to the korban.” ${s.talk.text}`, [{ text: 'I will remember', go: done }], this.fx.easy() ? 'What he said will stay in the corner of your screen.' : s.talk.note); }
+  talkAgain(s, done) { this.busy = true; this.fx.speak(s.talk.who, 'So, back to the korban.'); this.ui.ask(s.talk.who, `“So, back to the korban.” ${s.talk.text}`, [{ text: 'I will remember', go: () => { this.fx.think('I will remember'); done(); } }], this.fx.easy() ? 'What he said will stay in the corner of your screen.' : s.talk.note); }
   ready(p) { const s = this.step; return !!s && !this.busy && !!s.verb && (near(p, this.spots[s.at]) || (this.spots[s.at].any && Math.hypot(p.x - this.plan.aims[s.aim].x, p.z - this.plan.aims[s.aim].z) < 4.4)); }
   // `press` is true while the action key is down. Short actions fire once; longer ones fill a ring.
   tick(p, yaw, dt, moved, press) {

@@ -7,9 +7,14 @@ export class Physics {
     let best = -1e9; for (const w of this.walk) if (w.y > best && x >= w.x0 && x <= w.x1 && z >= w.z0 && z <= w.z1 && (!w.disc || (x - w.disc.x) ** 2 + (z - w.disc.z) ** 2 <= w.disc.r ** 2)) best = Math.max(best, this.top(w, z));
     return best > -1e8 && best <= feet + step ? best : null;
   }
-  hit(x, z, feet, r = .8) { for (const s of this.solid) if (!s.round && x > s.x0 - r && x < s.x1 + r && z > s.z0 - r && z < s.z1 + r && this.top(s, z) > feet + 1.15 && s.y0 < feet + 3) return true; return false; }
+  // `step` is how high he can step up. In the air it is almost nothing, so nobody jumps into the middle of a bench.
+  hit(x, z, feet, r = .8, step = 1.15) { for (const s of this.solid) if (!s.round && x > s.x0 - r && x < s.x1 + r && z > s.z0 - r && z < s.z1 + r && this.top(s, z) > feet + (s.walk || s.slope ? 1.15 : step) && s.y0 < feet + 3) return true; return false; }
   // How far a point is into the margin around walls. Someone who steps down beside a ramp starts inside it, and may only move outward.
-  depth(x, z, feet, r = .8) { let d = 0; for (const s of this.solid) if (!s.round && x > s.x0 - r && x < s.x1 + r && z > s.z0 - r && z < s.z1 + r && this.top(s, z) > feet + 1.15 && s.y0 < feet + 3) d = Math.max(d, Math.min(x - s.x0 + r, s.x1 + r - x, z - s.z0 + r, s.z1 + r - z)); return d; }
+  depth(x, z, feet, r = .8, step = 1.15) { let d = 0; for (const s of this.solid) if (!s.round && x > s.x0 - r && x < s.x1 + r && z > s.z0 - r && z < s.z1 + r && this.top(s, z) > feet + (s.walk || s.slope ? 1.15 : step) && s.y0 < feet + 3) d = Math.max(d, Math.min(x - s.x0 + r, s.x1 + r - x, z - s.z0 + r, s.z1 + r - z)); return d; }
+  // What he stands on: the floor, or the top of something low that he jumped onto.
+  stand(x, z, feet) { let y = this.floor(x, z, feet); for (const s of this.solid) if (!s.round && !s.slope && !s.over && s.y1 <= feet + .12 && (y == null || s.y1 > y) && x > s.x0 - .45 && x < s.x1 + .45 && z > s.z0 - .45 && z < s.z1 + .45) y = s.y1; return y; }
+  // Moves something that is not steered by the player out of anything solid, to the nearest side.
+  push(p, r = .7) { for (const s of this.solid) { if (s.round || s.slope || s.walk || s.over || s.y0 > p.y + 2 || s.y1 < p.y + .3) continue; const a = p.x - s.x0 + r, b = s.x1 + r - p.x, c = p.z - s.z0 + r, d = s.z1 + r - p.z, m = Math.min(a, b, c, d); if (m <= 0) continue; if (m === a) p.x -= a; else if (m === b) p.x += b; else if (m === c) p.z -= c; else p.z += d; } this.clear(p, r); }
   // Slide around columns instead of stopping at them.
   clear(p, r = .8) { for (const s of this.solid) { const c = s.round; if (!c || s.y0 > p.y + 3 || s.y1 < p.y + 1) continue; let dx = p.x - c.x, dz = p.z - c.z; const l = Math.hypot(dx, dz), m = c.r + r; if (l >= m) continue; if (l < .01) { dx = 1; dz = 0; } const k = m / Math.max(l, .01); p.x = c.x + (dx - dz * .04) * k; p.z = c.z + (dz + dx * .04) * k; } }
   // Is this point inside something? Used to keep the camera out of walls.

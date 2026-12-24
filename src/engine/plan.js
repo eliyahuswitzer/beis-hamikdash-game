@@ -4,7 +4,7 @@ export class Plan {
   box(mat, x0, x1, y0, y1, z0, z1, o = {}) {
     this.boxes.push({ mat, x0, x1, y0, y1, z0, z1, ...o });
     if (o.walk) this.walk.push({ x0, x1, z0, z1, y: y1 });
-    if (o.solid || o.over) this.solid.push({ x0, x1, z0, z1, y0, y1, over: o.over }); // `over` marks a roof: it stops the camera, not the map
+    if (o.solid || o.over) this.solid.push({ x0, x1, z0, z1, y0, y1, over: o.over, walk: o.walk }); // `over` marks a roof: it stops the camera, not the map
   }
   guard(r) { this.solid.push({ y0: -9, y1: 999, ...r }); }
   // A wall running along `axis`, a0..a1 thick, b0..b1 long, with gates cut at c.

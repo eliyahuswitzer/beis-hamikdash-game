@@ -49,8 +49,8 @@ Each recording below is CC0: its maker gave up all rights to it, so it may be us
 Two original pieces, `clips/music-1.mp3` and `clips/music-2.mp3`, written and played by `tools/music.py`. They quote no known melody and use no recordings.
 
 ## Voices
-The spoken lines are made by a computer. **Say so in the game's credits**, because the license of the voice maker's audio decoder asks for it. Suggested words: "The voices are computer-made with BlueTTS, using voices from LibriTTS-R (CC BY 4.0)."
+The spoken lines are made by a computer. Say so in the game's credits. Suggested words: "The voices are computer-made with Fish Audio S3 Pro, and are no real person's."
 
-- BlueV3 by Maxim Melichov, version 3.0.1: https://huggingface.co/notmax123/BlueV3-onnx . Code and model MIT; its audio decoder is OpenRAIL-M, which limits harmful uses and claims no rights in what is made with it.
-- The voices adam, david, jonathan, michael, daniel, ariel and ethan come from readers in LibriTTS-R (Koizumi et al., 2023), CC BY 4.0.
-- The model itself is not part of the game. Only the finished recordings are.
+- The recordings were made with Fish Audio's S3 Pro, through OpenRouter, on a paid account. Fish's customer agreement (https://fish.audio/enterprise-terms/, read 2026-12-24) treats the recordings as the customer's, and nothing in it was found that bars publishing them. It asks the customer to have the rights to the voice.
+- So no library voice is used. Fish was given short clips made from written descriptions with VoxCPM2 (Apache-2.0, https://huggingface.co/openbmb/VoxCPM2). They are in the voice maker's `voices/` folder.
+- The game holds only the finished recordings.

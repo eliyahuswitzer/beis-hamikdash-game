@@ -8,18 +8,20 @@
 <header id="goal" hidden><strong id="gt"></strong><span id="gh"></span></header>
 <aside id="note" hidden></aside>
 <div id="bubble" hidden></div>
-<nav id="hud"><button id="info" type="button">Sources</button><output id="score">0 points</output><button id="menu" type="button" aria-label="Preferences">Preferences</button><button id="keys" type="button" aria-label="Controls">?</button></nav>
-<div id="mark" hidden><i>▼</i><span></span></div>
+<nav id="hud"><button id="info" type="button" data-t>Sources</button><output id="score">0 points</output><button id="menu" type="button" data-t aria-label="Preferences">Preferences</button><button id="say" type="button" aria-label="Feedback" data-t>Feedback</button><button id="keys" type="button" data-t="?" aria-label="Controls">?</button></nav>
+<div id="mark" dir="ltr" hidden><i>▼</i><span dir="auto"></span></div>
 <div id="beats" aria-live="polite"></div>
 <div id="stick" hidden><i></i></div>
 <div id="toast" role="status" hidden></div>
 <button id="act" type="button" hidden><kbd>E</kbd><span><small id="how">Press</small><b id="verb"></b></span></button>
-<button id="more" type="button" hidden><kbd>F</kbd> Something else</button>
-<div id="moves"><button id="jump" type="button">Jump</button><button id="crouch" type="button">Crouch</button></div>
+<button id="more" type="button" hidden><kbd>F</kbd> <span data-t>Something else</span></button>
+<div id="game"></div>
+<div id="pads" hidden></div>
+<div id="moves"><button id="jump" type="button" data-t>Jump</button><button id="crouch" type="button" data-t>Crouch</button></div>
 <canvas id="map" aria-label="Map of the area"></canvas>
 <section id="sheet" role="dialog" aria-label="Game panel" hidden></section>
 <section id="help" role="dialog" aria-label="Controls" hidden></section>
-<p id="load">Building the courtyards…</p>
+<p id="load" data-t>Building the courtyards…</p>
 <script type="module" src="src/main.js"></script>
 <script>addEventListener('error', e => { const l = document.getElementById('load'); if (!l.hidden) l.textContent = 'The game could not start here. It needs a browser with 3D graphics (WebGL) turned on.'; });</script>
 </body></html>

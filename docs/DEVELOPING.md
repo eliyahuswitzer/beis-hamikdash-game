@@ -59,3 +59,20 @@ To add a day or role, add a mission file, list it in `MISSIONS`, and set `ready`
 - `landed` in `src/main.js` decides what a jump from a height does.
 - `SOON` in `src/data/catalog.js` is the "Coming soon" list on the first screen.
 - Tests: `fi.mjs` the fire, `jump.mjs` jumping off the Mizbeach, `home.mjs` the first screen.
+
+## Small games (races, puzzles, skill, troublemakers)
+One file each in `src/games/`, and one line in `src/games/index.js`. Copy `src/games/example.js` to begin. A file exports `{id, name, what, goal, kind, role, start(api)}`, and `start` returns `{tick(dt), end()}`, both optional. `tick` stops while a panel, "?" or the preferences are open. Everything that is added through the api is taken away at the end, also when the player quits.
+- Place and people: `api.plan`, `api.plan.spots`, `api.me` (read it), `put(x, z, face)`, `floor(x, z)`, `blocked(x, z)`, `there(spot)`, `person(kind, i, {x, z, face})` with `.go(path, speed)` (a promise), `.put`, `.face`, `.act(pose)`, `.say(text)`, `.remove()`, and `crowd(false)` to hide the usual people. `group` holds your own three.js objects, and `tag(text)` makes a floating label.
+- The player: he walks as usual, with `arrow(spot)` for the way and `button(verb, fn)` for the blue button. After `walk(false)` the game moves him itself with `put`, `stride(0 to 1)`, `pose(name, amount)` and `camera({pos, look})`.
+- Keys and touch: `buttons([{id, text, key: 'KeyA', side: 'left', press(), release()}])` returns `{id: {held}}`. Each works with a key and with a finger, several at once.
+- `layer` is an empty element over the view. `banner`, `say`, `ask`, `fx`, `speak`, `score`, `wait(seconds, fn)`, `rand()` and `pick(list)` do what their names say. Use `rand`, so that the same seed gives the same game. `light(hour)` sets the time of day.
+- The end: `finish({medal, title, lines, src, score, lower, show, next: {text, go}})`. The best result and the experience are kept for you.
+- `tools/tests/games.mjs` tries all of this. `node tools/lines.mjs . lines.json` prints every line of text in the game, for translating.
+
+## Language, going back in time, solid things
+- The game is written in English. `src/engine/lang.js` turns each finished line into the player's language with `src/data/he.js`, just before it is shown. Text that a game draws by itself goes through `T()`.
+- A mistake can be undone with "Go back in time" or R. `Mission.mistake()` finds the step, and `rewind()` in `src/main.js` handles things done in the open world. Points that were taken off stay off.
+- `Physics.push` keeps the lamb and the other people out of solid things, and `Physics.stand` lets the player stand on something low.
+- In the choices, `mark` holds the words that are wrong. They are shown in red, unless the player picked the harder mode.
+- What the player says himself goes through `answer()`, and what he thinks through `sound.think`. The next speaker waits until he is done.
+- Tests: `voice.mjs`, `lang.mjs`, `redo.mjs`, `rew.mjs`, `bench.mjs`, `solid.mjs`, `glist.mjs`.

@@ -79,17 +79,22 @@ export class Sound {
   // --- voices. Both answer with a promise that ends when the line does. A new line takes the place of the last one.
   say(l) { return this.voice(l, false); }
   think(l) { return this.voice(l, true); }
-  prepare(lang) { if (this.a) return this.index().then(i => Promise.all(i.packs.filter(p => p.includes(`-${lang}-`)).map(p => this.bytes(p)))).catch(() => {}); }
+  // Fetches voices early: the player's own, and those of the people named in `who`. Any other is fetched when it first speaks.
+  prepare(lang, who = []) { if (this.a) return this.index().then(i => Promise.all([...new Set(['me', ...who].map(w => `voice-${lang}-${this.voiceOf(w)}.mp3`))].filter(p => i.packs.includes(p)).map(p => this.bytes(p)))).catch(() => {}); }
   index() { return this.voices ||= Promise.all([this.load(this.a, 'index.json'), this.cast || fetch(new URL('../cast.json', this.base)).then(r => r.json())]).then(([i, c]) => { this.cast = c; return i; }).catch(e => { this.voices = null; throw e; }); }
   voiceOf(who, mind) { const c = this.cast; return mind || who === 'me' ? c.me : c.names[who] || c.others[parseInt(key(who || ''), 16) % c.others.length]; }
+  // The recordings that make up a line: all of it in one if there is one, else the longest runs of sentences. Null if any of it is missing.
+  recorded(clips, parts, v, mind) {
+    const out = []; for (let i = 0; i < parts.length;) { let j = parts.length, c; for (; j > i && !c; j--) { const all = clips[key(parts.slice(i, j).join(' '))]; c = all && (all[v] || (!mind && all[Object.keys(all).find(n => n !== this.cast.me)])); } if (!c) return null; out.push(c); i = j + 1; } return out;
+  }
   hush() { this.turn++; const t = this.a?.currentTime; for (const s of this.line || []) { s.gain.gain.setTargetAtTime(0, t, .05); try { s.stop(t + .4); } catch {} } this.line = null; if (this.a) this.lift(); try { speechSynthesis.cancel(); } catch {} }
   veil(on) { const t = this.a.currentTime, v = this.bus; v.veil.frequency.setTargetAtTime(on ? 700 : 20000, t, on ? .18 : .5); v.world.gain.setTargetAtTime(this.volume.world * (on ? .4 : 1), t, .3); }
   lift() { this.veil(false); this.under(1); }
   async voice({ text, lang = 'en', who, pan = 0, far = 0 }, mind) {
     if (!this.a || !text) return; this.hush(); if (this.muted || !this.volume.voices) return; const turn = this.turn, a = this.a, parts = sentences(text); let clips = [];
     try {
-      const i = await this.index(), v = this.voiceOf(who, mind), found = parts.map(s => { const all = i.clips[lang]?.[key(s)]; return all && (all[v] || (!mind && all[Object.keys(all).find(n => n !== this.cast.me)])); });
-      if (found.every(Boolean)) clips = await Promise.all(found.map(c => this.clip(i.packs[c[0]], c[1], c[2])));
+      const i = await this.index(), v = this.voiceOf(who, mind), found = this.recorded(i.clips[lang] || {}, parts, v, mind);
+      if (found) clips = await Promise.all(found.map(c => this.clip(i.packs[c[0]], c[1], c[2])));
     } catch {}
     if (turn !== this.turn) return; this.under(mind ? .35 : .5); if (mind) { this.veil(true); this.fx('thought'); }
     if (clips.length) {
