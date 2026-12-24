@@ -1,4 +1,4 @@
-import { JOBS, LOTS } from '../data/missions/avodos.js';
+import { JOBS, LOTS, NEXT } from '../data/missions/avodos.js';
 import { RANKS, TASKS, LOST, LEAD, STEADY, THUMB, NOTE, rank, opened, needs } from '../data/adventure.js';
 import { SRC, COMPLAINTS, SORRY } from '../data/goral.js';
 import { NEW, save } from './save.js';
@@ -49,7 +49,7 @@ export class Day {
   gain(n) { const was = rank(this.a.xp); this.a.xp = Math.max(RANKS[was].xp, this.a.xp + n); this.keep(); const now = rank(this.a.xp); return now > was ? RANKS[now].name : ''; } // a rank is never lost
   // ---- after a mission: what the last page adds
   finished(m) {
-    if (!this.adventure) { const f = m.def.from, q = this.on.missions().find(o => o.id === f?.id); return { again: m.seen ? 'Now do it yourself' : this.task?.id === 'morning' ? 'Go to the goralos again' : q?.again || 'Do it again', go: () => this.task?.id === 'morning' && !m.seen ? this.first() : f ? this.on.play(this.on.make(f.id, this.on.rand(), f.opts), true) : this.pick(), menu: () => this.pick() }; }
+    if (!this.adventure) { const f = m.def.from, { washed, ...opts } = f?.opts || {}, on = NEXT[/^avodah-(.+)$/.exec(f?.id)?.[1]], to = n => n && { text: n.text, go: () => { this.task = null; this.on.play(this.on.make(`avodah-${n.job}`, this.on.rand(), { washed: true }), true, { watch: !!m.results.at(-1)?.watched, say: `You are now the kohen who won this: ${JOBS[n.job].name}. He washed his hands and feet earlier this morning.` }); } }, q = this.on.missions().find(o => o.id === f?.id); return { again: m.seen ? 'Now do it yourself' : this.task?.id === 'morning' ? 'Go to the goralos again' : q?.again || 'Do it again', go: () => this.task?.id === 'morning' && !m.seen ? this.first() : f ? this.on.play(this.on.make(f.id, this.on.rand(), opts), true) : this.pick(), next: m.outcome?.stop ? null : to(on), also: to(on?.also), menu: () => this.pick() }; }
     if (m.paid && m.score > m.paid.xp) { m.paid.up = this.gain(m.score - m.paid.xp); m.paid.xp = m.score; } if (!m.paid) { m.paid = { xp: Math.max(0, m.score) }; m.paid.up = this.gain(m.paid.xp); if (!m.seen) { this.a.done[m.def.id] = (this.a.done[m.def.id] || 0) + 1; if (m.def.id === 'ketores') this.a.ketores = true; } this.keep(); }
     const r = rank(this.a.xp), next = RANKS[r + 1]; return { lines: [`You gain ${m.paid.xp} experience.${next ? ` ${next.xp - this.a.xp} more to reach: ${next.name}.` : ''}`], up: m.paid.up, again: 'Go on with the day', go: () => this.hub() };
   }

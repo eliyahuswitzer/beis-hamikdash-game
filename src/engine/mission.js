@@ -33,7 +33,7 @@ export class Mission {
   }
   // The step where it went wrong, or -1 when nothing ended or spoiled the korban.
   mistake() { if (this.wrongAt != null) return this.wrongAt; const p = this.outcome?.points < 0 && this.picks.find(q => q.id); return p ? this.def.steps.findIndex(s => s.id === p.step) : -1; }
-  fine(points, act, src) { if (points > 0 && this.fx.watching?.()) return; this.fines.push({ points, act, src, at: this.i }); this.ui.score(this); this.fx.emit?.('score', { points, text: act, step: this.step?.id, total: this.score }); }
+  fine(points, act, src) { if (points > 0 && this.fx.watching?.()) return; this.fines.push({ points, act, src, at: this.i }); this.ui.score(this); this.fx.emit?.('score', { points, text: act, src, step: this.step?.id, total: this.score }); }
   // The turns still ahead of the player, ending at the target. When something is in the way of the next one, `nav` finds a way there first.
   route(p) {
     const rail = this.rail(p); if (rail) return rail;
@@ -49,7 +49,7 @@ export class Mission {
     return at.i + 1 > goal ? V.slice(goal, at.i + 1).reverse().filter((q, i, l) => i === l.length - 1 || i || far(q)) : V.slice(at.i + 1, goal + 1).filter((q, i, l) => i === l.length - 1 || i || far(q));
   }
   ahead(p) {
-    const s = this.step; if (!s) return []; const pts = [...(this.plan.routes[s.id] || []), this.spots[s.at]].map(q => Array.isArray(q) ? { x: q[0], z: q[1] } : q);
+    const s = this.step; if (!s) return []; const pts = [...(!s.direct && this.plan.routes[s.id] || []), this.spots[s.at]].map(q => Array.isArray(q) ? { x: q[0], z: q[1] } : q);
     while (this.leg < pts.length - 1 && Math.hypot(p.x - pts[this.leg].x, p.z - pts[this.leg].z) < 9) this.leg++;
     for (let i = this.leg; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], l = Math.hypot(b.x - a.x, b.z - a.z), t = ((p.x - a.x) * (b.x - a.x) + (p.z - a.z) * (b.z - a.z)) / l / l; if (t > .04 && t < 1 && Math.hypot(a.x + (b.x - a.x) * t - p.x, a.z + (b.z - a.z) * t - p.z) < 14) this.leg = i + 1; }
     return pts.slice(this.leg);

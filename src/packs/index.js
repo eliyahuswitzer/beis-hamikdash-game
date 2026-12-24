@@ -10,3 +10,7 @@ export { default as gadol } from './gadol/index.js';
 export { default as mentor } from './mentor/index.js';
 export { default as clock } from './clock/index.js';
 export { default as court } from './court/index.js';
+export { default as shabbos } from './shabbos/index.js';
+export { default as pesach } from './pesach/index.js';
+export { default as yk } from './yk/index.js';
+export { default as sukkos } from './sukkos/index.js';

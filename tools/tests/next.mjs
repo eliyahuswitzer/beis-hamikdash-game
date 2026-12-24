@@ -1,0 +1,8 @@
+// node next.mjs [phone]: the whole morning, from the ash to the wine, going on with the "Next" button each time
+import {open} from './play.mjs';const ph=process.argv[2]==='phone',{b,p}=await open(ph?390:1200,ph?780:760,ph);let bad=0;const ok=(n,v,x)=>{if(!v)bad++;console.log(v?'ok  ':'FAIL',n,x??'')};p.on('pageerror',e=>ok('error',0,e.message));
+await p.evaluate(()=>{const G=__game;G.day.on.play(G.make('avodah-deshen',5),true)});await p.click('button:text-is("Watch it done")');let hour=-9;
+for(let n=0;n<16;n++){const a=await p.evaluate(()=>{const G=__game;return{t:G.def().title,x:G.me.x,z:G.me.z,h:G.w.hour,on:G.auto.on,first:G.mission().step?.id,sheep:G.w.beastAt}});ok(a.t,a.on&&(n===0||a.first!=='kiyor')&&a.h>=hour-.01,JSON.stringify(a));hour=a.h;
+ let r;for(let g=0;g<300;g++){r=await p.evaluate(()=>{const G=__game;G.auto.speed=16;const t0=performance.now();while(G.auto.on&&G.mission().step&&performance.now()-t0<700)G.run(1/60,1e9);return{end:!G.mission().step,x:G.me.x,z:G.me.z}});if(r.end)break;await p.waitForTimeout(10)}if(!r.end){ok('reached the end',0);break}
+ await p.waitForTimeout(250);const B=await p.evaluate(()=>[...document.querySelectorAll('#sheet .acts button')].map(b=>(b.className.includes('go')?'*':'')+b.innerText));if(n===1)await p.screenshot({path:`/tmp/next${ph?'p':''}.jpg`,type:'jpeg',quality:85});const go=B.find(x=>/^\*Next: /.test(x));if(!go){ok('the last one',/wine/i.test(a.t),B.join(' | '));break}
+ console.log('     ',B.slice(0,3).join(' | '));await p.click(`#sheet .acts button:text-is("${go.slice(1)}")`);await p.waitForTimeout(60);const c=await p.evaluate(()=>[__game.me.x,__game.me.z]);ok('same place',Math.hypot(c[0]-r.x,c[1]-r.z)<4,c.map(v=>v|0).join())}
+console.log(bad?'BAD':'all ok');await b.close();process.exit()

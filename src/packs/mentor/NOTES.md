@@ -1,7 +1,7 @@
 # The mentor, and the owner of the korban
 - `lines.js`: every line, and what follows after a korban was ruined, with sources. No line holds a name or a number, so each can be recorded once.
 - `index.js`: when Tuvyah speaks. He listens to the events of the game, so every mission has him without doing anything. `card.js` and `mentor.css` are how he looks, and `tuvyah.jpg` is one of the game's own figures.
-- `speed.js`: 2 points for each thing that was done without wandering off. A brisk walk is enough, and running earns nothing more. Steps with a thought are never timed. The points come at the end, and not when the korban was lost.
+- `speed.js`: 2 points for each thing that was done without wandering off. It never rewards pace: whoever enters the Azarah walks calmly (Rambam, Beis HaBechirah 7:5), so half of the usual walk is enough, and going faster earns nothing more. Steps with a thought are never timed. The points come at the end, and not when the korban was lost.
 - `owner.js`: comforting the owner of a chatas or asham (key O, or the button), and the talk after a korban was ruined or doesn't count for him.
 
 ## What is decided where
@@ -15,7 +15,8 @@
 - GUESS: all the points, and three of five.
 - GUESS: the owner forgives in every case. The Rambam says that he should (Teshuvah 2:10), not that he always does.
 - RAV: who pays when the blood spilled, or after a wrong thought that isn't pigul (except for a chatas brought as another korban, which is in Rashi). The page says that it isn't settled.
-- RAV: whether the owner of a nedavah brings another. The page says that too.
+- RAV: whether the owner of a nedavah brings another. The page follows Rashi (Gittin 53a), who writes it about pigul. How the Rambam rules, and what applies when the korban is kasher but doesn't count for him, is open.
+- LIMIT: a Kohen who really mistook one korban for another doesn't uproot it at all (Pesulei Hamukdashin 15:1). The game has no such mistake: whoever picks the thought picks it knowing which korban it is. "I did not know" in the talk means that he didn't know what the thought does.
 - Tuvyah and everything that he and the owners say is invented.
 
 ## Tests

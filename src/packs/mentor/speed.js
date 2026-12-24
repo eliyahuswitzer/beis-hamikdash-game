@@ -1,6 +1,7 @@
-// Points for going straight to the next thing. What counts is a brisk walk without wandering off, so running earns nothing more.
+// Points for going straight to the next thing without wandering off. Whoever enters the Azarah walks calmly (Rambam, Beis HaBechirah 7:5),
+// so the time is enough for half of the usual walk, and walking faster or running earns nothing more.
 // A step with a thought is never timed, because nobody should hurry a thought.
-export const PER_STEP = 2, WALK = 15, SLACK = 4, FAR = 8; // points, amos in a second, seconds to spare, and the shortest way that is timed
+export const PER_STEP = 2, WALK = 8, SLACK = 6, FAR = 8; // points, amos in a second, seconds to spare, and the shortest way that is timed
 export class Speed {
   constructor() { this.reset(); }
   reset() { this.prompt = {}; this.at = -1; this.clock = 0; this.par = 0; }

@@ -30,20 +30,22 @@ export async function comfort(w, crying) {
 export function cause(m) {
   const o = m.outcome; if (!o) return null; if (!o.code) return o.stop ? 'spill_neck' : null; if (o.code === 'pigul') return 'pigul'; if (o.code === 'valid_not_credited') return 'wrong_name'; if (o.code !== 'pasul') return null;
   const olah = m.def.type === 'olah', ids = m.picks.map(p => p.id).filter(i => i && !(olah && i.endsWith('_eat'))), has = k => ids.some(i => i.startsWith(k)), kinds = [has('time'), has('place'), has('other')].filter(Boolean).length;
-  return kinds > 1 ? 'mixed' : has('other') ? 'wrong_name_chatas' : 'place';
+  return kinds > 1 ? 'mixed' : has('other_korban') ? 'wrong_name_chatas' : has('other') ? 'wrong_owner_chatas' : 'place';
 }
+// What the Kohen tells him: which wrong thing he had in mind.
+export const telling = (why, m) => TALK.say[why] || TALK.say[m.picks.find(p => p.id?.startsWith('other')).id + (why === 'wrong_name' ? '' : '_chatas')];
 export function verdict(why, def, knew) {
-  const S = STATUS, k = knew ? 'knew' : 'not', pays = (S.pays[why] || S.pays.other)[k], yours = knew ? (why === 'wrong_name' ? S.yours.knew : S.yours.lav) : S.yours.not;
-  return [['The korban', [S.korban[why], []]], ['The animal', why === 'wrong_name' ? S.animal.fine : S.animal.ruined], ['Does he have to bring another?', S.another[def.vow || 'sin']], ['Who pays for the loss?', pays], ['Are you responsible?', yours]];
+  const S = STATUS, k = knew ? 'knew' : 'not', pays = (S.pays[why] || S.pays.other)[k], yours = knew ? S.yours.lav : S.yours.not, by = def.vow || 'sin';
+  return [['The korban', [S.korban[why], []]], ['The animal', why === 'wrong_name' ? S.animal.fine : S.animal.ruined], ['Does he have to bring another?', S.another[`${by}_${why}`] || S.another[by]], ['Who pays for the loss?', pays], ['Are you responsible?', yours]];
 }
 export async function answerFor(w, m) {
-  const why = cause(m); if (!why || !isOwners(w)) return null; const def = m.def, who = def.owner, here = () => w.mission === m && !m.step, spots = w.plan.spots, at = spots.owner, me = spots.meet, by = def.vow || 'sin', P = TALK.points;
+  const why = cause(m); if (!why || !isOwners(w)) return null; const def = m.def, who = def.owner, here = () => w.mission === m && !m.step, spots = w.plan.spots, at = spots.owner, me = spots.meet, by = def.vow || 'sin', P = TALK.points, tell = telling(why, m), sure = ['pigul', 'wrong_name_chatas'].includes(why);
   document.body.classList.add('hush'); await w.wait(.8); const o = w.owner; if (!here()) return document.body.classList.remove('hush'), null; // he walks over to the Ezras Yisrael
   w.carry = ''; o.path = []; o.then = null; o.pose = null; if (at && me) { o.g.position.set(at.x, at.y ?? w.phys.floor(at.x, at.z, 1e5) ?? 0, at.z); w.put(me.x, me.z); face(w); } document.body.classList.remove('hush'); await w.wait(.5); if (!here()) return null;
   const B = TALK.before, go = await ask(w, who, B.text, B.opts, B.note, B.src); give(w, go.kind, go.kind > 0 ? P.told : P.hid, TALK.before.src);
-  if (go.kind < 0) await ask(w, who, says(w, TALK.busy), [{ text: TALK.say[why] }]); await w.answer(TALK.say[why]); if (!here()) return null;
+  if (go.kind < 0) await ask(w, who, says(w, TALK.busy), [{ text: tell }]); await w.answer(tell); if (!here()) return null;
   o.pose = 'upset'; let knew = false; const upset = (why === 'wrong_name' ? TALK.uncredited : TALK.upset)[by]; let line = upset;
-  if (why !== 'spill_neck') { const q = why === 'wrong_name' ? TALK.askName : TALK.ask, a = await ask(w, who, says(w, `${upset} ${q}`), [{ text: TALK.knew, yes: true }, { text: TALK.not }], TALK.knewNote, STATUS.pays.pigul.not[1]); await w.answer(a.text); knew = !!a.yes; line = !knew ? TALK.honest : ['pigul', 'wrong_name_chatas'].includes(why) ? TALK.owe : TALK.angry; if (!here()) return null; }
+  if (why !== 'spill_neck') { const q = why === 'wrong_name' ? TALK.askName : TALK.ask, a = await ask(w, who, says(w, `${upset} ${q}`), [{ text: TALK.knew, yes: true }, { text: TALK.not }], sure ? TALK.knewNote : '', sure ? STATUS.pays[why].knew[1] : undefined); await w.answer(a.text); knew = !!a.yes; line = !knew ? TALK.honest : sure ? TALK.owe : TALK.angry; if (!here()) return null; }
   let a = await ask(w, who, says(w, line), mixed(TALK.answers, def.seed)); await w.answer(a.text); give(w, a.kind, a.kind > 0 ? P.sorry : P.brushed, TALK.src);
   const last = a.to === 'happen' ? TALK.late : TALK[a.to]; if (a.to === 'happen') { a = await ask(w, who, says(w, TALK.happen), [{ text: TALK.again }]); await w.answer(a.text); } if (!here()) return null;
   o.pose = null; await new Promise(ok => w.open('mentor-verdict', { who, last: says(w, last), rows: verdict(why, def, knew), ok })); return { why, knew, honest: go.kind > 0 };

@@ -5,7 +5,7 @@ import { move } from '../engine/actors.js';
 import { clamp, deck, night, shuffle, sefaria, el, meter, looks, pads as makePads, allowed, tall } from './kit.js';
 export const SRC = {
   race: ['Mishnah Yoma 2:1', sefaria('Mishnah_Yoma', '2.1')], stop: ['Mishnah Yoma 2:2', sefaria('Mishnah_Yoma', '2.2')], four: ['Yoma 22a', sefaria('Yoma', '22a.11-14')], tie: ['Rashi, Yoma 22a', sefaria('Rashi_on_Yoma', '22a.1')],
-  stride: ['Mechilta, Bachodesh 11', sefaria('Mekhilta_DeRabbi_Yishmael%2C_Tractate_Bachodesh', '11.20-30')], rashi: ['Rashi, Shemos 20:23', sefaria('Rashi_on_Exodus', '20.23')], after: ['Yoma 23a', sefaria('Yoma', '23a')],
+  stride: ['Mechilta, Bachodesh 11:19-20', sefaria('Mekhilta_DeRabbi_Yishmael%2C_Tractate_Bachodesh', '11.19-20')], rashi: ['Rashi, Shemos 20:23', sefaria('Rashi_on_Exodus', '20.23')], after: ['Yoma 23a', sefaria('Yoma', '23a')],
 };
 const STEP = .55, FASTEST = .11, WIDE = 1.7, TRIP = 1.45, DEAD = .12; // amos in a small step, seconds in the quickest useful one, amos in a wide stride, seconds lost, and how close is a dead heat
 // Showing off, when he is ahead. It costs time and a medal, the others run harder, and doing it twice ends on the floor.
@@ -28,7 +28,7 @@ export default {
     const pads = makePads(api, [
       { id: 'left', text: 'Left foot', key: ['KeyA', 'ArrowLeft'], label: 'A', side: 'left', press: () => tap('left') }, { id: 'right', text: 'Right foot', key: ['KeyD', 'ArrowRight'], label: 'D', side: 'right', press: () => tap('right') },
       { id: 'wide', text: 'Wide stride', key: ['ShiftLeft', 'ShiftRight'], label: 'Shift', side: 'mid', press: wide }, { id: 'shove', text: 'Shove him', key: ['KeyX'], label: 'X', side: 'mid', press: shove, hidden: true }, { id: 'taunt', text: 'Taunt them', key: ['KeyC'], label: 'C', side: 'mid', press: taunt, hidden: true } ]);
-    api.ask('Race up the ramp', 'It is still night, and there is no lottery for this yet. Whoever wants to do terumas hadeshen runs for it. The first one to come within four amos of the top wins.',
+    api.ask('Race up the ramp', 'It is very early, and there is no lottery for this yet. Whoever wants to do terumas hadeshen runs for it. The first one to come within four amos of the top wins.',
       [{ text: 'Line up', go: () => { stage = 'line'; clock = 0; api.banner('Line up', 'Left, right, left, right. Small and even steps go fastest.'); } }], 'Tap left and right in turn, one small step each. Wide strides are not for the Mizbeach.', [SRC.race, SRC.rashi]);
     function tap(side) {
       if (stage === 'line') { if (!taught) { taught = 1; api.say('Not yet. Wait for the word.'); } return; } if (stage !== 'run' || down > 0 || turned > 0 || end != null) return;
@@ -36,7 +36,7 @@ export default {
       const even = last && gap ? 1 - clamp(Math.abs(g - gap) / Math.max(g, gap, .12) * 1.6) : .5; steady += (even - steady) * .35; const push = STEP * (.68 + .32 * steady) * Math.min(1, g / FASTEST);
       d += push; gap = g; last = side; lastAt = t; tapped++; api.fx('step', { vol: .8 }); feel.name(steady > .75 ? 'Steady' : g < FASTEST ? 'Too quick' : 'Rhythm'); pads.set('left', { hot: side === 'right' }); pads.set('right', { hot: side === 'left' });
     }
-    function wide() { if (stage !== 'run' || down > 0 || turned > 0 || end != null) return; leap = WIDE; down = TRIP; trips++; steady = 0; last = null; gap = 0; api.fx('swish'); api.say(trips === 1 ? 'That was a wide stride, and it tripped you. On the ramp one walks heel to toe.' : 'Again? Small steps.', [SRC.stride]); }
+    function wide() { if (stage !== 'run' || down > 0 || turned > 0 || end != null) return; leap = WIDE; down = TRIP; trips++; steady = 0; last = null; gap = 0; api.fx('swish'); api.say(trips === 1 ? 'That was a wide stride, and it tripped you. The Mechilta says to go up heel to toe.' : 'Again? Small steps.', [SRC.stride]); }
     function shove() { if (stage !== 'run' || !near || !allowed(api)) return; near.fallen = .01; stage = 'shoved'; clock = 0; api.fx('thud'); api.fx('gasp'); api.banner('He fell', ''); pads.show(false); }
     const ahead = () => them.every(q => q.d < shown - .5);
     function taunt() {

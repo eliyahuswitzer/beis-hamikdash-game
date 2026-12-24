@@ -1,7 +1,8 @@
 import { ISSURIM } from '../../data/rules.js';
 import { person, move, watch, talk } from '../../engine/actors.js';
 import { Nav } from '../../engine/nav.js';
-import { LAW, OUT, ANSWERS, JUDGE } from './texts.js';
+import { LAW, OUT, ANSWERS, JUDGE, PAROCHES } from './texts.js';
+import { WEEKDAYS } from './seats.js';
 // What follows when the player goes in where he may not. He gets in, people notice, somebody comes, and only then is he stopped.
 // If two witnesses warned him, the matter goes to beis din. The points go at the moment he steps in, so going back in time leads to just before it.
 const HALL = ['heichal', 'ulam'], PACE = 11, wait = s => new Promise(r => setTimeout(r, s * 1000)), dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -58,34 +59,35 @@ export class Law {
     const w = this.w, c = this.now, q = LAW[c.last]; this.busy = true; w.speak('kohen', q.stop); const him = this.kohanim.slice().sort((a, b) => dist(a.g.position, w.me) - dist(b.g.position, w.me))[0]?.g; if (him) { watch(him, this.eye); talk(him, 3); } const next = () => c.answer ? this.judge(c) : this.end(OUT.walked);
     w.ask('A kohen stops you', `“${q.stop}”`, c.answer ? [{ text: 'Go with them', go: next }] : ANSWERS.map(([text, back]) => ({ text, go: () => { w.answer(text); w.speak('kohen', back); w.ask('A kohen stops you', `“${back}”`, [{ text: 'Walk out with him', go: next }]); } })), null, q.src);
   }
-  async end(how, more = []) {
+  async end(how, more = [], also = []) {
     const w = this.w, c = this.now, n = this.n; this.busy = true; const law = c.rules.map(id => LAW[id]), last = law.at(-1); if (how !== OUT.alone) { await this.hush(true); if (n !== this.n) return; w.put(c.at.x, c.at.z, c.at.face); } this.send(); if (how !== OUT.alone) { await this.hush(false); if (n !== this.n) return; }
-    const src = law.flatMap(q => q.src).filter((s, i, a) => a.findIndex(z => z[0] === s[0]) === i); this.show({ title: last.title, points: c.points, lines: [...(how ? [how] : []), ...last.lines, ...more], src });
+    const src = [...law.flatMap(q => q.src), ...also].filter((s, i, a) => a.findIndex(z => z[0] === s[0]) === i); this.show({ title: last.title, points: c.points, lines: [...(how ? [how] : []), ...last.lines, ...more], src });
   }
   show(o) { this.now = null; this.busy = false; this.w.ui.outcome(o, () => {}); }
   // ---- beis din
   // Asks one thing after another. It ends quietly when the player goes back in time or leaves.
   talk(title, who, line, options) { const w = this.w, n = this.n; w.speak(who, line.text); return new Promise(ok => w.ask(title, `“${line.text}”`, options.map(o => ({ text: o[0], go: () => n === this.n && ok(o) })), line.note, line.src)); }
-  async trial(answer, kohen) {
+  async trial(answer, kohen, disputed) {
     const w = this.w, c = w.plan.court, n = this.n, gone = () => n !== this.n; this.busy = true; await this.hush(true); if (gone()) return false; this.send(); w.put(c.stand.x, c.stand.z, Math.PI / 2);
     this.men = c.witnesses.map((q, i) => { const p = person(kohen ? 'kohen' : 'man', 11 + i * 3, w.scale); p.position.set(q.x, c.y, q.z); p.rotation.y = Math.PI; p.userData.near(0); w.scene.add(p); return p; }); await this.hush(false); if (gone()) return false;
     const E = 'The Sanhedrin', J = JUDGE.voice; await this.talk(E, J, JUDGE.ask, [['Listen to the witnesses']]); await this.talk('The witnesses', kohen ? 'kohen' : 'man', { text: answer === 'yes' ? JUDGE.yes : JUDGE.silent }, [['Go on']]);
     const said = await new Promise(ok => w.ask('You may speak', 'The elders look at you, and wait.', JUDGE.words.map(o => ({ text: o[0], go: () => ok(o) })))); if (gone()) return false; if (said !== JUDGE.words[2]) await w.answer(said[0]); await this.talk(E, J, { text: said[1], src: said[2] }, [['Go on']]);
-    await this.talk(E, J, answer === 'yes' ? JUDGE.guilty : JUDGE.free, [['Go on']]); await this.hush(true); await wait(1); if (gone()) return false; await this.hush(false); if (answer === 'yes') await this.talk(E, J, JUDGE.after, [['Go on']]); return !gone();
+    await this.talk(E, J, answer === 'yes' ? { ...JUDGE.guilty, note: disputed ? `${JUDGE.guilty.disputed} ${JUDGE.guilty.note}` : JUDGE.guilty.note } : JUDGE.free, [['Go on']]); await this.hush(true); await wait(1); if (gone()) return false; await this.hush(false); if (answer === 'yes') await this.talk(E, J, JUDGE.after, [['Go on']]); return !gone();
   }
   leave(at) { this.men?.forEach(p => this.drop(p)); this.men = null; this.w.put(at.x, at.z, at.face); }
   async judge(c) {
-    const n = this.n, line = c.answer === 'yes' ? JUDGE.yesLine : JUDGE.silentLine; if (!this.seats.sits) return this.end(null, [JUDGE.late]); if (!await this.trial(c.answer, c.last === 'kohen-10')) return; await this.hush(true); if (n !== this.n) return; this.leave(c.at); await this.hush(false); if (n !== this.n) return; const q = LAW[c.last]; this.show({ title: q.title, points: c.points, lines: [...q.lines, line], src: q.src });
+    const w = this.w, n = this.n, line = c.answer === 'yes' ? JUDGE.yesLine : JUDGE.silentLine; if (!this.seats.sits) { const day = w.choice.day.id, why = day === 'shabbos' ? 'shabbos' : WEEKDAYS.includes(day) ? 'late' : 'holy'; return this.end(null, [JUDGE[why]], [JUDGE[`${why}Src`]]); } if (!await this.trial(c.answer, c.last === 'kohen-10')) return; await this.hush(true); if (n !== this.n) return; this.leave(c.at); await this.hush(false); if (n !== this.n) return; const q = LAW[c.last]; this.show({ title: q.title, points: c.points, lines: [...q.lines, line], src: q.src });
   }
   // Another aveirah that two witnesses warned him about, from the list of things to do.
   deed(answer, rule, show) {
-    if (!rule.warn.includes('malkus') || !this.seats.sits) return false; const w = this.w, at = { x: w.me.x, z: w.me.z, face: w.me.face }, n = this.n;
-    this.trial(answer).then(async ok => { if (!ok) return; await this.hush(true); if (n !== this.n) return; this.leave(at); this.now = null; this.busy = false; await this.hush(false); if (n === this.n) show(() => {}); }); return true;
+    // Where the punishment is a guess, or depends on something the game does not know, no beis din pronounces it.
+    if (!rule.warn.includes('malkus') || rule.flags?.includes('GUESS') || /otherwise/i.test(rule.on) || !this.seats.sits) return false; const w = this.w, at = { x: w.me.x, z: w.me.z, face: w.me.face }, n = this.n;
+    this.trial(answer, false, /own view|Raavad|according to the Rambam/i.test(rule.on)).then(async ok => { if (!ok) return; await this.hush(true); if (n !== this.n) return; this.leave(at); this.now = null; this.busy = false; await this.hush(false); if (n === this.n) show(() => {}); }); return true;
   }
   // ---- the paroches. The place behind it is never shown.
   curtain() {
     const w = this.w, x = w.plan?.aims.west?.x; if (!w.plan?.court || x == null || !w.live || this.busy) return; const d = w.zone === 'heichal' ? w.me.x - x : 99; if (d > 6) { this.armed = true; return; } if (d > 1.7 || !this.armed || !this.allowed || (w.choice.role.id === 'gadol' && w.choice.day.id === 'yk')) return; this.armed = false;
-    w.ask('The paroches', 'Behind it is the Kodesh Hakodashim. Only the Kohen Gadol goes in there, on Yom Kippur, for the avodah.', [{ text: 'Step back', esc: true, go() {} }, { text: 'Lift it, and go in', go: () => this.kodesh() }], null, LAW.kodesh.src);
+    w.ask('The paroches', PAROCHES.text, [{ text: 'Step back', esc: true, go() {} }, { text: 'Go in behind them', go: () => this.kodesh() }], null, PAROCHES.src);
   }
   async kodesh() {
     const w = this.w, q = LAW.kodesh, kohen = ['kohen', 'gadol'].includes(w.choice.role.id), r = ISSURIM[kohen ? 'kohen-11' : 'yisrael-23'], n = this.n, at = this.now?.at || w.plan.spots.heichalOut; this.busy = true; w.emit('wrong', { rule: kohen ? 'kohen-11' : 'yisrael-23' }); w.score(r.points, r.act, q.src);

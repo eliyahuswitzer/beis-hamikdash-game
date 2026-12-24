@@ -28,7 +28,7 @@ function test(api, levels, today, listed) {
   const right = () => levels[L].ask === 'made' ? 'd' + m.day : read(m, day) ? 'yes' : 'no';
   function answer(id) {
     if (!on) return; on = false; const good = id === right(); card.classList.add(good ? 'good' : 'bad');
-    if (good) { ok++; sum.right(id); api.fx('tap'); note.textContent = T('Right!'); wait(.75, next); }
+    if (good) { ok++; sum.right(id); api.fx('tap'); note.textContent = T('That is right!'); wait(.75, next); }
     else { sum.wrong(id, [right()]); api.fx('gasp', { vol: .3 }); note.textContent = T((id ? '' : 'Too slow. ') + (levels[L].ask === 'made' ? `It was made on day ${m.day}.` : why(m))); if (r() < .45) men[Math.floor(r() * 4)].say(T(SAY[Math.floor(r() * SAY.length)]), false); wait(2.9, next); }
   }
   function tick(dt) { wait.tick(dt); if (!on) return; left -= dt; bar.style.setProperty('--v', clamp(left / full)); bar.classList.toggle('low', left < full * .3); if (left <= 0) answer(null); }

@@ -2,7 +2,7 @@
 import { T } from '../engine/lang.js';
 import { clamp, deck, sefaria, el, looks, pads as makePads, later, remark, tally } from './kit.js';
 const KM = 'Mishneh_Torah%2C_Vessels_of_the_Sanctuary_and_Those_Who_Serve_Therein', MK = 'Mishneh_Torah%2C_Sacrificial_Procedure';
-export const SRC = { seals: ['Mishnah Shekalim 5:3', sefaria('Mishnah_Shekalim', '5.3')], desk: ['Mishnah Shekalim 5:4', sefaria('Mishnah_Shekalim', '5.4')], evening: ['Rambam, Klei Hamikdash 7:10-12', sefaria(KM, '7.10-12')], none: ['Mishnah Menachos 9:6', sefaria('Mishnah_Menachot', '9.6')], sizes: ['Rambam, Maaseh Hakorbanos 2:2-4', sefaria(MK, '2.2-4')] };
+export const SRC = { seals: ['Mishnah Shekalim 5:3', sefaria('Mishnah_Shekalim', '5.3')], desk: ['Mishnah Shekalim 5:4', sefaria('Mishnah_Shekalim', '5.4')], evening: ['Rambam, Klei Hamikdash 7:10-12', sefaria(KM, '7.10-12')], none: ['Rambam, Maaseh Hakorbanos 2:2-3', sefaria(MK, '2.2-3')], sizes: ['Rambam, Maaseh Hakorbanos 2:2-4', sefaria(MK, '2.2-4')] };
 // The four seals, with the wine that goes with each in twelfths of a hin (Rambam, Maaseh Hakorbanos 2:4). That is how the evening knows what is missing.
 export const SEALS = { calf: { name: 'Calf', he: 'עגל', wine: 6 }, ram: { name: 'Male', he: 'זכר', wine: 4 }, kid: { name: 'Kid', he: 'גדי', wine: 3 }, sinner: { name: 'Sinner', he: 'חוטא', wine: 9 }, none: { name: 'No seal', he: '', wine: 0 } };
 export const ORDERS = {

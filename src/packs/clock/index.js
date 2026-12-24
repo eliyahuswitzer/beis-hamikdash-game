@@ -24,7 +24,7 @@ function fresh(w, hour) { const had = !!c.day; c.day = { place: place(w), hour, 
 function begun(w) { // a mission begins. It goes on with the same day when there is still time for it
   const def = w.def, job = /^avodah-(.+)$/.exec(def.from?.id || '')?.[1], same = c.day?.place === place(w); c.at.clear(); c.skip = null; c.lines.length = 0; c.back = c.gamed = false; if (!same) c.day = null;
   const bound = def.steps.map(s => limitOf(def, s)).find(Boolean); let hour;
-  if (def.hour != null || job) { hour = def.hour ?? STARTS[job] ?? LIMB; if (c.day?.hour > hour + .01) fresh(w, hour); }
+  if (def.hour != null || job) { hour = def.hour ?? STARTS[job] ?? LIMB; if (def.follows && c.day) hour = Math.max(hour, c.day.hour); if (c.day?.hour > hour + .01) fresh(w, hour); }
   else if (bound) { const last = LIMITS[bound].at(w.choice.day.id) - 1.5; if (c.day?.hour > last) { fresh(w, MORNING); say('It was too late in the day for another korban, so this is the next morning.'); } else if (c.day?.count) say(`You have already brought ${c.day.count} today, and there is time for one more.`); hour = Math.max(MORNING, c.day?.hour ?? MORNING); }
   else hour = c.day?.hour ?? w.hour;
   if (!c.day) fresh(w, hour); c.day.hour = hour; w.hour = hour;

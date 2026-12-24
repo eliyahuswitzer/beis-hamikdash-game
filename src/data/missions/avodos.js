@@ -23,7 +23,7 @@ export const JOBS = {
   shechitah: { name: 'The shechitah of the tamid', title: 'Slaughter the morning tamid', finished: 'The tamid has been slaughtered', src: [T(1, 9), T(1, 11)], sheep: 'tamid',
     intro: 'You won the shechitah of the morning tamid. The lamb was checked again by torchlight. It drinks first, and then you wait for the gate of the Heichal.', steps: [
       wash(), act('drink', 'tamidRing', 'Give the lamb water from a golden cup', 'Let it drink', 'drink', 'tamid', { hold: 2.2, anim: 'lean', src: [T(1, 9), M(3, 4)], done: 'The water makes it easier to skin.' }),
-      { id: 'gate', type: 'watch', quiet: true, points: 5, seconds: 4, title: 'Wait for the great gate of the Heichal to open', at: 'tamidRing', src: [T(6, 1)], during: 'You wait beside the lamb and listen for the gate.', done: 'The gate is open. Now.' },
+      { id: 'gate', direct: true, type: 'watch', quiet: true, points: 5, seconds: 4, title: 'Wait for the great gate of the Heichal to open', at: 'tamidRing', src: [T(6, 1)], during: 'You wait beside the lamb and listen for the gate.', done: 'The gate is open. Now.' },
       act('shechitah', 'tamidRing', 'Do the shechitah at the second ring, in the northwest', 'Do the shechitah', null, 'tamid', { points: 20, hold: .6, effect: 'offered', src: [T(1, 11), T(6, 1)], done: 'The morning tamid is done in the northwest, facing the sun. It is not shown.' })] },
   dam: { name: 'The blood of the tamid', title: 'Receive the blood and throw it', finished: 'The blood of the tamid is on the Mizbeach', src: [T(4, 6), T(6, 2)], sheep: 'lying',
     intro: 'You won the next part. You receive the blood of the tamid and put it on the Mizbeach.', steps: [
@@ -70,4 +70,12 @@ export const LOTS = [
   { id: 'lot3', name: 'The third goral', jobs: ['ketores'], circle: 7, about: 'One kohen wins the ketores. Only those who have never offered it join.', src: [T(4, 7)] },
   { id: 'lot4', name: 'The fourth goral', jobs: ['toFire'], circle: 6, about: 'One kohen brings the limbs from the ramp to the fire.', src: [T(4, 8)] },
 ];
-export const avodah = (id, seed) => ({ ...JOBS[id], id, seed, introSrc: JOBS[id].src, start: 'kohenStart', again: 'Do it again' });
+// What follows in the morning, by Temidin Umusafin 6:1-5. `also` is what may come first or instead. The ash of the golden Mizbeach is cleared during the shechitah, and every limb is carried by a kohen of its own.
+const LIMBS = ['head', 'arms', 'tail', 'chest', 'sides', 'innards'];
+export const NEXT = {
+  deshen: { job: 'shechitah', text: 'Next: slaughter the morning tamid' }, shechitah: { job: 'dam', text: 'Next: throw the blood of the tamid', also: { job: 'ash', text: 'First, clear the golden Mizbeach' } }, ash: { job: 'dam', text: 'Next: throw the blood of the tamid' }, dam: { job: 'menorah', text: 'Next: prepare the lamps of the menorah' }, menorah: { job: 'head', text: 'Next: bring the limbs to the ramp' },
+  ...Object.fromEntries(LIMBS.map((id, i) => [id, i < 5 ? { job: LIMBS[i + 1], text: `Next: ${['', 'the two forelegs', 'the tail and the left hind leg', 'the chest and the neck', 'the two sides', 'the innards'][i + 1]}`, also: { job: 'ketores', text: 'Go on to the ketores' } } : { job: 'ketores', text: 'Next: offer the ketores' }])),
+  ketores: { job: 'toFire', text: 'Next: bring the limbs up to the fire' }, toFire: { job: 'soles', text: 'Next: offer the flour of the nesachim' }, soles: { job: 'chavitin', text: 'Next: offer the chavitin' }, chavitin: { job: 'wine', text: 'Next: pour the wine of the tamid' },
+};
+// Whoever goes on from another avodah plays a kohen who washed earlier in the morning, and that lasts for the whole day (Bias Hamikdash 5:3).
+export const avodah = (id, seed, o = {}) => ({ ...JOBS[id], id, seed, introSrc: JOBS[id].src, start: 'kohenStart', again: 'Do it again', ...(o.washed ? { steps: JOBS[id].steps.filter(s => s.id !== 'kiyor') } : {}) });

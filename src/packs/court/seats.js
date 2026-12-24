@@ -9,11 +9,12 @@ const seated = geo => {
   if (cut.has(geo)) return cut.get(geo); const a = geo.attributes, shin = i => Math.round(a.look.getY(i)) === 0 && a.position.getY(i) > .22 && a.position.getY(i) < .75 && [0, 1, 2, 3].some(j => a.skinWeight.getComponent(i, j) > .5 && LEGS.includes(a.skinIndex.getComponent(i, j)));
   const g = geo.clone(), from = geo.index.array, to = []; g.attributes = a; g.userData = { keep: true }; for (let i = 0; i < from.length; i += 3) if (![0, 1, 2].every(j => shin(from[i + j]))) to.push(from[i], from[i + 1], from[i + 2]); g.setIndex(to); cut.set(geo, g); cut.set(g, g); return g;
 };
+export const WEEKDAYS = ['chol', 'chodesh', 'pesach', 'chanukah']; // `pesach` is Erev Pesach
 export class Seats {
   constructor(w) { this.w = w; this.group = null; this.men = []; this.clerks = []; }
   get court() { return this.w.plan?.court; }
   // The Great Sanhedrin sits from the morning tamid to the afternoon tamid (Rambam, Sanhedrin 3:1). On Shabbos and Yom Tov it sits somewhere else.
-  get sits() { const w = this.w, h = w.hour ?? 3; return !!this.court && w.choice.day.id === 'chol' && h >= .5 && h <= 8.5; }
+  get sits() { const w = this.w, h = w.hour ?? 3; return !!this.court && WEEKDAYS.includes(w.choice.day.id) && h >= .5 && h <= 8.5; }
   clear() { if (!this.group) return; this.w.scene.remove(this.group); this.group.traverse(o => { if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); o.skeleton?.dispose(); }); this.group = null; this.men = []; this.clerks = []; }
   make() {
     const { w, court: c } = this, { THREE } = w, s = w.scale, g = this.group = new THREE.Group(); w.scene.add(g);

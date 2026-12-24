@@ -27,10 +27,10 @@ export const BETTER = ['Not bad, but not all the way. Read what it says before y
 export const SPILT = 'You caught it, but some ran out. Next time be ready before it starts, and press at once.';
 // With nothing in mind the korban is valid and counts (Zevachim 2b), so this is a friendly tip and never a reproach.
 export const NOTHING = ['Your korban is fine, and it counts for him. A little tip from an old man: think of whose it is and what it is. It makes the work sweeter.', 'Still fine, and it still counts. If you like, think of the man who brought it. I always liked that part.'];
-export const EMPTY = 'You said the words, but with nothing in mind they do not help. Say them again, and mean them.'; // for the viduy
+export const EMPTY = 'You said the words, but with nothing in mind they do not help. Say them again, and mean them.'; // for the viduy (Rambam, Teshuvah 2:3)
 export const ASSUR = 'That is assur. You can go back in time to just before it, and I would.';
 export const LOST_WAY = 'Are you looking for something? Follow the arrows on the ground. After forty years, I still do.';
-export const PROMPT = ['Quick and calm. That is how it is done.', 'You did not keep anybody waiting. Good.', 'Straight there. I had not even finished my sentence.'];
+export const PROMPT = ['Calm, and straight there. That is how it is done.', 'You did not keep anybody waiting. Good.', 'Straight there. I had not even finished my sentence.'];
 export const HE_CRIES = 'Look at him. Go over and say a kind word. The bowl can wait a moment.';
 export const NOT_YET = 'He came to put something right, and that is hard. A kind word from you would help.';
 export const KIND = 'That was well said. He will remember it longer than anything else today.';
@@ -41,7 +41,7 @@ export const LAST = {
   good: 'A good day of work. Look at the list, see where the points went, and you will do better next time.',
   spill_neck: 'It hurts, and it should. Next time have the bowl at the neck before anything else, and press the moment you see the blood.',
   thought: 'Before each of the four avodos, stop and say it to yourself: whose it is, what it is, and for Hashem. Only then lift your hand.',
-  uncredited: 'The korban is fine, but he still went home without his. Say to yourself whose it is and what it is, each time.',
+  uncredited: 'The korban is fine, but it was done with the wrong thing in mind, and he still went home without his. Say to yourself whose it is and what it is, each time.',
   told: 'But you told him the truth, and you asked him to forgive you. That part you did right.',
 };
 
@@ -71,10 +71,13 @@ export const TALK = {
   busy: 'You are folding a cloth. You have been folding the same cloth for a while. What happened to my korban?',
   say: {
     spill_neck: 'I am so sorry. The blood spilled before I could catch it, and your korban is pasul.', pigul: 'I am so sorry. I had a wrong time in mind, and your korban is pigul.', place: 'I am so sorry. I had a wrong place in mind, and your korban is pasul.', mixed: 'I am so sorry. I had the wrong things in mind, and your korban is pasul.',
-    wrong_name_chatas: 'I am so sorry. I did not have your chatas in mind, and it is pasul.', wrong_name: 'I am so sorry. Your korban is valid, but I did not have the right thing in mind, so it does not count for you.' },
+    // Only having something else in mind does this. With nothing in mind the korban is fine.
+    other_korban_chatas: 'I am so sorry. I had a different korban in mind, and your chatas is pasul.', other_owner_chatas: 'I am so sorry. I had another man in mind, and your chatas is pasul.', other_sin_chatas: 'I am so sorry. I had a different aveirah in mind, and your chatas is pasul.',
+    other_korban: 'I am so sorry. Your korban is valid, but I had a different korban in mind, so it does not count for you.', other_owner: 'I am so sorry. Your korban is valid, but I had another man in mind, so it does not count for you.' },
   upset: { neder: 'I walked three days with that animal! And I made a neder. Now I have to bring another.', nedavah: 'It was a gift! Nobody made me bring it. I wanted so much to bring it.', sin: 'So I still do not have my kaparah? I walked three days, and I have to begin again?' },
   uncredited: { neder: 'It went up, and it is not mine? I made a neder! What do I tell my family, that I came with a lamb and I still owe one?', nedavah: 'It went up, and it is not mine? I raised that lamb myself. I wanted to give it.', sin: 'It went up, and I still owe one? I walked three days, and I have to begin again?' },
-  ask: 'Did you know that such a thought ruins it?', askName: 'Did you know what that does?', knew: 'Yes. I knew.', not: 'No. I did not know.', knewNote: 'Whether you knew decides who has to pay.',
+  ask: 'Did you know that such a thought ruins it?', askName: 'Did you know what that does?', knew: 'Yes. I knew.', not: 'No. I did not know.', knewNote: 'Whether you knew decides who has to pay.', // only where a source says so: pigul, and a chatas done as another korban
+ 
   owe: 'You knew what you were doing. You owe me for my korban.', angry: 'You knew, and you did it anyway? I trusted you with it.', honest: 'You did not know. I am still upset. But I can hear that you are telling me the truth.',
   answers: [{ text: 'You are right to be upset. Please forgive me.', kind: 5, to: 'forgive' }, { text: 'I am sorry. Whatever you have to do next, I will help you with it.', kind: 5, to: 'help' }, { text: 'These things happen.', kind: -5, to: 'happen' }],
   happen: 'They happen to me, you mean. You are going home to supper.', again: 'That was not the way to say it. I am sorry. Please forgive me.',
@@ -86,16 +89,17 @@ export const THANKS = { olah: 'It is done? All of it? I will be telling this sto
 
 // ---- what follows from it. Each entry is what the page says, with its sources. Where nothing certain was found, it says so.
 // The data behind it is korban-mistakes.json of the role and day map.
-const OPEN = 'This is not settled here.';
+const OPEN = 'This is not settled here.', RASHI = ['Rashi, Gittin 53a', 'https://www.sefaria.org/Rashi_on_Gittin.53a.16'];
 export const STATUS = {
-  korban: { spill_neck: 'Pasul', place: 'Pasul', mixed: 'Pasul', wrong_name_chatas: 'Pasul', pigul: 'Pigul', wrong_name: 'Kasher, but it does not count for him' },
-  animal: { ruined: ['It is burned in the Mikdash.', [PES(19, 1)]], fine: ['It is offered as usual.', [PES(15, 1)]] },
-  another: { neder: ['Yes. He made a neder, so he owes a korban until he has brought it.', [KOR(14, 5)]], sin: ['Yes. He still owes it.', [KOR(1, 7)]],
-    nedavah: [`${OPEN} If an animal that he gave as a gift dies or is stolen, he does not owe another. We did not find it said about one that a Kohen ruined.`, [KOR(14, 5)]] },
+  korban: { spill_neck: 'Pasul', place: 'Pasul', mixed: 'Pasul', wrong_name_chatas: 'Pasul', wrong_owner_chatas: 'Pasul', pigul: 'Pigul', wrong_name: 'Kasher, but it does not count for him' },
+  animal: { ruined: ['It is burned in the Mikdash.', [PES(19, 1), PES(19, 2)]], fine: ['It is offered as usual.', [PES(15, 1)]] },
+  another: { neder: ['Yes. He made a neder, so he owes a korban until he has brought it.', [KOR(14, 5), PES(15, 1)]], sin: ['Yes. He still owes it.', [KOR(1, 7)]],
+    nedavah: ['Rashi takes it that he does not have to, because it was a gift. He writes this about a korban that a Kohen made pigul.', [RASHI, KOR(1, 7)]],
+    nedavah_wrong_name: [`${OPEN} Rashi takes it that a gift that a Kohen ruined does not have to be brought again. We did not find it said about one that is kasher but does not count for him.`, [RASHI, KOR(1, 7)]] },
   pays: {
-    pigul: { knew: ['You pay him. A Kohen who made a korban pigul on purpose has to pay.', [CHOV(7, 4), ['Mishnah Gittin 5:4', 'https://www.sefaria.org/Mishnah_Gittin.5.4']]], not: ['You do not pay. A Kohen who made it pigul by mistake is exempt.', [CHOV(7, 4), ['Rashi, Gittin 53a', 'https://www.sefaria.org/Rashi_on_Gittin.53a.16']]] },
+    pigul: { knew: ['You pay him. A Kohen who made a korban pigul on purpose has to pay. Rashi says so also when the korban was a gift.', [CHOV(7, 4), ['Mishnah Gittin 5:4', 'https://www.sefaria.org/Mishnah_Gittin.5.4'], RASHI]], not: ['You do not pay. A Kohen who made it pigul by mistake is exempt.', [CHOV(7, 4)]] },
     wrong_name_chatas: { knew: ['You pay him. Rashi gives this as a case of a Kohen who has to pay.', [['Rashi, Bava Kamma 5a', 'https://www.sefaria.org/Rashi_on_Bava_Kamma.5a.11']]], not: [`${OPEN} When a Kohen makes a korban pigul by mistake, he does not pay. This may be the same.`, [CHOV(7, 4)]] },
     other: { knew: [`${OPEN} When a Kohen makes a korban pigul on purpose, he has to pay. This may be the same.`, [CHOV(7, 4)]], not: [`${OPEN} When a Kohen makes a korban pigul by mistake, he does not pay. This may be the same.`, [CHOV(7, 4)]] },
     spill_neck: { not: [`${OPEN} We found no source about blood that spilled by accident. When a Kohen makes a korban pigul by mistake, he does not pay.`, [CHOV(7, 4)]] } },
-  yours: { lav: ['Yes. You knew, and whoever ruins a korban with a thought breaks a lav. There is no malkus, because a thought is not an action.', [PES(18, 1), PES(18, 2)]], knew: ['Yes. You knew what the thought does.', []], not: ['It happened through you, but not on purpose. A Kohen in this position should tell the owner.', TELL] },
+  yours: { lav: ['Yes. You knew, and whoever has a wrong thought about a korban breaks a lav. There is no malkus, because a thought is not an action.', [PES(18, 1), PES(18, 2), PES(15, 3)]], not: ['It happened through you, but not on purpose. A Kohen in this position should tell the owner.', TELL] },
 };

@@ -41,9 +41,15 @@ Each recording below is CC0: its maker gave up all rights to it, so it may be us
 | trumpets | Trumpet - sustain - E#5 (Sum_SHTrumpet_sus_F4_v3_rr1.wav) | Samulis | https://freesound.org/s/374161/ |
 | harp | Harp Whimsical Riff.wav | luckylittleraven | https://freesound.org/s/415433/ |
 | cymbal | Cymbals (susp_hit_softmall_f.wav) | Samulis | https://freesound.org/s/375514/ |
+| wheel | cog-wheel.wav | soundskeep | https://freesound.org/s/328740/ |
+| wheel | Chain pulley 750kg - Pulled up 1 short | ldezem | https://freesound.org/s/386172/ |
+| wheel | tree_creak_06.wav | Department64 | https://freesound.org/s/95264/ |
+| greatgate | The recording of the gate above, slowed down | LampEight | https://freesound.org/s/402464/ |
 | coins | Natural Metal Coin Sound 1.wav | shnur_ | https://freesound.org/s/400115/ |
 | coins | Natural Metal Coin Sound 3.wav | shnur_ | https://freesound.org/s/400113/ |
 | coins | Silver Quarter 3 | greenvwbeetle | https://freesound.org/s/423339/ |
+
+The crowd that calls "Yes!" and "Reap!" is made of shouts from the computer-made voices below, with a little of the cheer above.
 
 ## Music
 Two original pieces, `clips/music-1.mp3` and `clips/music-2.mp3`, written and played by `tools/music.py`. They quote no known melody and use no recordings.

@@ -1,6 +1,6 @@
 # The clock
 
-What the pack adds: the hour of the day, the light and the sky that follow it, a small clock on the screen with a page about the day (T, or press the clock), the speed of time, and the last moment for a korban.
+What the pack adds: the hour of the day, the light and the sky that follow it, a small clock on the screen with a page about the day (H, or press the clock), the speed of time, and the last moment for a korban.
 
 ## How it works
 - `w.hour` is the time, in shaos zmaniyos: 0 is sunrise, 6 midday, 12 sunset, 18 midnight, -1.2 dawn. Setting it moves the sun at once. Small games use the same hours in `light(hour)`.

@@ -5,7 +5,7 @@ const tem = R('Temidin Umusafin', 'Mishneh_Torah%2C_Daily_Offerings_and_Addition
 export const HOURS_SRC = [['Rambam, commentary on Mishnah Berachos 1:2', `${S}Rambam_on_Mishnah_Berakhot.1.2.1`]];
 export const DAWN = -1.2, NIGHT = 12.6, MORNING = 1.5; // MORNING: when the first korban of a day begins in the game
 
-// The afternoon tamid is an hour earlier on Erev Pesach.
+// The afternoon tamid is an hour earlier on Erev Pesach. In the game's list of days, 'pesach' is Erev Pesach and not the Yom Tov.
 export const tamid = day => day === 'pesach' ? 7.5 : 8.5;
 // What happens in a day, in order. `say` is told when the moment comes while the player walks around.
 export const events = day => [
@@ -32,8 +32,8 @@ export const LIMITS = {
 };
 export const limitOf = (def, step) => step.limit || (PRIVATE.includes(def.id) ? STEPS[step.id] : null); // a pack can write limit: 'shechitah' or 'blood' on a step of its own
 
-// When each avodah of the morning begins. Only the order is sourced.
-export const STARTS = { deshen: -1.2, shechitah: -.85, dam: -.55, ash: -.5, menorah: -.45, ketores: 0, up: .3, soles: .45, chavitin: .5, wine: .6 }, LIMB = -.35;
+// When each avodah of the morning begins. Only the order is sourced: Temidin Umusafin 6:1-5. `ash` is the ash of the golden Mizbeach, taken during the shechitah, before the blood (6:2).
+export const STARTS = { deshen: -1.2, shechitah: -.85, ash: -.7, dam: -.55, menorah: -.45, ketores: 0, up: .3, soles: .45, chavitin: .5, wine: .6 }, LIMB = -.35;
 export const EARLY = { points: 5, text: 'Slaughtered the tamid before sunrise', src: [tem(1, 2)] };
 
 // How long an hour takes, in seconds, and how fast the player lets it go.

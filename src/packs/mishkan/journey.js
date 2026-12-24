@@ -31,7 +31,7 @@ export default {
     const end = () => { look.frame = false; api.camera?.(null); api.finish({ medal: medal(right, n, time), title: right === n ? 'The camp is ready to travel' : 'The camp travels, a little mixed up', lines: [`You gave ${right} of ${n} to the right family.`, 'Kehas carry the holiest things on the shoulder. Gershon take the curtains on two wagons, and Merari the frame on four.'], src: [SRC.kehas, SRC.gershon, SRC.merari, SRC.wagons], score: right, show: `${right} of ${n}` }); };
     const next = () => { if (++i >= n) return end(); const q = order[i]; asking = true; look.frame = !!q.frame; if (q.view) api.camera?.({ pos: q.view[0], look: q.view[1] }); api.banner('The camp travels', `${i + 1} of ${n}`);
       api.ask(q.name, 'Who carries it on the journey?', Object.entries(FAMILIES).map(([id, text]) => ({ text, go: () => { asking = false; const ok = id === q.who; if (ok) right++; api.fx(ok ? 'chime' : 'tap'); api.score?.(right * 10);
-        api.ask(ok ? 'Right' : `No. It goes to ${FAMILIES[q.who].split(',')[0]}`, q.why, [{ text: 'Next', go: next }], null, [SRC[q.who]]); } })), null, null); };
+        api.ask(ok ? 'That is right' : `No. It goes to ${FAMILIES[q.who].split(',')[0]}`, q.why, [{ text: 'Next', go: next }], null, [SRC[q.who]]); } })), null, null); };
     api.ask('The cloud has lifted', 'The camp is about to travel. Aharon and his sons have covered the holy vessels, and now every part of the Mishkan goes to the Leviim who carry it. Ten parts will come up. Give each one to the right family.', [{ text: 'Begin', go: next }], null, [SRC.wagons]);
     return { tick(dt) { if (asking) time += dt; }, end() { look.frame = false; api.camera?.(null); } };
   },
