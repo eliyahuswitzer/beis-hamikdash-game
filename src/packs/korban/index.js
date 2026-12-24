@@ -1,4 +1,6 @@
 import * as THREE from '../../../vendor/three.module.min.js';
+import { scene as shechitah, system as around, blade } from './shechitah.js';
+import { system as row } from './row.js';
 import { Hanging, piece, salt, turnOver } from '../../people/korban.js';
 // Between the blood and the fire: the animal is hung on the hooks north of the Mizbeach, its hide comes off, the emurim are taken out by hand, or an olah is cut into its pieces, and everything is salted on the ramp.
 // What has been done so far follows from the step the mission is at, so skipping a step and going back in time both work.
@@ -17,6 +19,7 @@ function still(state) { K.h.lift(1, .012 * sin(K.t * 1.3)); K.h.place(K.at, Q(-P
 function laid() { K.h.lift(0); K.h.flay(0); K.h.place(slab(0, 0).add(V(0, .36 * K.h.group.scale.x, 0)), Q(PI, 1.35), K.at, 0); }
 
 const scenes = {
+  shechitah,
   // He takes it up from the marble table, turns round, and hangs it by its hind legs.
   hang: { len: 5.6, shots: [[0, [-.6, 3.6, 4.6], [.7, 2.2, 0], { to: [-.4, 3.2, 4.4] }], [.56, [-1.6, 3.3, 3], [1.4, 2.9, 0], { to: [-1.9, 2.9, 2.7] }]],
     root: (a, c, k) => k < .16 ? come(a, between(a, 0), k / .16) : between(a, part(k, .36, .56), 1.35 + .35 * part(k, .88, 1)), limbs(b, k, t, q) { lean(b, q, .42 * on(k, .14, .36, .08) + .06 * on(k, .4, .62, .06)); b.head.rotation.z += .3 * on(k, .64, .94, .08) * q; },
@@ -72,7 +75,7 @@ const system = { id: 'korban',
 function make(w, d) {
   const s = w.scale, hooks = w.plan.hooks, t = w.plan.aims.limbs, k = hooks.reduce((a, b) => Math.abs(b.x - t.x) < Math.abs(a.x - t.x) ? b : a), h = new Hanging(s, d.beast || 'lamb'), at = V(k.x, k.y, k.z + .2), add = o => { o.visible = false; w.scene.add(o); return o; };
   const olah = d.type === 'olah', kind = olah ? 'portion' : 'emurim', pile = w.acts.leave(kind, slab(), { size: w.acts.size(kind) }); w.acts.left.pop(); pile.userData.mine = 1; if (olah) for (const [x, z, r] of [[-.75, .1, .4], [.8, -.1, 2.4]]) { const l = piece('leg'); l.position.set(x, 0, z); l.rotation.y = r; pile.add(l); }
-  const knife = new THREE.Group(), steel = new THREE.MeshStandardMaterial({ color: '#d5d9de', metalness: 1, roughness: .25 }), blade = new THREE.Mesh(new THREE.BoxGeometry(.4, .075, .012), steel), grip = new THREE.Mesh(new THREE.CylinderGeometry(.026, .03, .24, 10).rotateZ(PI / 2), new THREE.MeshStandardMaterial({ color: '#5b3a22' })); blade.position.x = .1; grip.position.x = -.2; knife.add(blade, grip); knife.scale.setScalar(s);
+  const knife = blade(); knife.scale.setScalar(s);
   const hide = piece('fleece'); hide.scale.setScalar(s); hide.position.copy(slab()); K = { h, at, kind, t: 0, pile, knife: add(knife), hide: add(hide), legs: [0, 1, 2].map(() => { const l = piece('leg'); l.scale.setScalar(s); return add(l); }), fly: Object.fromEntries(TAKEN.map(q => [q, add(piece(q))])) }; add(h.group);
 }
 // The iron hooks on the cedar blocks, in three rows.
@@ -84,4 +87,4 @@ function saltDish(w) { const want = w.mission && w.def?.steps?.some(s => s.show 
   const r = want, s = w.scale, g = dish = new THREE.Group(), x = r.x + .2, z = r.z - 1.05, y = w.phys.floor(x, z, r.y + 2) ?? r.y, bowl = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [.24, 0], [.33, .16], [.29, .16], [.2, .05], [0, .05]].map(p => new THREE.Vector2(...p)), 24), new THREE.MeshStandardMaterial({ color: '#b9ab92', roughness: .9, side: THREE.DoubleSide })), heap = new THREE.Mesh(new THREE.SphereGeometry(.28, 24, 10, 0, 7, 0, 1.4), new THREE.MeshStandardMaterial({ color: '#fbfaf6', roughness: .6 })); heap.scale.y = .42; heap.position.y = .09; bowl.castShadow = true; g.add(bowl, heap); g.position.set(x, y + .02, z); g.scale.setScalar(s * 1.1); w.scene.add(g);
 }
 function drop() { if (!K) return; for (const o of [K.h.group, K.pile, K.knife, K.hide, ...K.legs, ...Object.values(K.fly)]) if (o) W.scene.remove(o); K.h.group.traverse(o => o.skeleton?.dispose()); K = null; }
-export default { id: 'korban', scenes, shows, systems: [system], effects: { korban() {} } };
+export default { id: 'korban', scenes, shows, systems: [system, around, row], effects: { korban() {} } };

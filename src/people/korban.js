@@ -3,7 +3,7 @@ import figure from '../figures/korban.js';
 import { animal } from './animals.js';
 import { CM, unpack, join, dressed, rig, skinned } from './figure.js';
 // The korban after the shechitah: hanging by its hind legs from the hooks, with the hide coming away, and the parts that go up on the Mizbeach. Clear, but without blood or wounds.
-const COLORS = ['#b87868', '#e3d0b2', '#dfd3bd', '#a87266', '#7d463c', '#6f3a33', '#e9dfcb'], KIND = [0, 0, 0, 0, 0, 0, 4], V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), { sin, cos, max, min, PI } = Math, ease = x => { x = max(0, min(1, x)); return x * x * (3 - 2 * x); };
+const COLORS = ['#b87868', '#e3d0b2', '#dfd3bd', '#a87266', '#7d463c', '#6f3a33', '#e9dfcb', '#ead2bf', '#a8916c', '#c88f8c', '#cf9a92', '#d8bba4', '#4b3f36'], KIND = [0, 0, 0, 0, 0, 0, 4], V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), { sin, cos, max, min, PI } = Math, ease = x => { x = max(0, min(1, x)); return x * x * (3 - 2 * x); };
 const paint = () => { const c = COLORS.map(q => new THREE.Color(q)); while (c.length < 34) c.push(c[0]); const m = dressed(c.map((q, n) => new THREE.Vector4(q.r, q.g, q.b, KIND[n] ?? 0)), { beast: true }); m.roughness = .5; return m; };
 let one = null; const mat = () => one ||= paint(), shapes = {}, shape = k => shapes[k] ||= join([unpack(figure.parts[k])]);
 // One piece, lying the way it lies on a table: fat, kidneys, lobe, tail, leg, ribs, fleece (the folded hide).
@@ -22,6 +22,12 @@ function pile(list) {
 export function salt(g, k) { for (const h of g.userData.pieces || []) { const q = h.userData.salt; q.count = Math.floor(q.instanceMatrix.count * max(0, min(1, k))); } }
 export function turnOver(g, k) { const l = g.userData.pieces || []; l.forEach((h, i) => { const f = ease(k * 2 - i / l.length); h.rotation.order = 'YXZ'; h.rotation.x = f * PI; h.userData.up ??= h.position.y; h.position.y = h.userData.up + sin(f * PI) * .16; }); }
 export const eimurim = () => pile([['tail', .06, .08, -.06, .5, .85], ['fat', -.04, .17, .05, .3, .85], ['kidneys', .11, .29, .1, 1, .85], ['lobe', -.14, .29, -.08, 2.2, .85]]);
+// What each of the kohanim carries, one piece on each hand: the first is in his right hand, the second in his left (Tamid 4:3). The fat covers the cut of the head.
+export const LIMBS = {
+  headleg: () => pile([['head', 0, .16, .3, 0, .95], ['fat', .13, .56, .3, .4, .55], ['leg', .06, 0, -.3, .1, 1]]), arms: () => pile([['arm', .05, .02, .28, 0, 1.05], ['arm', .05, .02, -.28, 0, 1.05]]),
+  tailleg: () => pile([['tail', .04, 0, .3, 0, .95], ['lobe', -.02, .16, .3, 0, .75], ['kidneys', .13, .13, .3, .1, .6], ['leg', .06, 0, -.3, .1, 1]]), breast: () => pile([['chest', .02, 0, .3, 0, 1], ['neck', .04, 0, -.3, 0, .95]]),
+  sides: () => pile([['right', .02, .1, .32, PI, 1], ['left', .02, .1, -.32, 0, 1]]), innards: () => pile([['guts', 0, .06, 0, 0, 1.05], ...[0, 1, 2, 3].map(i => ['shank', .03 * (i % 2), .27 + .02 * (i % 2), -.21 + i * .14, (i % 2) * PI + .15 * (i - 1.5), 1])]),
+};
 export const limbs = () => pile([['ribs', 0, .0, 0], ['leg', .04, .12, .16, .15, .95], ['leg', -.02, .13, -.17, PI - .2, .95], ['fat', 0, .29, 0, .4, .8]]);
 
 // Hangs with its hocks on two hooks at the origin, its belly toward +x. flay(0..1) draws the hide down like a sleeve, open(true) opens it, and parts[kind] are what is taken out.

@@ -12,7 +12,7 @@ Rambam, Sanhedrin 1:3, 1:9, 3:1-2, 3:3, 3:7, 5:4, 12:1-2, 14:12, 16:4, 17:1-2, 1
 A warning counts only when he answers that he does it on that condition (Sanhedrin 12:2). "I know" alone leaves him exempt, so the answer in the game was changed.
 
 ## GUESS: ours, not from a source
-- A kohen walks over to the player and leads him out, after at least seven seconds. The witnesses at the Heichal are kohanim.
+- A kohen walks over to the player and leads him out, after at least seven seconds. In the Heichal they call him from the entrance, a Yisrael after eleven to sixteen seconds and a Kohen after fourteen. The witnesses at the Heichal are kohanim.
 - The number of points for each act.
 - Twenty-three elders in two rows, and their places apart from the Nasi, the av beis din and the scribes. The Rambam says that there are never fewer than twenty-three.
 - The hours: from half an hour into the day until eight and a half hours.

@@ -21,10 +21,10 @@ Each recording below is CC0: its maker gave up all rights to it, so it may be us
 | sizzle | sizzle2-water-into-hot-pan.wav | davidh4976 | https://freesound.org/s/405755/ |
 | scoop | Forge - Adding coal shortest | ldezem | https://freesound.org/s/386145/ |
 | scrape | RockScrape03.wav | nickyg11p | https://freesound.org/s/390858/ |
-| logs, staff, tap | hit - wooden 09.wav | Anthousai | https://freesound.org/s/406278/ |
-| logs, staff | hit - wooden 07.wav | Anthousai | https://freesound.org/s/406275/ |
+| logs, staff, tap, woodwheel | hit - wooden 09.wav | Anthousai | https://freesound.org/s/406278/ |
+| logs, staff, woodwheel | hit - wooden 07.wav | Anthousai | https://freesound.org/s/406275/ |
 | setdown | Setting Pan Down.wav | Kane53126 | https://freesound.org/s/257937/ |
-| clang | lid08.wav | Necrosensual | https://freesound.org/s/33925/ |
+| clang, spout | lid08.wav | Necrosensual | https://freesound.org/s/33925/ |
 | cloth | 38.wav | adcbicycle | https://freesound.org/s/14186/ |
 | rustle | paper - crumple 02.wav | Anthousai | https://freesound.org/s/398897/ |
 | tear | tearing canvas.wav | 13GPanska_Langerova_Lucie | https://freesound.org/s/378297/ |
@@ -41,9 +41,10 @@ Each recording below is CC0: its maker gave up all rights to it, so it may be us
 | trumpets | Trumpet - sustain - E#5 (Sum_SHTrumpet_sus_F4_v3_rr1.wav) | Samulis | https://freesound.org/s/374161/ |
 | harp | Harp Whimsical Riff.wav | luckylittleraven | https://freesound.org/s/415433/ |
 | cymbal | Cymbals (susp_hit_softmall_f.wav) | Samulis | https://freesound.org/s/375514/ |
-| wheel | cog-wheel.wav | soundskeep | https://freesound.org/s/328740/ |
+| wheel, woodwheel | cog-wheel.wav | soundskeep | https://freesound.org/s/328740/ |
 | wheel | Chain pulley 750kg - Pulled up 1 short | ldezem | https://freesound.org/s/386172/ |
-| wheel | tree_creak_06.wav | Department64 | https://freesound.org/s/95264/ |
+| wheel, woodwheel | tree_creak_06.wav | Department64 | https://freesound.org/s/95264/ |
+| spout | Metal Squeak 1.wav | rdneubauer | https://freesound.org/s/93782/ |
 | greatgate | The recording of the gate above, slowed down | LampEight | https://freesound.org/s/402464/ |
 | coins | Natural Metal Coin Sound 1.wav | shnur_ | https://freesound.org/s/400115/ |
 | coins | Natural Metal Coin Sound 3.wav | shnur_ | https://freesound.org/s/400113/ |

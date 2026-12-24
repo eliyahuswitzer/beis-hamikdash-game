@@ -11,11 +11,12 @@ export const PACKS = Object.values(packs);
 export const BUILDINGS = [{ id: 'mishkan', name: 'Mishkan' }, { id: 'rishon', name: 'Bayis Rishon' }, { id: 'sheini', name: 'Bayis Sheini' }, { id: 'shlishi', name: 'Bayis Shlishi' }];
 export const ROLES = [{ id: 'yisrael', name: 'Yisrael' }, { id: 'levi', name: 'Levi' }, { id: 'kohen', name: 'Kohen' }, { id: 'gadol', name: 'Kohen Gadol' }];
 export const DAYS = [{ id: 'chol', name: 'Ordinary weekday' }, { id: 'shabbos', name: 'Shabbos' }, { id: 'chodesh', name: 'Rosh Chodesh' }, { id: 'pesach', name: 'Erev Pesach' }, { id: 'shavuos', name: 'Shavuos' }, { id: 'rosh', name: 'Rosh Hashanah' }, { id: 'yk', name: 'Yom Kippur' }, { id: 'sukkos', name: 'Sukkos' }, { id: 'chanukah', name: 'Chanukah' }];
-export const MISSIONS = [], SOON = [], EFFECTS = {}, SYSTEMS = [], SCREENS = {};
+export const MISSIONS = [], SOON = [], EFFECTS = {}, SYSTEMS = [], SCREENS = {}, HOME = [], ROOMS = [];
 const from = {}, add = (what, to, more = {}, pack) => { for (const [k, v] of Object.entries(more)) { if (k in to) throw Error(`Two things are called "${k}" in ${what}: one in the pack "${pack}", and one in ${from[what + k] ? `the pack "${from[what + k]}"` : 'the game itself'}.`); from[what + k] = pack; to[k] = v; } };
 const put = (list, items = [], pack) => { for (const o of items) { const i = list.findIndex(q => q.id === o.id); if (i < 0) list.push(o); else if (list[i].ready) throw Error(`Two packs bring "${o.id}": "${list[i].pack}" and "${pack}".`); else list[i] = o; o.pack = pack; } };
 for (const p of PACKS) {
-  put(BUILDINGS, p.buildings, p.id); put(ROLES, p.roles, p.id); put(DAYS, p.days, p.id); MISSIONS.push(...(p.missions || [])); SOON.push(...(p.soon || [])); SYSTEMS.push(...(p.systems || [])); GAMES.push(...(p.games || []));
+  put(BUILDINGS, p.buildings, p.id); put(ROLES, p.roles, p.id); put(DAYS, p.days, p.id); MISSIONS.push(...(p.missions || [])); SOON.push(...(p.soon || [])); SYSTEMS.push(...(p.systems || [])); GAMES.push(...(p.games || [])); ROOMS.push(...(p.rooms || []));
+  HOME.push(...(p.systems || []).filter(s => s.home).map(s => s.home)); // buttons on the first screen
   for (const [what, to] of [['sources', SOURCES], ['issurim', ISSURIM], ['cues', CUES], ['scenes', SCENES], ['shows', SHOWS], ['props', PROPS], ['effects', EFFECTS], ['screens', SCREENS]]) add(what, to, p[what], p.id);
 }
 { const seen = new Set(); for (const m of MISSIONS) { if (seen.has(m.id)) throw Error(`Two missions are called "${m.id}".`); seen.add(m.id); } }

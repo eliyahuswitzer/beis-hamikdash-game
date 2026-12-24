@@ -16,7 +16,7 @@ export function buildMeshes(plan, mats) {
   for (const b of plan.boxes) {
     const lo = [b.x0, b.y0, b.z0], hi = [b.x1, b.y1, b.z1], s = mats[b.mat].userData.size;
     if (hi[0] - lo[0] < .001 || hi[1] - lo[1] < .001 || hi[2] - lo[2] < .001) continue;
-    FACES.forEach(([n, cs, ua, va], f) => { if ((f === 2 && b.noTop) || (f === 3 && b.noBottom)) return; const pts = cs.map(c => c.map((v, i) => v ? hi[i] : lo[i])); quad(b.mat, pts, n, pts.map(q => [q[ua] / s, q[va] / s]), [.7, .7, 1.04, 1.04]); });
+    FACES.forEach(([n, cs, ua, va], f) => { if ((f === 2 && b.noTop) || (f === 3 && b.noBottom) || b.no?.includes('ewtbsn'[f])) return; const pts = cs.map(c => c.map((v, i) => v ? hi[i] : lo[i])); quad(b.mat, pts, n, pts.map(q => [q[ua] / s, q[va] / s]), [.7, .7, 1.04, 1.04]); });
   }
   for (const r of plan.ramps) {
     const s = 12, L = [[r.x0, r.y0, r.zLow], [r.x1, r.y0, r.zLow], [r.x1, r.y1, r.zHigh], [r.x0, r.y1, r.zHigh]], len = Math.hypot(r.zLow - r.zHigh, r.y1 - r.y0), n = [0, (r.zLow - r.zHigh) / len, (r.y1 - r.y0) / len];
@@ -52,8 +52,8 @@ export function buildMeshes(plan, mats) {
   for (const e of X('dome')) mesh(new THREE.SphereGeometry(e.r * 1.6, 48, 16, 0, 7, 0, Math.PI / 2).scale(1.35, .85, .62).translate(e.x, e.y, e.z), mats[e.mat]);
   for (const e of X('gable')) for (const s of [-1, 1]) { const q = mesh(new THREE.BoxGeometry(e.w * .66, 2.2, e.d), mats.marble); q.position.set(e.x + s * e.w * .24, e.y + 2.6, e.z); q.rotation.z = -s * .62; }
   for (const e of X('laver')) { // basin with twelve spouts
-    mesh(new THREE.LatheGeometry([[0, 0], [1.7, 0], [1.5, .4], [.5, .8], [.45, 1.9], [1.9, 2.6], [2.1, 3.9], [2.25, 4], [1.9, 3.95], [1.7, 2.9], [0, 2.7]].map(a => new THREE.Vector2(...a)), 32).translate(e.x, e.y, e.z), mats.bronze);
-    inst(new THREE.CylinderGeometry(.07, .1, .7, 8).rotateZ(1.24).translate(2.3, 2.75, 0), mats.bronze, Array.from({ length: 12 }, (_, i) => i), (d, i) => { at(d, e); d.rotation.y = (i + .5) * Math.PI / 6; });
+    const bowl = mesh(new THREE.LatheGeometry([[0, 0], [1.7, 0], [1.5, .4], [.5, .8], [.45, 1.9], [1.9, 2.6], [2.1, 3.9], [2.25, 4], [1.9, 3.95], [1.7, 2.9], [0, 2.7]].map(a => new THREE.Vector2(...a)), 32).translate(e.x, e.y, e.z), mats.bronze);
+    const spouts = inst(new THREE.CylinderGeometry(.07, .1, .7, 8).rotateZ(1.24).translate(2.3, 2.75, 0), mats.bronze, Array.from({ length: 12 }, (_, i) => i), (d, i) => { at(d, e); d.rotation.y = (i + .5) * Math.PI / 6; }); plan.kiyor = { at: e, parts: [bowl, spouts], muchni: !!plan.spots.muchni }; // src/packs/kiyor opens the spouts, and raises and lowers it
   }
   { // the vessels of the Heichal
     const box = (w, h, d, x, y, z, m = mats.gold) => mesh(new THREE.BoxGeometry(w, h, d).translate(x, y, z), m), lat = (p, x, y, z, n = 20) => mesh(new THREE.LatheGeometry(p.map(a => new THREE.Vector2(...a)), n).translate(x, y, z), mats.gold), bread = new THREE.MeshStandardMaterial({ color: '#b9803f', roughness: .85 });

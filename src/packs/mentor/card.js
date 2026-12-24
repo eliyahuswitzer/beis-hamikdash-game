@@ -8,6 +8,7 @@ export class Card {
   get shown() { return !this.box.hidden; }
   show(text) { this.who.textContent = T(this.name.join(', ')); this.text.textContent = T(text); this.box.hidden = false; this.place(); this.left = 3.5 + text.length * .06; }
   hide() { if (this.box) this.box.hidden = true; }
-  place() { const n = document.getElementById('note').getBoundingClientRect(), low = innerHeight <= 500 && n.height; this.box.style.left = low ? `${Math.round(n.right + 8)}px` : ''; if (low) { this.box.style.top = `${Math.round(n.top)}px`; return; } let y = 12; for (const id of ['goal', 'note']) { const r = document.getElementById(id).getBoundingClientRect(); if (r.height) y = Math.max(y, r.bottom + 8); } this.box.style.top = `${Math.round(y)}px`; }
+  // It is under the note, or beside it when there is no room above the buttons.
+  place() { const n = document.getElementById('note').getBoundingClientRect(), side = document.getElementById('extras').offsetTop, low = n.height && (innerHeight <= 500 || innerWidth > 760 && n.bottom + 16 + this.box.offsetHeight > side); this.box.style.left = low ? `${Math.round(n.right + 8)}px` : ''; if (low) { this.box.style.top = `${Math.round(n.top)}px`; return; } let y = 12; for (const id of ['goal', 'note']) { const r = document.getElementById(id).getBoundingClientRect(); if (r.height) y = Math.max(y, r.bottom + 8); } this.box.style.top = `${Math.round(y)}px`; }
   tick(dt, live) { if (!this.shown) return; this.place(); if (live && this.box.getClientRects().length && (this.left -= dt) < 0) this.hide(); }
 }

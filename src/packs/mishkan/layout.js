@@ -85,7 +85,7 @@ export function layout(prefs = {}) {
     heichalOut: { x: ox1 + 4, z: MID + 1.2, r: 3 }, innerAltar: { x: -60.4, z: MID, r: 1.8, y: 0 }, menorah: { x: -62.9, z: oz1 - 2.5, r: 1.7 }, bowing: { x: -56, z: MID + 1.2, r: 2.4, y: 0 },
   });
   p.aims = {
-    kiyor: { x: ks.x, y: 2.05, z: m.kiyor.z + 1.1, from: 1.45, close: 5.2 }, owner: { x: -5, y: 0, z: MID + 5 },
+    kiyor: { x: ks.x, y: 2.05, z: m.kiyor.z + 1.1, from: 1.45, single: 1, close: 5.2 }, owner: { x: -5, y: 0, z: MID + 5 },
     bowlTable: { x: tx + 1.2, y: 1.84, z: tz }, wineTable: { x: tx + 1.2, y: 1.84, z: tz }, limbTable: { x: tx - 1.2, y: 1.84, z: tz },
     neCorner: { x: a1, y: Math.min(3.6, atop * .4), z: n0, sx: 1, sz: -1 }, swCorner: { x: a0, y: Math.min(3.6, atop * .4), z: n1, sx: -1, sz: 1 }, yesod: { x: a0 + .4, y: .1, z: n1 + .15 }, lamb: { x: ax - 2.6, y: 1.6, z: north },
     innerAltar: { x: -62.5, y: 2.05, z: MID, close: 6 }, menorah: { x: -65, y: 3, z: oz1 - 2.5, from: 2.1, close: 5 }, west: { x: veil, y: 3, z: MID },

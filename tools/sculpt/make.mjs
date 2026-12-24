@@ -22,7 +22,7 @@ const throng = async () => {
 const JOBS = {
   heads: () => write('heads', split(head()), `joints: ${r(JOINT)}, parents: ${r(PARENT)}, `),
   man: () => write('man', { ...bring(body('man'), heads), ...bring(shoes(), []) }),
-  plain: () => write('plain', bring(body('plain'), heads, ['tunic', 'belt'])), // a man or a boy without a mantle
+  plain: () => write('plain', bring(body('plain'), heads.filter(p => p.name !== 'drape'), ['tunic', 'belt'])), // a man or a boy without a mantle. The cloth behind the head is left out here, because it would leave its shadow on the back of a Levi, who has none
   kohen: () => write('kohen', bring(body('kohen'), heads.slice(0, 2), ['tunic', 'belt'])),
   woman: () => write('woman', bring(body('woman'), [head().find(p => p.name === 'faceY')])),
   gadol: () => write('gadol', bring(gadol(), [])),

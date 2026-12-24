@@ -32,6 +32,8 @@ export function animal(kind, s, i = 0) {
 export const lamb = (s, i = 0) => animal('lamb', s, i);
 // Lying down after the shechitah: eyes closed, and the legs together.
 export function still(g) { const u = g.userData, b = u.bones; for (const q of b.slice(1)) q.rotation.set(0, 0, 0); b[0].rotation.set(0, 0, 0); b[0].position.set(0, u.high, 0); [[3, .35], [5, .25], [7, -.35], [9, -.25]].forEach(([n, r]) => { b[n].rotation.z = -r; b[n + 1].rotation.z = n < 6 ? -.5 : .5; }); b[1].rotation.y = -.35; b[1].rotation.z = .15; b[2].rotation.y = -.1; u.face(1, 0); }
+// On the way there: `d` is how far down it is, `q` how still. Until it is still it breathes, and moves its head and feet a little.
+export function lay(g, d, q, k) { const u = g.userData, b = u.bones, was = b.map(o => o.rotation.clone()), high = b[0].position.y, live = (1 - q) * d; still(g); b.forEach((o, n) => { const r = o.rotation, w = was[n]; r.set(w.x + (r.x - w.x) * d, w.y + (r.y - w.y) * d, w.z + (r.z - w.z) * d); }); b[0].position.y = high + (u.high - high) * d; const T = k * 40, br = 1 + sin(T * .9) * .012 * live; b[0].scale.set(1, br, br); b[1].rotation.z += sin(T * .35) * .05 * live; for (const n of [3, 5, 7, 9]) b[n].rotation.z += sin(T * .5 + n) * .06 * live; }
 // Walking and standing. k is how strong the stride is. Slowly it walks, one foot after another; quickly it trots, in diagonal pairs, and a lamb now and then skips.
 // Standing, it breathes, shifts its feet, sniffs at the floor, looks round at people, chews, and flicks its ears and tail.
 export function trot(g, k, t) {

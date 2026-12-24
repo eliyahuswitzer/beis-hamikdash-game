@@ -3,7 +3,7 @@ export class Plan {
   constructor() { Object.assign(this, { boxes: [], columns: [], halves: [], ramps: [], lattices: [], extras: [], walk: [], solid: [], spots: {}, routes: {}, zones: [], people: [], walkers: [], tables: [], labels: [], doors: [] }); }
   box(mat, x0, x1, y0, y1, z0, z1, o = {}) {
     this.boxes.push({ mat, x0, x1, y0, y1, z0, z1, ...o });
-    if (o.walk) this.walk.push({ x0, x1, z0, z1, y: y1 });
+    if (o.walk) this.walk.push({ x0, x1, z0, z1, y: y1, deep: o.deep }); // `deep` is for a floor below another floor: how high the space above it is
     if (o.solid || o.over) this.solid.push({ x0, x1, z0, z1, y0, y1, over: o.over, walk: o.walk }); // `over` marks a roof: it stops the camera, not the map
   }
   guard(r) { this.solid.push({ y0: -9, y1: 999, ...r }); }

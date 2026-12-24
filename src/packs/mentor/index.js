@@ -1,6 +1,6 @@
 import * as L from './lines.js';
 import { Speed, PER_STEP } from './speed.js';
-import { open, cries, comfort, answerFor, cause, give, isOwners } from './owner.js';
+import { open, cries, comfort, answerFor, cause, late, give, isOwners } from './owner.js';
 import { Card } from './card.js';
 // The mentor: a word of praise or advice while the player works, points for going straight to the next thing, and a last word at the end.
 // It also holds what goes on with the owner of the korban, in owner.js. It only listens to the game, so any mission gets a mentor by itself.
@@ -27,9 +27,10 @@ const system = {
     });
     w.before('finish', async ({ mission: m }) => {
       card.hide(); pending = null; if (m.seen && !cause(m)) return; // whoever only watched is not judged
-      const told = faced ||= await answerFor(w, m); if (w.mission !== m || m.step) { faced = null; return; } const why = cause(m), c = speed.count, off = m.fines.some(f => f.points < 0), last = why === 'spill_neck' ? L.LAST.spill_neck : why === 'wrong_name' ? L.LAST.uncredited : why ? L.LAST.thought : off || m.results.some(r => r.got < r.of && !m.picks.some(p => p.none && p.step === r.id)) ? L.LAST.good : m.picks.some(p => p.none) ? L.LAST.nothing : L.LAST.whole;
+      const told = faced ||= await answerFor(w, m); if (w.mission !== m || m.step) { faced = null; return; } const why = cause(m), c = speed.count, off = m.fines.some(f => f.points < 0), last = late(m) ? L.LAST.late : L.LAST[why] ? L.LAST[why] : why === 'wrong_name' ? L.LAST.uncredited : why ? L.LAST.thought : off || m.results.some(r => r.got < r.of && !m.picks.some(p => p.none && p.step === r.id)) ? L.LAST.good : m.picks.some(p => p.none) ? L.LAST.nothing : L.LAST.whole;
+      if (m.outcome?.stop && !why && !late(m)) return; // stopped for a reason that he doesn't know
       if (c && !m.outcome?.stop) give(w, c * PER_STEP, c === 1 ? 'Went straight to it, once' : `Went straight to it, ${c} times`);
-      const said = told?.honest ? `${last} ${L.LAST.told}` : last; m.closing = [...(!why && isOwners(w) && (comforted || !['chatas', 'asham'].includes(m.def.type)) ? [['mentor-by', m.def.owner], ['mentor-end owner', `“${L.THANKS[m.def.type]}”`]] : []), ['mentor-by', `${L.MENTOR.name}, ${L.MENTOR.what}`], ['mentor-end', `“${said}”`]]; w.speak(L.MENTOR.name, said);
+      const said = told?.honest ? `${last} ${L.LAST.told}` : last; m.closing = [...(!why && !m.outcome?.stop && isOwners(w) && (comforted || !['chatas', 'asham'].includes(m.def.type)) ? [['mentor-by', m.def.owner], ['mentor-end owner', `“${L.THANKS[m.def.type]}”`]] : []), ['mentor-by', `${L.MENTOR.name}, ${L.MENTOR.what}`], ['mentor-end', `“${said}”`]]; w.speak(L.MENTOR.name, said);
     });
   },
   tick(dt, w) {

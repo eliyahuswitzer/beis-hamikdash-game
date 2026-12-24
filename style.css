@@ -121,3 +121,5 @@ a.go{display:inline-flex;align-items:center;background:var(--tech);color:#fff;bo
 .watching #act,.watching #more,.watching #moves{display:none!important}.watching #watch{border-color:var(--blue,#1f4e9e);color:var(--ink)}
 .srcb{min-height:0!important;padding:3px 9px!important;font-size:14px;font-weight:400;color:var(--tech);background:transparent;border-color:#c9c3b3;white-space:nowrap;justify-self:end}.steps .row{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:stretch}.steps .row .srcb{display:block;min-height:42px!important}td .srcb{margin-inline-start:10px}
 .quotes{display:grid;gap:16px}.quotes>div{display:grid;gap:6px}.quotes blockquote{margin:0;padding:4px 14px 6px;border-inline-start:3px solid var(--tech);font:400 20px/1.6 "Frank Ruhl Libre",Georgia,serif;text-align:start}@media(pointer:coarse){.srcb{padding:8px 11px!important}}
+/* Doing it where it doesn't belong: the button is there, but it doesn't call for him. */
+#act.odd{opacity:.72;padding-block:5px;box-shadow:none}#act.odd:hover,#act.odd:focus-visible{opacity:1}

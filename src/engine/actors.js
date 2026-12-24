@@ -3,7 +3,7 @@ import { CM, DRESS, outfit, vestments, dressed, rig, skinned, character, palette
 import { move, memory, gesture, face, talk, watch, GESTURES, FACES } from '../people/motion.js';
 // The people as the rest of the game uses them. How they look is in src/people/figure.js, and how they move in src/people/motion.js.
 export { move, gesture, face, talk, watch, GESTURES, FACES };
-export { lamb, still, trot, animal } from '../people/animals.js';
+export { lamb, still, lay, trot, animal } from '../people/animals.js';
 export const carving = f => { return { hi: join([unpack(f.parts.capital)], .02)[0], lo: join([unpack(f.parts.far)], .02)[0] }; }; // stonework sculpted with one column radius as 50 units
 const std = (col, r = .8, o = {}) => new THREE.MeshStandardMaterial({ color: col, roughness: r, ...o });
 // kind: man, worker, youth, boy, woman, girl, kohen, levi, gadol. `i` is his number: the same number is always the same person. `s` scales him to the amah, `live` is the player.

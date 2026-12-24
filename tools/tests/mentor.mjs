@@ -1,5 +1,6 @@
 // node mentor.mjs tag type plan [phone] [knew] [seed]: a Kohen's korban with the mentor. plan: right, spill, none, or shechitah=time_burn. knew: what the player answers the owner
 // BACK=1 goes back in time from the last page and does it right. LEAVE=1 presses Main menu during the owner's talk.
+// HOUR=shechitah=8.6 makes it late at that step. The day only runs out in the harder mode: PREFS='{"recall":"hide"}'.
 // Prints the mentor's lines, the talks and the last page. With SHOTS=1 it takes pictures of the talks.
 const [tag, type, plan = 'right', ph, knew = 'yes', want] = process.argv.slice(2), { open } = await import('./play.mjs'), phone = ph === 'phone', { b, p } = await open(phone ? 390 : 1280, phone ? 780 : 760, phone), wrong = /=/.test(plan) ? Object.fromEntries(plan.split(',').map(s => s.split('='))) : {}, pics = !!process.env.SHOTS;
 const snap = async n => { if (!pics) return; await p.evaluate(() => { __game.step(.016); for (let i = 0; i < 60; i++) __game.camera(); __game.render(); }); await p.screenshot({ path: `/tmp/${tag}-${n}.jpg`, type: 'jpeg', quality: 80 }); };
@@ -9,6 +10,7 @@ const info = await p.evaluate(async ({ type, w, want }) => {
 }, { type, w: wrong, want });
 console.log(tag, info); await p.click('button:text-is("Begin")'); let done = false, g0 = 0;
 for (let g = 0; g < 110 && !done; g++) {
+  if (process.env.HOUR) await p.evaluate(h => { const [id, at] = h.split('='); if (__game.mission().step?.id === id) __game.w.hour = Math.max(__game.w.hour, +at); }, process.env.HOUR);
   const r = await p.evaluate(({ plan, wrong }) => {
     const G = __game, m = G.mission(), k = G.ctl.keys, sheet = document.getElementById('sheet'), read = () => ({ cls: sheet.className, h: sheet.querySelector('h2')?.textContent, text: sheet.innerText.replace(/\n+/g, ' / ').slice(0, 900), opts: [...sheet.querySelectorAll('[data-key]')].map(q => q.textContent) });
     if (!sheet.hidden) return { ...read(), step: m.step?.id }; k.clear(); let n = 0; const i = m.i, s = m.step, ex = document.querySelector('#extras button:not([hidden])'); if (ex && !ex.hidden && ex.textContent === 'Comfort him' && /kind word/.test(window._c)) { ex.click(); for (let j = 0; j < 60 && sheet.hidden; j++) G.step(1 / 60); return { comfort: 1 }; }

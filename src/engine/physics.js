@@ -1,9 +1,12 @@
 // Floors and solids are axis-aligned, so walking is a few comparisons a frame.
 export class Physics {
-  constructor(plan) { this.walk = plan.walk; this.solid = plan.solid; this.zones = plan.zones; }
+  constructor(plan) { this.walk = plan.walk; this.solid = plan.solid; this.zones = plan.zones; this.deep = plan.walk.filter(w => w.deep); }
   top(s, z) { const r = s.slope; return r ? r.y0 + (r.y1 - r.y0) * Math.max(0, Math.min(1, (r.zLow - z) / (r.zLow - r.zHigh))) : s.y ?? s.y1; } // height of a floor or solid, which may slope
+  // The floor of a tunnel, for someone who is in it. Null for everybody else.
+  under(x, z, feet, step = 1.2) { let best = null; for (const w of this.deep) if (x >= w.x0 && x <= w.x1 && z >= w.z0 && z <= w.z1 && w.y <= feet + step && feet < w.y + w.deep && (best == null || w.y > best)) best = w.y; return best; }
   floor(x, z, feet, step = 1.2) {
-    // The highest floor here, or null if it is too high to step onto. Assumes no floor is above another.
+    // The highest floor here, or null if it is too high to step onto. Assumes no floor is above another, except above a tunnel.
+    if (this.deep.length) { const d = this.under(x, z, feet, step); if (d != null) return d; }
     let best = -1e9; for (const w of this.walk) if (w.y > best && x >= w.x0 && x <= w.x1 && z >= w.z0 && z <= w.z1 && (!w.disc || (x - w.disc.x) ** 2 + (z - w.disc.z) ** 2 <= w.disc.r ** 2)) best = Math.max(best, this.top(w, z));
     return best > -1e8 && best <= feet + step ? best : null;
   }
@@ -18,6 +21,7 @@ export class Physics {
   // Slide around columns instead of stopping at them.
   clear(p, r = .8) { for (const s of this.solid) { const c = s.round; if (!c || s.y0 > p.y + 3 || s.y1 < p.y + 1) continue; let dx = p.x - c.x, dz = p.z - c.z; const l = Math.hypot(dx, dz), m = c.r + r; if (l >= m) continue; if (l < .01) { dx = 1; dz = 0; } const k = m / Math.max(l, .01); p.x = c.x + (dx - dz * .04) * k; p.z = c.z + (dz + dx * .04) * k; } }
   // Is this point inside something? Used to keep the camera out of walls.
-  inside(x, y, z, g = .3) { for (const s of this.solid) if (!s.round && x > s.x0 - g && x < s.x1 + g && z > s.z0 - g && z < s.z1 + g && y > s.y0 - g && y < this.top(s, z) + g) return true; const f = this.floor(x, z, 1e5); return f != null && y < f + g; }
-  zone(x, z) { return this.zones.find(q => x >= q.x0 && x <= q.x1 && z >= q.z0 && z <= q.z1); }
+  inside(x, y, z, g = .3) { for (const s of this.solid) if (!s.round && x > s.x0 - g && x < s.x1 + g && z > s.z0 - g && z < s.z1 + g && y > s.y0 - g && y < this.top(s, z) + g) return true; const f = this.under(x, z, y) ?? this.floor(x, z, 1e5); return f != null && y < f + g; }
+  // A zone in a tunnel has `top`, and counts only for someone below that height.
+  zone(x, z, y) { return this.zones.find(q => (q.top == null || y < q.top) && x >= q.x0 && x <= q.x1 && z >= q.z0 && z <= q.z1); }
 }

@@ -1,3 +1,4 @@
+import { PLACES } from '../data/places.js';
 // Runs a mission's steps in order and keeps the score. Knows nothing about any one building or korban.
 const near = (p, s) => (p.y == null || s.y == null || Math.abs(p.y - s.y) < 2.4) && (s.hw ? Math.abs(p.x - s.x) < s.r && Math.abs(p.z - s.z) < s.hw : Math.hypot(p.x - s.x, p.z - s.z) < s.r);
 const SPILT = [['Rambam, Pesulei Hamukdashin 1:26', 'https://www.sefaria.org/Mishneh_Torah%2C_Sacrifices_Rendered_Unfit.1.26'], ["Ma'aseh Hakorbanos 4:8", 'https://www.sefaria.org/Mishneh_Torah%2C_Sacrificial_Procedure.4.8']];
@@ -5,7 +6,8 @@ const LATE = [['Zevachim 2:1', 'https://www.sefaria.org/Mishnah_Zevachim.2.1'], 
 export class Mission {
   constructor(def, plan, ui, fx) { Object.assign(this, { def, plan, ui, fx, i: -1, results: [], flags: new Set(), missed: false, busy: false, held: 0, fines: [], picks: [], order: [0, 1, 2, 3] }); }
   // At the corners of the Mizbeach the step follows the order he really goes in.
-  get step() { const s = this.def.steps[this.i], c = s?.corner == null ? null : this.order[s.corner]; return c == null || c === s.corner ? s : { ...s, at: `corner${c}`, aim: `horn${c}`, title: s.title.replace(/(south|north)(east|west)/, ['southeast', 'northeast', 'northwest', 'southwest'][c]) }; }
+  // Whoever began to throw at the southwest corner does the northeast after it.
+  get step() { let s = this.def.steps[this.i]; if (s?.show === 'throwBlood' && this.flags.has('swap')) { const sw = s.at === 'neCorner', to = sw ? 'swCorner' : 'neCorner'; s = { ...s, at: to, aim: to, title: s.title.replace(/northeast|southwest/, sw ? 'southwest' : 'northeast'), done: sw ? `${PLACES['zerikah-order'].what} ${PLACES['zerikah-order'].fix}` : s.done }; } const c = s?.corner == null ? null : this.order[s.corner]; return c == null || c === s.corner ? s : { ...s, at: `corner${c}`, aim: `horn${c}`, title: s.title.replace(/(south|north)(east|west)/, ['southeast', 'northeast', 'northwest', 'southwest'][c]) }; }
   get spots() { return this.plan.spots; }
   get score() { return this.results.reduce((a, r) => a + (r.hidden ? 0 : r.got), 0) + this.fines.reduce((a, f) => a + f.points, 0); }
   // How many steps were only watched.
@@ -31,13 +33,21 @@ export class Mission {
     if (s.settle) { const r = this.outcome = this.def.settle(this.picks); for (const q of this.results) q.hidden = false; this.fx.emit?.('settled'); if (r.points < 0) this.fine(r.points, r.title, r.src); this.ui.score(this); if (r.stop || r.points < 0) return this.ui.outcome({ title: r.title, points: r.points, lines: r.lines, src: r.src }, () => this.go(r.stop ? this.def.steps.length : this.i + 1)); }
     this.go(this.i + 1);
   }
+  // Something was done in the wrong place. What spoils the korban ends it. Otherwise `then` goes on.
+  stray(r, then) {
+    const s = this.step; if (r.stop) { this.wrongAt = this.i; this.results.push({ id: s.id, got: 0, of: s.points }); for (const q of this.results) q.hidden = false; this.outcome = { ...r }; this.fx.emit?.('settled'); }
+    this.fine(r.points, r.title, r.src); this.busy = true; this.ui.outcome(r, () => { this.busy = false; if (r.stop) this.go(this.def.steps.length); else then(); });
+  }
+  // The step is over, but it was not done where it belongs, so it gives nothing.
+  forgo() { const s = this.step; this.results.push({ id: s.id, got: 0, of: s.points }); this.fx.emit?.('step', { step: s, got: 0, of: s.points }); if (s.effect) this.fx.run(s.effect); this.go(this.i + 1); }
+  swap() { this.flags.add('swap'); const r = PLACES['zerikah-order']; this.fine(r.points, 'Began at the southwest corner', r.src); this.act(this.step); }
   // The step where it went wrong, or -1 when nothing ended or spoiled the korban.
   mistake() { if (this.wrongAt != null) return this.wrongAt; const p = this.outcome?.points < 0 && this.picks.find(q => q.id); return p ? this.def.steps.findIndex(s => s.id === p.step) : -1; }
   fine(points, act, src) { if (points > 0 && this.fx.watching?.()) return; this.fines.push({ points, act, src, at: this.i }); this.ui.score(this); this.fx.emit?.('score', { points, text: act, src, step: this.step?.id, total: this.score }); }
   // The turns still ahead of the player, ending at the target. When something is in the way of the next one, `nav` finds a way there first.
   route(p) {
     const rail = this.rail(p); if (rail) return rail;
-    const rest = this.ahead(p); if (!rest.length || !this.nav) return rest; const q = rest[0], c = this.way; if (!c || c.q.x !== q.x || c.q.z !== q.z || Math.hypot(c.x - p.x, c.z - p.z) > 1.5) this.way = { q, x: p.x, z: p.z, pts: this.nav.path(p, q) }; while (this.way.pts.length && Math.hypot(this.way.pts[0].x - p.x, this.way.pts[0].z - p.z) < 1.2) this.way.pts.shift(); return [...this.way.pts, ...rest];
+    const rest = this.ahead(p); if (!rest.length || !this.nav || this.nav.phys.under(p.x, p.z, p.y) != null) return rest; const q = rest[0], c = this.way; if (!c || c.q.x !== q.x || c.q.z !== q.z || Math.hypot(c.x - p.x, c.z - p.z) > 1.5) this.way = { q, x: p.x, z: p.z, pts: this.nav.path(p, q) }; while (this.way.pts.length && Math.hypot(this.way.pts[0].x - p.x, this.way.pts[0].z - p.z) < 1.2) this.way.pts.shift(); return [...this.way.pts, ...rest];
   }
   // The way along the sovev, which is one amah wide: up the ramp, over the small ramp, and around. Null when it is not needed.
   rail(p) {
@@ -50,8 +60,9 @@ export class Mission {
   }
   ahead(p) {
     const s = this.step; if (!s) return []; const pts = [...(!s.direct && this.plan.routes[s.id] || []), this.spots[s.at]].map(q => Array.isArray(q) ? { x: q[0], z: q[1] } : q);
-    while (this.leg < pts.length - 1 && Math.hypot(p.x - pts[this.leg].x, p.z - pts[this.leg].z) < 9) this.leg++;
-    for (let i = this.leg; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], l = Math.hypot(b.x - a.x, b.z - a.z), t = ((p.x - a.x) * (b.x - a.x) + (p.z - a.z) * (b.z - a.z)) / l / l; if (t > .04 && t < 1 && Math.hypot(a.x + (b.x - a.x) * t - p.x, a.z + (b.z - a.z) * t - p.z) < 14) this.leg = i + 1; }
+    const level = q => q.y == null || !q.near || Math.abs(p.y - q.y) < 3; // a turn in a tunnel has `near` and `y`, since someone above it hasn't come to it yet
+    while (this.leg < pts.length - 1 && level(pts[this.leg]) && Math.hypot(p.x - pts[this.leg].x, p.z - pts[this.leg].z) < (pts[this.leg].near || 9)) this.leg++;
+    for (let i = this.leg; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], l = Math.hypot(b.x - a.x, b.z - a.z), t = ((p.x - a.x) * (b.x - a.x) + (p.z - a.z) * (b.z - a.z)) / l / l; if (t > .04 && t < 1 && level(a) && level(b) && Math.hypot(a.x + (b.x - a.x) * t - p.x, a.z + (b.z - a.z) * t - p.z) < (b.near || 14)) this.leg = i + 1; }
     return pts.slice(this.leg);
   }
   finish(say, part = 1) {
@@ -87,7 +98,7 @@ export class Mission {
   early(p) { const s = this.step; return s?.corner == null ? -1 : this.order.findIndex((c, i) => i > s.corner && near(p, this.spots[`corner${c}`])); }
   ready(p) { const s = this.step; return !!s && !this.busy && !!s.verb && (this.early(p) > 0 || near(p, this.spots[s.at]) || (this.spots[s.at].any && Math.hypot(p.x - this.plan.aims[s.aim].x, p.z - this.plan.aims[s.aim].z) < 4.4)); }
   // Close enough to the next action to be thinking about it.
-  soon(p) { const s = this.step, q = s && this.spots[s.at]; return this.ready(p) || (!!q && (q.y == null || p.y == null || Math.abs(p.y - q.y) < 2.4) && Math.hypot(p.x - q.x, p.z - q.z) < (q.r || 2) + 5); }
+  soon(p) { const s = this.step, q = s && this.spots[s.at], o = s?.show === 'throwBlood' && s.at === 'neCorner' && !this.flags.has('swap') && this.spots.swCorner; return this.ready(p) || (!!o && near(p, { ...o, r: o.r + 3 })) || (!!q && (q.y == null || p.y == null || Math.abs(p.y - q.y) < 2.4) && Math.hypot(p.x - q.x, p.z - q.z) < (q.r || 2) + 5); }
   act(s) {
     if (s.face) this.fx.face(s.face);
       if ((s.show || s.anim) && s.hold) { this.busy = true; this.fx.perform(s, spilt => { this.busy = false; if (spilt > 1.6) this.finish(this.spill(spilt)); else this.close(); }, () => this.tooLate()); } else this.close(); // one press, and the player sees himself do it

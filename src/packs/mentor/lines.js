@@ -40,6 +40,8 @@ export const LAST = {
   nothing: 'Well done. Everything counts, and he can go home happy. If you like, next time also think of whose it is and what it is.',
   good: 'A good day of work. Look at the list, see where the points went, and you will do better next time.',
   spill_neck: 'It hurts, and it should. Next time have the bowl at the neck before anything else, and press the moment you see the blood.',
+  sunset: 'The sun does not wait. Next time look at the hour before the shechitah, and bring the blood straight to the Mizbeach.',
+  late: 'Nothing is lost. The animal is fine, and he can bring it tomorrow. Next time look at the hour before you begin.',
   thought: 'Before each of the four avodos, stop and say it to yourself: whose it is, what it is, and for Hashem. Only then lift your hand.',
   uncredited: 'The korban is fine, but it was done with the wrong thing in mind, and he still went home without his. Say to yourself whose it is and what it is, each time.',
   told: 'But you told him the truth, and you asked him to forgive you. That part you did right.',
@@ -71,6 +73,7 @@ export const TALK = {
   busy: 'You are folding a cloth. You have been folding the same cloth for a while. What happened to my korban?',
   say: {
     spill_neck: 'I am so sorry. The blood spilled before I could catch it, and your korban is pasul.', pigul: 'I am so sorry. I had a wrong time in mind, and your korban is pigul.', place: 'I am so sorry. I had a wrong place in mind, and your korban is pasul.', mixed: 'I am so sorry. I had the wrong things in mind, and your korban is pasul.',
+    sunset: 'I am so sorry. The sun set before the blood was on the Mizbeach, and your korban is pasul.',
     // Only having something else in mind does this. With nothing in mind the korban is fine.
     other_korban_chatas: 'I am so sorry. I had a different korban in mind, and your chatas is pasul.', other_owner_chatas: 'I am so sorry. I had another man in mind, and your chatas is pasul.', other_sin_chatas: 'I am so sorry. I had a different aveirah in mind, and your chatas is pasul.',
     other_korban: 'I am so sorry. Your korban is valid, but I had a different korban in mind, so it does not count for you.', other_owner: 'I am so sorry. Your korban is valid, but I had another man in mind, so it does not count for you.' },
@@ -91,7 +94,7 @@ export const THANKS = { olah: 'It is done? All of it? I will be telling this sto
 // The data behind it is korban-mistakes.json of the role and day map.
 const OPEN = 'This is not settled here.', RASHI = ['Rashi, Gittin 53a', 'https://www.sefaria.org/Rashi_on_Gittin.53a.16'];
 export const STATUS = {
-  korban: { spill_neck: 'Pasul', place: 'Pasul', mixed: 'Pasul', wrong_name_chatas: 'Pasul', wrong_owner_chatas: 'Pasul', pigul: 'Pigul', wrong_name: 'Kasher, but it does not count for him' },
+  korban: { spill_neck: 'Pasul', sunset: 'Pasul', place: 'Pasul', mixed: 'Pasul', wrong_name_chatas: 'Pasul', wrong_owner_chatas: 'Pasul', pigul: 'Pigul', wrong_name: 'Kasher, but it does not count for him' },
   animal: { ruined: ['It is burned in the Mikdash.', [PES(19, 1), PES(19, 2)]], fine: ['It is offered as usual.', [PES(15, 1)]] },
   another: { neder: ['Yes. He made a neder, so he owes a korban until he has brought it.', [KOR(14, 5), PES(15, 1)]], sin: ['Yes. He still owes it.', [KOR(1, 7)]],
     nedavah: ['Rashi takes it that he does not have to, because it was a gift. He writes this about a korban that a Kohen made pigul.', [RASHI, KOR(1, 7)]],
@@ -100,6 +103,7 @@ export const STATUS = {
     pigul: { knew: ['You pay him. A Kohen who made a korban pigul on purpose has to pay. Rashi says so also when the korban was a gift.', [CHOV(7, 4), ['Mishnah Gittin 5:4', 'https://www.sefaria.org/Mishnah_Gittin.5.4'], RASHI]], not: ['You do not pay. A Kohen who made it pigul by mistake is exempt.', [CHOV(7, 4)]] },
     wrong_name_chatas: { knew: ['You pay him. Rashi gives this as a case of a Kohen who has to pay.', [['Rashi, Bava Kamma 5a', 'https://www.sefaria.org/Rashi_on_Bava_Kamma.5a.11']]], not: [`${OPEN} When a Kohen makes a korban pigul by mistake, he does not pay. This may be the same.`, [CHOV(7, 4)]] },
     other: { knew: [`${OPEN} When a Kohen makes a korban pigul on purpose, he has to pay. This may be the same.`, [CHOV(7, 4)]], not: [`${OPEN} When a Kohen makes a korban pigul by mistake, he does not pay. This may be the same.`, [CHOV(7, 4)]] },
-    spill_neck: { not: [`${OPEN} We found no source about blood that spilled by accident. When a Kohen makes a korban pigul by mistake, he does not pay.`, [CHOV(7, 4)]] } },
+    spill_neck: { not: [`${OPEN} We found no source about blood that spilled by accident. When a Kohen makes a korban pigul by mistake, he does not pay.`, [CHOV(7, 4)]] },
+    sunset: { not: [`${OPEN} We found no source about a korban that was not finished before sunset. When a Kohen makes a korban pigul by mistake, he does not pay.`, [CHOV(7, 4)]] } },
   yours: { lav: ['Yes. You knew, and whoever has a wrong thought about a korban breaks a lav. There is no malkus, because a thought is not an action.', [PES(18, 1), PES(18, 2), PES(15, 3)]], not: ['It happened through you, but not on purpose. A Kohen in this position should tell the owner.', TELL] },
 };
