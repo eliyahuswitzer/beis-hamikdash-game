@@ -38,9 +38,10 @@ export function decorate(THREE, mats, plan) {
     many(cyl(.24, .3, 10), silver, P, (d, e) => d.position.set(e.x, hang - .3, e.z)); many(cyl(.215, .12, 10), silver, P, (d, e) => d.position.set(e.x, hang - 1.1, e.z));
     many(new THREE.TorusGeometry(.09, .025, 5, 10, 4.4).rotateY(Math.PI / 2), silver, P, (d, e) => { const [x, z] = out[e.side]; d.position.set(e.x + x * .25, hang - .55, e.z + z * .25); d.rotation.y = Math.atan2(-z, x); });
     many(box(.1, 1, .5), wood, P.filter(e => !e.gate), (d, e) => { const [x, z] = out[e.side]; d.position.set(e.x + x * .3, hang - 1.05, e.z + z * .3); d.rotation.y = z ? Math.PI / 2 : 0; }); // the rods that the hangings are wound on
-    const o = .34, k = { deep: .1, wave: 2.5, size: 5 }, g0 = MID - m.gate / 2, g1 = MID + m.gate / 2, top = hang - .08;
+    const o = .34, k = { deep: .1, wave: 2.5, size: 5 }, first = g.children.length, g0 = MID - m.gate / 2, g1 = MID + m.gate / 2, top = hang - .08;
     cloth(X0 - o, Z0 - o, X1 + o, Z0 - o, 0, top, linen, k); cloth(X0 - o, Z1 + o, X1 + o, Z1 + o, 0, top, linen, { ...k, shift: 1 }); cloth(X0 - o, Z0 - o, X0 - o, Z1 + o, 0, top, linen, { ...k, shift: 2 });
     cloth(X1 + o, Z0 - o, X1 + o, g0, 0, top, linen, k); cloth(X1 + o, g1, X1 + o, Z1 + o, 0, top, linen, { ...k, shift: 3 });
+    for (const q of g.children.slice(first)) q.userData.hanging = true; // src/packs/scenery puts linen that moves in their place
     // Cords and copper pegs outside each pillar. Their number and length are a guess.
     const reach = Math.min(5, hang * .45), cord = new THREE.CylinderGeometry(.025, .025, 1, 5).translate(0, .5, 0), L = Math.hypot(reach, hang - .4);
     const upY = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3();

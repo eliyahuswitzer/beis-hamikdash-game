@@ -7,7 +7,7 @@ export function makeWorld(c) {
     get scale() { return now.scale; }, get live() { return now.live; }, get plan() { return now.plan; }, get phys() { return now.phys; }, get zone() { return now.phys?.zone(c.me.x, c.me.z, c.me.y)?.id; }, get easy() { return now.easy; }, get mentor() { return now.mentor; },
     get mission() { return now.mission; }, get def() { return now.def; }, get body() { return now.body; }, get beast() { return now.beast; }, get owner() { return now.owner; }, get folk() { return c.crowd.all; }, get crowd() { return c.crowd; },
     get lying() { return now.lying; }, get beastAt() { return now.beastAt; }, set beastAt(v) { now.beastAt = v; }, get carry() { return now.carry; }, set carry(v) { now.carry = v; }, get hour() { return now.hour; }, set hour(v) { now.hour = v; w.emit('hour', { hour: v }); },
-    put: (x, z, face) => c.put(x, z, face), door: (x, z) => c.door(x, z), // the door closest to that place: open(), close()
+    mentorOff: () => c.mentorOff(), put: (x, z, face) => c.put(x, z, face), door: (x, z) => c.door(x, z), // the door closest to that place: open(), close()
     wear: kind => c.wear(kind),
     score(points, text, src) { now.mission?.fine(points, text, src); },
     ask: (...a) => ui.ask(...a), open: (name, data) => ui.open(w, name, data),

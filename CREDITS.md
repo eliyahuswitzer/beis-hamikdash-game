@@ -8,7 +8,7 @@
 | Sound effects, in `src/audio/clips/` | Many recordists on Freesound, named one by one in [`src/audio/SOUNDS.md`](src/audio/SOUNDS.md) | CC0 |
 | Voices, in `src/audio/clips/` | Computer-made with Fish Audio S3 Pro, and no real person's. See [`SOUNDS.md`](src/audio/SOUNDS.md) | Made for this game |
 
-Some of the music was written for this game, and some was made for it with AI (Google's Lyria 4), as listed in [`SOUNDS.md`](src/audio/SOUNDS.md). The stone, wood and plaster pictures and the figures were made for this game by the scripts in `tools/`. Much of the game was written with Claude, an AI made by Anthropic.
+Some of the music was written for this game, and some was made for it with AI (Google's Lyria 4), as listed in [`SOUNDS.md`](src/audio/SOUNDS.md). The painted films were made with AI (in Google's Flow) over views of this game. The stone, wood and plaster pictures and the figures were made for this game by the scripts in `tools/`. Much of the game was written with Claude, an AI made by Anthropic.
 
 Many source links go to [Sefaria](https://www.sefaria.org). The Hebrew words of the sources, in `src/data/quotes.js`, were taken from there too, from these editions:
 

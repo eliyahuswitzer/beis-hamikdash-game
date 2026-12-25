@@ -40,7 +40,7 @@ function close(w) { if (!box) return; box.remove(); box = now = null; delete w.f
 
 const system = {
   id: 'flight',
-  home: { text: 'Watch a film of it', what: 'Fly around the building and in', go: open },
+  home: { group: 'Films', groupWhat: 'The building from every side', text: 'Fly around the building and in', what: 'Fly around the building and in', go: open },
   start(w) {
     const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('./flight.css', import.meta.url).href; document.head.append(css);
     addEventListener('keydown', e => { if (box && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(w); } }, true);

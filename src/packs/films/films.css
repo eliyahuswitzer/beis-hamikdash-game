@@ -1,0 +1,11 @@
+.films{position:fixed;inset:0;z-index:60;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.films video{flex:1;min-height:0;width:100%;object-fit:contain;opacity:0;transition:opacity .6s}
+.films.ready video,.films video[controls]{opacity:1}
+.films .sorry{position:absolute;inset:40% 24px auto;margin:0;text-align:center}
+.films .under{width:100%;box-sizing:border-box;padding:10px 16px max(10px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
+.films .called{margin:0;font:700 clamp(18px,2.4vw,26px)/1.2 "Frank Ruhl Libre",Georgia,serif}
+.films small{color:#c9c9c9;flex:1 1 220px}
+.films .acts{display:flex;gap:8px}
+.films button{min-height:44px;padding:0 18px;border:1px solid #fff8;border-radius:8px;background:#000;color:#fff;font:inherit}
+.films button:focus-visible{outline:3px solid #9db8ff;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.films video{transition:none}}

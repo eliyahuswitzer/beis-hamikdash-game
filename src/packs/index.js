@@ -24,5 +24,6 @@ export { default as city } from './city/index.js';
 export { default as overview } from './overview/index.js';
 export { default as count } from './count/index.js';
 export { default as flight } from './flight/index.js';
+export { default as films } from './films/index.js';
 export { default as compare } from './compare/index.js';
 export { default as stories } from './stories/index.js';
