@@ -18,6 +18,7 @@ Many source links go to [Sefaria](https://www.sefaria.org). The Hebrew words of 
 | Gemara, and one other text | [Hebrew Wikisource](https://he.wikisource.org) | [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/) |
 | Chumash and other pesukim | Miqra according to the Masorah, Hebrew Wikisource | [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/) |
 | Mishnah | Romm, Vilna 1913 | Public domain |
+| Yechezkel 40 to 47 in the learning view | Tanach from tanach.us | Public domain |
 | Rashi and Tosefta | Vilna; Rosenbaum and Silbermann; Machon Mamre; and others | Public domain |
 
 They were changed: the marks for the reading tune and the footnotes were taken out, and Hashem's name is written in a shorter way. The texts marked CC BY-SA, as they appear in `src/data/quotes.js`, stay under that license and not under the MIT license of the rest.

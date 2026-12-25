@@ -20,8 +20,9 @@ export function river(p) { p.spots['vision-river'] = { ...RIVER, y: 0 }; }
 const LINES = {
   wall: () => [[[HAR - 6.5, 0, 36], [HAR - 6.5, 6, 36], '6', 1.2], [[HAR - 6, 6.4, 39], [HAR, 6.4, 39], '6', 1.2, BLUE]],
   opening: ({ OC }) => [[[OUT + 1, OC + 2, 45], [OUT + 1, OC + 2, 55], '10', 1.6], [[OUT - 6, OC + 8, 55.6], [OUT, OC + 8, 55.6], '6', 1.4, BLUE]],
-  cells: () => [[[123.6, 11, 63], [123.6, 11, 69], '6', 1.5], [[123.6, 11, 69], [123.6, 11, 74], '5', 1.5, BLUE], [[123.6, 11, 74], [123.6, 11, 80], '6', 1.5], [[123.6, 11, 80], [123.6, 11, 85], '5', 1.5, BLUE], [[123.6, 11, 85], [123.6, 11, 91], '6', 1.5]],
-  porch: ({ OC }) => [[[97.2, OC + 9, 57.4], [105.2, OC + 9, 57.4], '8', 1.6], [[95.6, OC + 9, 57.4], [97.2, OC + 9, 57.4], '2', 1.2, BLUE], [[96, OC + 3, 43.5], [96, OC + 3, 56.5], '13', 1.6]],
+  cells: () => [[[123.6, 11, 62.5], [123.6, 11, 68.5], '6', 1.5], [[123.6, 11, 68.5], [123.6, 11, 73.5], '5', 1.5, BLUE], [[123.6, 11, 73.5], [123.6, 11, 79.5], '6', 1.5], [[123.6, 11, 79.5], [123.6, 11, 84.5], '5', 1.5, BLUE], [[123.6, 11, 84.5], [123.6, 11, 90.5], '6', 1.5]],
+  porch: ({ OC }) => [[[98, OC + 9, 57.4], [106, OC + 9, 57.4], '8', 1.6], [[96, OC + 9, 57.4], [98, OC + 9, 57.4], '2', 1.2, BLUE], [[96, OC + 3, 43.5], [96, OC + 3, 56.5], '13', 1.6]],
+  walls: ({ OC }) => [[[97.8, OC + 6, 56.5], [97.8, OC + 6, 62.5], '6', 1.4]],
   height: ({ OC }) => [[[94.6, OC, 59.5], [94.6, OC + 60, 59.5], '60', 6], [[108, OC, 64], [108, OC + 50, 64], '50', 6, BLUE]],
   outer: ({ OC }) => [[[6, OC + 3, 84], [106, OC + 3, 84], '100', 7], [[20, OC + 3, -6], [20, OC + 3, -106], '100', 7]],
   inner: ({ EK }) => [[[0, EK + 26, 4], [-100, EK + 26, 4], '100', 8], [[-4, EK + 26, 0], [-4, EK + 26, 100], '100', 8]],
@@ -78,7 +79,7 @@ export const VISION = {
   // Four tables of hewn stone for the knives and the bowls, and the hooks.
   stone(k) { const { EK } = k.w.plan.levels; k.hour(2.6); for (let i = 0; i < 4; i++) { const x = -91 + i * 4.6, z = 15; k.put(mesh(new T.BoxGeometry(1.5, 1, 1.5), std('#d6ccb8', { roughness: .8 }), x, EK + .5, z)); if (i % 2) { const b = PROPS.bowl(); b.position.set(x, EK + 1.02, z); k.put(b); } else for (const d of [-.32, .1]) { k.put(mesh(new T.BoxGeometry(.72, .02, .12), metal('#dfe3ea'), x + .12, EK + 1.02, z + d)); k.put(mesh(new T.CylinderGeometry(.045, .045, .34, 8).rotateZ(PI / 2), wood, x - .4, EK + 1.04, z + d)); } } bar(k, [-91.75, EK + 1.5, 16.2], [-90.25, EK + 1.5, 16.2], '1½', .5); bar(k, [-92.1, EK, 16.2], [-92.1, EK + 1, 16.2], '1', .5, BLUE); },
   // Those who keep the charge of the Bayis before their chamber, and those of the Mizbeach.
-  charge(k, who) { const { EK, EY } = k.w.plan.levels; k.hour(2); if (who === 'altar') { for (let i = 0; i < 4; i++) k.man('kohen', 30 + i, -27 + i * 2.4, 43 - (i % 2) * 1.4, i % 2 ? WEST : WEST - .4, EK); return; } for (let i = 0; i < 6; i++) { const f = k.man('levi', 20 + i, -37 + i * 2.5, 24 + (i % 2) * 1.8, SOUTH, EK); if (i === 2) k.every(6, () => gesture(f.g, 'talk'), .6); } },
+  charge(k, who) { const { EK, EY } = k.w.plan.levels; k.hour(2); if (who === 'altar') { for (let i = 0; i < 4; i++) k.man('kohen', 30 + i, -12 + i * 2.6, 63 + (i % 2) * 1.5, NORTH, EY); return; } for (let i = 0; i < 6; i++) { const f = k.man('levi', 20 + i, -37 + i * 2.5, 24 + (i % 2) * 1.8, SOUTH, EK); if (i === 2) k.every(6, () => gesture(f.g, 'talk'), .6); } },
   // Palm trees carved on the wood, between the golden ribs. The keruvim beside them are not drawn.
   palms(k) { const { UL } = k.w.plan.levels; k.hour(3); for (let i = 0; i < 5; i++) for (const y of [1.6, 11, 21.6, 30.6]) for (const s of [-1, 1]) { const g = palm(6); g.position.set(-126 - i * 8, UL + y, MID - s * 9.72); g.rotation.y = s > 0 ? 0 : PI; k.put(g); } },
   // The chambers where the kohanim eat, and leave the clothes of the avodah.
@@ -89,13 +90,13 @@ export const VISION = {
     if (how === 'full') { to.position.set(-60, 10, MID); sun.position.set(-130, 40, MID); k.each(t => { const u = ease(t / 4); sun.intensity = 2.6 * u; all.intensity = 1.1 * u; }); const { UL } = k.w.plan.levels, m = new T.MeshBasicMaterial({ color: '#fff0c8', transparent: true, opacity: 0, toneMapped: false, depthWrite: false }), q = k.put(new T.Mesh(new T.PlaneGeometry(10, 20).rotateY(PI / 2), m)); q.position.set(FRONT - 2, UL + 10, MID); k.each(t => { m.opacity = .92 * ease(t / 4); }); return; }
     to.position.set(100, 0, MID); sun.position.set(900, 260, MID); k.each(t => { const u = ease(t / 7); sun.intensity = 3.4 * u; all.intensity = 1.3 * u; });
   },
-  // The Mizbeach as Rashi reads the pasuk, a quarter of its size, seen from the south.
+  // The Mizbeach of the pasuk, a quarter of its size, seen from the south: 2, 4, and 4 with the horns.
   altar(k, how) {
     const { OC } = k.w.plan.levels, s = .26, g = new T.Group(), old = std('#e6dcc6', { roughness: 1 }), now = std('#ffd27a', { roughness: 1, emissive: '#6a4300', emissiveIntensity: .25 }), Y = OC + .35; g.position.set(MODEL.x, Y, MODEL.z); g.scale.setScalar(s); k.put(g); k.hour(4); g.add(mesh(new T.BoxGeometry(40, 1.3, 40), std('#6d4728'), 0, -.65, 0));
     const box = (m, h, a, b) => { const q = mesh(new T.BoxGeometry(h * 2, b - a, h * 2), m, 0, (a + b) / 2, 0); q.receiveShadow = true; g.add(q); }, P = (x, y, z) => [MODEL.x + x * s, Y + y * s, MODEL.z + z * s], b = (p, q, n, size = .55, c) => bar(k, P(...p), P(...q), n, size, c), L = ['yesod', 'sovev', 'top', 'fire', 'square', 'foot'], n = L.indexOf(how), whole = n < 0 || n > 2;
-    box(n === 0 || n === 5 ? now : old, 16, 0, 2); if (whole || n >= 1) box(n === 1 ? now : old, 15, 2, 6); if (whole || n >= 2) box(n === 2 || n === 4 ? now : old, 14, 6, 10); if (whole || n >= 2) for (const x of [-13.5, 13.5]) for (const z of [-13.5, 13.5]) g.add(mesh(new T.BoxGeometry(1, 1, 1), n === 2 ? now : old, x, 10.5, z));
+    box(n === 0 || n === 5 ? now : old, 16, 0, 2); if (whole || n >= 1) box(n === 1 ? now : old, 15, 2, 6); if (whole || n >= 2) box(n === 2 || n === 4 ? now : old, 14, 6, 9); if (whole || n >= 2) for (const x of [-13.5, 13.5]) for (const z of [-13.5, 13.5]) g.add(mesh(new T.BoxGeometry(1, 1, 1), n === 2 ? now : old, x, 9.5, z));
     if (how === 'yesod') { b([-17, 0, 16], [-17, 2, 16], '2'); b([15, 2.6, 16.6], [16, 2.6, 16.6], '1', .5, BLUE); } if (how === 'sovev') { b([-17, 2, 16], [-17, 6, 16], '4'); b([14, 6.6, 15.6], [15, 6.6, 15.6], '1', .5, BLUE); } if (how === 'top') b([-17, 6, 16], [-17, 10, 16], '4');
-    if (how === 'fire') { g.add(mesh(new T.BoxGeometry(24, .1, 24), now, 0, 10.05, 0)); for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) b([0, 10.5, 0], [x * 12, 10.5, z * 12], '12'); } if (how === 'square') for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) b([0, 10.5, 0], [x * 14, 10.5, z * 14], '14'); if (how === 'foot') b([15, 2.6, 16.6], [16, 2.6, 16.6], '1');
+    if (how === 'fire') { g.add(mesh(new T.BoxGeometry(24, .1, 24), now, 0, 9.05, 0)); for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) b([0, 9.5, 0], [x * 12, 9.5, z * 12], '12'); } if (how === 'square') for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) b([0, 9.5, 0], [x * 14, 9.5, z * 14], '14'); if (how === 'foot') b([15, 2.6, 16.6], [16, 2.6, 16.6], '1');
   },
   // The seven days in which the Mizbeach is begun.
   seven(k, how) {
@@ -116,7 +117,7 @@ export const VISION = {
   // On a moed: in by one gate, and out by the one across from it.
   moed(k, how) {
     const { OC } = k.w.plan.levels; k.hour(2.8); const lane = (n, x0, z0, dir, len) => { for (let i = 0; i < n; i++) { const f = k.man(i === 4 && how === 'nasi' ? 'man' : 'man', (how === 'nasi' && i === 4 ? 27 : 100) + i + (dir > 0 ? 0 : 40), x0, z0, dir > 0 ? SOUTH : NORTH, OC), x = x0 + (i % 3 - 1) * 1.9, lag = i * 1.9; k.each((t, dt) => { const u = ((t * 2.6 + lag) % len) / len; f.g.position.set(x, OC, z0 + dir * u * len); f.stride = .6; f.g.userData.walk += dt * 4; }); } };
-    if (how === 'south') { lane(14, CX, 188, 1, 26); return; } lane(16, CX, -94, 1, 30);
+    if (how === 'south') { lane(14, CX, 214, -1, 26); return; } lane(16, CX, -94, 1, 30);
   },
   // The cooking places in the corners of the outer court.
   cook(k) {
