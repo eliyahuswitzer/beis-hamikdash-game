@@ -1,0 +1,17 @@
+import { T } from './lang.js';
+// The extras: everything that a player can do without, such as the mentor, the narrator and the arrows, each turned on and off with one press while playing.
+// `who` is a list of {id, name, key, on(), set(yes)}. The Extras button opens the switches. The first one is for all of them, and turning them back on brings back the ones that were on.
+// On a computer the keys in `key` do it at once, and 0 is for all of them. `kept` reads or writes the list of those that were on.
+export class Tellers {
+  constructor(who, { can, say, kept }) {
+    Object.assign(this, { who, kept }); const el = (t, id) => { const e = document.createElement(t); e.id = id; if (t === 'button') e.type = 'button'; return e; }, b = this.button = el('button', 'tellers'), box = this.box = el('div', 'tellbox'); box.hidden = true; document.getElementById('hud').append(b); document.body.append(box);
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2" y="3.5" width="20" height="7.5" rx="3.75" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="7.25" r="2.2" fill="currentColor"/><rect x="2" y="13.5" width="20" height="7.5" rx="3.75" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="17.25" r="2.2" fill="currentColor"/></svg><span></span>';
+    this.all = { id: 'all', name: 'All extras', key: 'Digit0', on: () => who.some(w => w.on()), set: v => { if (!v) kept(who.filter(w => w.on()).map(w => w.id)); const back = v ? kept() : null; for (const w of who) { const yes = v && (!back?.length || back.includes(w.id)); if (w.on() !== yes) w.set(yes); } } };
+    this.list = [this.all, ...who]; this.rows = this.list.map(w => { const q = el('button', `tell-${w.id}`); q.append(document.createElement('span'), document.createElement('b'), document.createElement('kbd')); q.lastChild.textContent = w.key?.replace(/Key|Digit/, '') || ''; q.onclick = () => this.flip(w); box.append(q); return q; });
+    b.onclick = () => this.open(box.hidden); addEventListener('pointerdown', e => { if (!box.hidden && !box.contains(e.target) && !b.contains(e.target)) this.open(false); }, true);
+    addEventListener('keydown', e => { const w = this.list.find(q => q.key === e.code); if (!w || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !can() || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; this.flip(w); say(w.on() ? `${w.name} on` : `${w.name} off`); }); this.show();
+  }
+  open(yes) { this.box.hidden = !yes; this.button.setAttribute('aria-expanded', yes); if (yes) { this.show(); const r = this.button.getBoundingClientRect(), low = r.top > innerHeight / 2; Object.assign(this.box.style, { top: low ? '' : `${r.bottom + 8}px`, bottom: low ? `${innerHeight - r.top + 8}px` : '', maxHeight: `${(low ? r.top : innerHeight - r.bottom) - 20}px`, left: `${Math.max(12, Math.min(innerWidth - this.box.offsetWidth - 12, r.left))}px` }); } }
+  flip(w) { w.set(!w.on()); this.show(); }
+  show() { this.button.setAttribute('aria-label', T('Extras')); this.button.title = T('Turn the mentor, the narrator and other extras on or off'); this.button.lastChild.textContent = T('Extras'); this.button.classList.toggle('off', !this.all.on()); this.rows.forEach((q, i) => { const w = this.list[i], on = w.on(); q.children[0].textContent = T(w.name); q.children[1].textContent = T(on ? 'On' : 'Off'); q.setAttribute('aria-pressed', on); }); }
+}

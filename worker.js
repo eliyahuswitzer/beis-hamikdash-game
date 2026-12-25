@@ -1,5 +1,6 @@
-// The game's own small server. It answers only at /count; every file of the game is served without it, and goes on when this fails.
+// The game's own small server. It answers only at /count and for the films; every other file of the game is served without it, and goes on when this fails.
 //   POST /count  { day, add: { "kind:name": change } }   adds to the totals of a day
+//   GET  /films/...    gives a film, or the part of it that a browser asks for. Safari plays nothing from a host that can't do that
 //   GET  /count?days=30, with the header `x-key`           gives the totals, for the page /numbers
 // What it keeps: day, kind, name, and a number. Never an internet address, a browser, a device, a time of day, or which of the totals came from one visit.
 // The country and the state come from Cloudflare, which already knows roughly where a request comes from. Only their totals are kept, apart from everything else.
@@ -27,8 +28,19 @@ async function count(request, env) {
   if (list.length) await env.TOTALS.getByName('all').add(day, list);
   return no(204);
 }
+const YEAR = 'public, max-age=31536000, immutable';
+async function film(request, env) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return no(405);
+  const file = await env.ASSETS.fetch(new URL(request.url)); if (file.status !== 200) return no(404);
+  const all = await file.arrayBuffer(), size = all.byteLength, headers = { 'content-type': 'video/mp4', 'accept-ranges': 'bytes', 'cache-control': YEAR, 'x-content-type-options': 'nosniff' };
+  const send = (part, status) => new Response(request.method === 'HEAD' ? null : part, { status, headers: { ...headers, 'content-length': String(part.byteLength) } });
+  const q = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('range') || ''); if (!q || !(q[1] || q[2])) return send(all, 200);
+  const from = q[1] ? +q[1] : Math.max(0, size - q[2]), to = q[1] && q[2] ? Math.min(+q[2], size - 1) : size - 1;
+  if (from > to || from >= size) return new Response(null, { status: 416, headers: { 'content-range': `bytes */${size}` } });
+  headers['content-range'] = `bytes ${from}-${to}/${size}`; return send(all.slice(from, to + 1), 206);
+}
 export default { async fetch(request, env) {
-  const url = new URL(request.url); if (url.pathname !== '/count') return new Response('Not found', { status: 404 });
+  const url = new URL(request.url); if (url.pathname.startsWith('/films/')) return film(request, env); if (url.pathname !== '/count') return new Response('Not found', { status: 404 });
   try {
     if (request.method === 'POST') return await count(request, env);
     if (request.method !== 'GET') return no(405);

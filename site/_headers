@@ -5,11 +5,11 @@
   Cache-Control: public, max-age=31536000, immutable
 /vendor/*
   Cache-Control: public, max-age=31536000, immutable
+/textures-ea95154e81/*
+  Cache-Control: public, max-age=31536000, immutable
 /fonts-5cd74556b4/*
   Cache-Control: public, max-age=31536000, immutable
-/textures-1028176161/*
-  Cache-Control: public, max-age=31536000, immutable
-/style.fc71bc0d7a.css
+/style.6569ca77db.css
   Cache-Control: public, max-age=31536000, immutable
 /
   Cache-Control: public, max-age=0, must-revalidate, no-transform
