@@ -2,10 +2,12 @@
 import { T } from '../days/kit.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), UP = V(0, 1, 0);
 export const eye = { pos: V(), look: V(), goal: V(), at: V(), aim: V(), cut: true, t: 0, slide: V() };
+// `eye.room` {x0, x1, z0, z1} keeps the view inside a place whose walls are curtains, because one can walk through those.
+const out = p => eye.room && (p.x < eye.room.x0 || p.x > eye.room.x1 || p.z < eye.room.z0 || p.z > eye.room.z1);
 const head = g => g.userData.bones.head.getWorldPosition(V());
 // The nearest place to `pos` from which nothing stands between it and what it looks at. It tries the other side too, and then comes closer.
 function clear(w, look, choices) {
-  const seen = p => { const n = Math.ceil(look.distanceTo(p) / .4), q = V(); for (let i = 2; i <= n; i++) { q.copy(look).lerp(p, i / n); if (w.phys.inside(q.x, q.y, q.z, .2)) return (i - 1) / n; } return 1; };
+  const seen = p => { const n = Math.ceil(look.distanceTo(p) / .4), q = V(); for (let i = 2; i <= n; i++) { q.copy(look).lerp(p, i / n); if (out(q) || w.phys.inside(q.x, q.y, q.z, .2)) return (i - 1) / n; } return 1; };
   let best = null; for (const p of choices) { const k = seen(p); if (!best || k > best.k + .02) best = { p, k }; if (k === 1) break; } return best.p.lerp(look, 1 - Math.max(.3, best.k));
 }
 export function aimAt(pos, look, slide = [0, 0, 0], soft) { eye.goal.set(...pos); eye.at.set(...look); eye.slide.set(...slide); eye.t = 0; eye.cut = !soft; if (!soft) { eye.pos.copy(eye.goal); eye.look.copy(eye.at); } }

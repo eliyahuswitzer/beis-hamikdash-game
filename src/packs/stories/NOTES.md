@@ -42,5 +42,5 @@ Stories from Tanach, the Gemara and the Midrash. The player is one of the people
 - Whether the pillar of fire may be shown.
 
 ## How to add a story
-Write a file like `doves.js`, and add it to `STORIES` in `index.js`. `tell.js` explains the lines and the steps, `view.js` the camera, `cast.js` the people and things. Put the Hebrew of our own words in `src/data/he.js`. Test with `tools/tests/stories.mjs` (computer, `phone`, and `miss` for wrong answers) and `tools/tests/stories-watch.mjs`.
+Write a file like `doves.js`, and add it to `STORIES` in `index.js`. `tell.js` explains the lines and the steps, `view.js` the camera, `cast.js` the people and things. Put the Hebrew of our own words in `src/data/he.js`. Test with `tools/tests/stories.mjs` (computer, `phone`, and `miss` for wrong answers), `tools/tests/stories-sides.mjs` (the view, when the player comes from eight sides) and `tools/tests/stories-watch.mjs`.
 Ideas: Nikanor's doors (Yoma 38a), the ox and the poor man's greens (Vayikra Rabbah 3:5), Yehoash and the chest (Melachim II 12), the staff of Aharon (Bamidbar 17).
