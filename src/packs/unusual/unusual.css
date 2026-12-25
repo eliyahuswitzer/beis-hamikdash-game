@@ -1,0 +1,2 @@
+/* While the words of a story are on the screen, the reminder does not cover the one who speaks. */
+@media(max-width:760px){body:has(#story:not([hidden])) #note{display:none}}

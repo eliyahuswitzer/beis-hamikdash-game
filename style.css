@@ -140,3 +140,9 @@ a.go{display:inline-flex;align-items:center;background:var(--tech);color:#fff;bo
 @media(max-width:760px){.gaming:not(.watching) :is(#from,#skip,#watch,#way,#swap){display:none}}
 /* The first screen with many buttons: the ones for looking and reading are small, so that the choices above them stay in view */
 #sheet.home .acts:has(>button:nth-of-type(6))>.less{flex:1 1 calc(33.3% - 8px);padding:9px 10px;align-content:center;text-align:center;font-size:15px}#sheet.home .acts:has(>button:nth-of-type(6))>.less small{display:none}@media(max-width:760px){#sheet.home .acts:has(>button:nth-of-type(6))>.less{padding:5px 8px;font-size:14px;line-height:1.2}}
+/* While the thoughts show, "Something else" steps aside: on a phone above Extras, in a small window or on a tablet beside them. The thoughts stay above the blue button. */
+@media(max-width:760px){body:has(#thoughts:not([hidden])) #more{bottom:calc(max(24px,env(safe-area-inset-bottom)) + 52px)}}
+@media(min-width:761px) and (max-width:1100px){#thoughts{bottom:212px}body:has(#thoughts:not([hidden])) #more{right:332px;bottom:212px}}
+@media(pointer:coarse) and (min-width:761px) and (min-height:501px){#thoughts{bottom:272px}body:has(#thoughts:not([hidden])) #more{right:332px;bottom:272px}}
+/* A low window: the building, the role and the day all stay in view on the first screen */
+@media(min-width:761px) and (min-height:501px) and (max-height:680px){#sheet.home{gap:6px;padding-top:12px}#sheet.home h1{font-size:26px}#sheet.home .lead,#sheet.home .note{display:none}#sheet.home legend{font-size:16px;padding-bottom:3px}#sheet.home fieldset{margin:0}#sheet.home fieldset button{min-height:38px;padding-block:5px}#sheet.home .acts{gap:6px;padding:8px 0 10px}#sheet.home .acts:has(>button:nth-of-type(6))>.less{flex:1 1 calc(25% - 8px);padding:5px 6px;font-size:14px;line-height:1.15}#sheet.home .acts>button:not(.less) small{display:none}}

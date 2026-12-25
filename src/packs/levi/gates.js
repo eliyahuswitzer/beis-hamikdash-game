@@ -2,7 +2,7 @@ import { klei, bayis, middos, arachin } from './refs.js';
 import { MID } from './place.js';
 // The gate itself and the places around it. Both missions stand there.
 function kiponusSpots(p) {
-  const x = p.bounds.x0 + 34, g = p.doors.find(d => d.axis === 'z' && Math.abs(d.x - x) < 6 && Math.abs(d.z - MID) < 1);
+  const g = p.doors.filter(d => d.axis === 'z' && Math.abs(d.z - MID) < 1).sort((a, b) => a.x - b.x)[0], x = (g?.x ?? -289.5) - .5; // the western gate of Har Habayis. The bounds are no help, because the city lies beyond it
   Object.assign(p.spots, { 'levi-h1': { x: x + 4, z: MID - 11 }, 'levi-h2': { x: -272, z: MID - 6 }, 'levi-h3': { x: -296, z: MID + 1 }, 'levi-h4': { x: -298, z: MID - 2 }, 'levi-gateStart': { x: x + 26, z: MID + 6, yaw: Math.PI / 2 }, 'levi-kiponus': { x: x + 4.2, z: MID, r: 3 }, 'levi-stand': { x: x + 11, z: MID + 6, r: 3 }, 'levi-meet': { x: x + 18, z: MID + 4, r: 3.4 }, 'levi-singer': { x: x + 13, z: MID - 5, r: 3.4 }, 'levi-late': { x: x + 30, z: MID - 14 }, 'levi-lateNear': { x: x + 27, z: MID - 12, r: 3.4 }, 'levi-night': { x: x + 24, z: MID + 22 }, 'levi-officer': { x: x + 21, z: MID + 10, r: 3.6 } }); p.aims['levi-gate'] = { x: (g?.x ?? x) + 1, y: 3, z: MID };
 }
 // A gatekeeper at Kiponus, the western gate of Har Habayis: he opens it when he is told to, and helps the people who come in.

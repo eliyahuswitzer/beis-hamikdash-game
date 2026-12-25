@@ -30,8 +30,8 @@ export default {
     'levi-comforted'(w) { h(w, 'mourner')?.go([[-272, 40], [-250, -30]], 2.6); },
     'levi-snore'(w) { h(w, 'sleeper')?.pose('stoop', .35); h(w, 'sleeper')?.say('Zzz. Hakol... zzz... shalom.'); },
     'levi-awake'(w) { h(w, 'sleeper')?.pose(null); h(w, 'sleeper')?.say('I was not asleep. I was guarding with my eyes closed.'); },
-    'levi-ish'(w) { h(w, 'torch')?.go([[-60, 157], [-78, 152.4]], 6.5); h(w, 'ish')?.go([[-60, 154], [-80.6, 149.4]], 6); },
-    'levi-ishgoes'(w) { h(w, 'ish')?.go([[-100, 158], [-160, 158]], 5); h(w, 'torch')?.go([[-100, 160], [-160, 160]], 5); },
+    'levi-ish'(w) { h(w, 'torch')?.put(-130, 157, 0); h(w, 'ish')?.put(-128, 154, 0); /* close by, so that he is here when the player looks up */ h(w, 'torch')?.go([[-110, 152.4]], 6.5); h(w, 'ish')?.go([[-107.4, 149.4]], 6); },
+    'levi-ishgoes'(w) { h(w, 'ish')?.go([[-124, 158], [-186, 158]], 5); h(w, 'torch')?.go([[-126, 156], [-188, 156]], 5); },
     'levi-dawn'(w) { const from = w.hour; for (let i = 1; i <= 12; i++) w.wait(i * .5).then(() => { w.hour = from + (22.9 - from) * i / 12; }); },
   },
   systems: [{ id: 'levi-people', // hands the people of the mission to the scenes, opens the gate before the evening, and makes it dark at night
