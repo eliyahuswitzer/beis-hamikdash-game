@@ -1,0 +1,9 @@
+#sheet.menu:has(.every){width:min(820px,calc(100% - 24px))}
+.every{font-size:16px;line-height:1.3}.every th{text-align:start;font-weight:400;padding:7px 0;border-top:1px solid var(--line)}.every td,.every thead th:not(:first-child){width:84px;text-align:center;padding:4px}
+.every thead th{position:sticky;top:-26px;z-index:1;background:var(--linen);border-top:0;font-weight:700;padding-block:12px 8px!important;vertical-align:bottom;box-shadow:0 1px 0 var(--line)}
+.every small:empty{display:none!important}.every small{display:block;color:var(--soft);font-size:14px}.every b{font-weight:600}
+.every .role>*{border-top:0;padding-top:26px;font:700 21px/1.2 "Frank Ruhl Libre",Georgia,serif}.every .role td{color:var(--tech);padding-bottom:7px}.every .role .none{color:var(--soft)}
+.every .under th{color:var(--soft);font-weight:700;font-size:15px;padding-top:14px}
+.every .yes{width:44px;padding:0;color:var(--tech);background:#e3ebfa;font-size:19px}.every .no{color:#777d89}
+#sheet .who:has(+.every){display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:760px){.every td,.every thead th:not(:first-child){width:50px;padding:3px 2px}.every thead th:not(:first-child){font-size:13px}.every small{display:none}.every{font-size:15px}#sheet .who:has(+.every){flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}#sheet .who:has(+.every) button{flex:none}}
