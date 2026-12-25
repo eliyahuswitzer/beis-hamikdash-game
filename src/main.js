@@ -33,6 +33,7 @@ import { Help, KEYS } from './engine/help.js';
 import { Goral } from './engine/goral.js';
 import { Games } from './engine/games.js';
 import { Film } from './engine/film.js';
+import { Blaze } from './engine/blaze.js';
 import { GAMES } from './games/index.js';
 import { Day } from './engine/day.js';
 import { Acts } from './engine/acts.js';
@@ -106,6 +107,7 @@ function melt() { if (mode !== 'home' || calm) return; camera(); post.render(); 
 // While the graphics card gets ready for a new building, the last picture stays and the page goes on.
 let warming = 0; const warm = most => { warming++; return post.warm(most).then(() => { warming--; }); };
 function build() { // everything that depends on the building, the player's settings and the mission
+  if (built) douse();
   for (const m of [owner?.g, ...eidim, meshes, fire?.group, body, ...crowd.all, ...extra]) if (m) { scene.remove(m); m.traverse(o => { if (o.geometry && !o.isSprite && !o.geometry.userData.keep) o.geometry.dispose(); o.skeleton?.dispose(); }); }
   const b = choice.building; built = { lang: picked.lang, building: b, day: choice.day, role: choice.role, owner: !!def.owner, place: !!def.place, def }; plan = complete(b.layout(prefs)); for (const r of ROOMS) if (r.building === b.id) r.place(plan, prefs, w); choice.day.place?.(plan, w); def.place?.(plan, w); phys = new Physics(plan);
   for (const [k, m] of Object.entries(b.materials || {})) if (!mats[k]) { const q = mats[k] = (m.like ? tinted0(mats[m.like]) : new THREE.MeshStandardMaterial()); if (m.color) q.color.set(m.color); if (m.rough != null) q.roughness = m.rough; if (m.metal != null) q.metalness = m.metal; if (m.double) q.side = THREE.DoubleSide; q.userData.size = m.size || mats[m.like]?.userData.size || 8; }
@@ -186,7 +188,7 @@ function skip(watched) {
 const n3 = v => +v.toFixed(3), place3 = g => [...g.position.toArray(), g.rotation.x, g.rotation.y, g.rotation.z].map(n3), stand = (g, p) => { g.position.set(p[0], p[1], p[2]); g.rotation.set(p[3], p[4], p[5]); };
 const take = () => structuredClone({ m: mission.save(), me: [me.x, me.y, me.z, me.face].map(n3), yaw: n3(ctl.yaw), pitch: n3(ctl.pitch), sheepAt, sheep: place3(sheep), carry, offered, pass: [...pass], owner: owner && { p: place3(owner.g), path: owner.path, pose: owner.pose, lean: !!owner.then }, lamps: lamps.map(l => l.visible), acts: acts.save(), full: acts.full || 0, fire: fire.goal || 0, hour, wear: body.userData.kind, helpers: w.helpers.map(h => ({ id: h.id, p: place3(h.g), on: h.g.visible })), sys: w.saveSystems() });
 function put(d) {
-  stopScript(); soon = []; if (shifted) { shifted = null; w.emit('lying'); } auto.stop(); const m = mission; people.stop?.(); perf = act = pose = null; acting = 0; pal = null; ui.beat(null); document.body.classList.remove('hurt', 'scene'); w.begin(def); pass.clear(); wentIn = false; if (owner) { owner.then = null; owner.path = []; owner.pose = null; }
+  stopScript(); douse(); soon = []; if (shifted) { shifted = null; w.emit('lying'); } auto.stop(); const m = mission; people.stop?.(); perf = act = pose = null; acting = 0; pal = null; ui.beat(null); document.body.classList.remove('hurt', 'scene'); w.begin(def); pass.clear(); wentIn = false; if (owner) { owner.then = null; owner.path = []; owner.pose = null; }
   acts.load(d.acts); acts.full = d.full || 0; const ok = m.load(d.m); Object.assign(me, { x: d.me[0], y: d.me[1], z: d.me[2], face: d.me[3], eyeY: d.me[1], v: 0, up: 0, vy: 0, sore: 0, low: 0 }); ctl.yaw = d.yaw; ctl.pitch = d.pitch; trail = []; d.pass.forEach(q => pass.add(q)); carry = d.carry; offered = d.offered; sheepAt = d.sheepAt; placeLamb(); if (sheepAt !== 'lying') stand(sheep, d.sheep);
   if (owner && d.owner) { stand(owner.g, d.owner.p); if (d.owner.lean) fx.run('ownerLeans'); else Object.assign(owner, { path: d.owner.path, pose: d.owner.pose }); } lamps.forEach((l, i) => { l.visible = d.lamps[i] ?? true; }); fire.goal = d.fire; w.hour = d.hour; if (d.wear && d.wear !== body.userData.kind) wearing(d.wear); for (const h of d.helpers) { const q = w.helper(h.id); if (q) { stand(q.g, h.p); q.face(h.p[4] * 180 / Math.PI); q.g.visible = h.on; } } w.loadSystems(d.sys); ui.score(m); dress(); return ok;
 }
@@ -334,7 +336,8 @@ function step(dt) {
     if (d > 1e-3) { trail.push([me.x, me.y, me.z]); if (trail.length > 400) trail.shift(); }
     ui.zone(phys.zone(me.x, me.z, me.y)); if (zoneNow !== lastZone) { lastZone = zoneNow; w.emit('zone', { id: zoneNow }); }
   }
-  if (me.up && !help.open) { me.vy -= 30 * dt; me.up = Math.max(0, me.up + me.vy * dt); if (!me.up) { const h = me.vy * me.vy / 60; me.vy = 0; sound.fx('thud', { vol: Math.min(1, .4 + h * .12) }); landed(h); } } if (!live) ctl.jump = false;
+  if (blaze.on && mode !== 'play') douse(); if (!help.open) blaze.tick(dt, t);
+  if (me.up && !help.open && !blaze.on) { me.vy -= 30 * dt; me.up = Math.max(0, me.up + me.vy * dt); if (!me.up) { const h = me.vy * me.vy / 60; me.vy = 0; sound.fx('thud', { vol: Math.min(1, .4 + h * .12) }); landed(h); } } if (!live) ctl.jump = false;
   me.low += ((live && ctl.low ? 1 : 0) - me.low) * Math.min(1, dt * 10); if (perf || mode !== 'play') ctl.low = false; const cb = document.getElementById('crouch'); if (cb.ariaPressed !== String(ctl.low)) cb.ariaPressed = String(ctl.low);
   if ((airAt -= dt) < 0) { airAt = .8; buttons(T); other = !!mission && live && !games.on && deeds.here(phys.zone(me.x, me.z, me.y)?.id, high()).length > 0; sound.place(mode !== 'home' ? plan.air[phys.zone(me.x, me.z, me.y)?.id] || plan.air.har || {} : {}); }
   if (perf && !help.open) { // a scene plays by itself, and another press of the key hurries it along
@@ -372,11 +375,20 @@ function push(d) {
 // What a scene needs to know about this moment.
 function ctx(pal) { const aim = act?.aim ? (act.aim.x != null ? act.aim : plan.aims[act.aim]) : null; return { name: act && pose ? act.show : null, id: act?.id || act?.key, kind: act?.kind, k: actK, rush: perf?.rush ?? null, carry, body, me, aim, floor: me.eyeY, scale, beast: sheep, partner: pal, drain: plan.drain, spot: perf && mission?.step?.show === act?.show ? plan.spots[mission.step.at] : null, swing: act?.swing, flare(kind) { fire.boost += .9; if (kind) fire.burn(kind); }, light(q) { const f = lamps.find(l => Math.abs(l.position.z - q.z) < .1); if (f) f.visible = true; } }; }
 let lastBlock = 0;
+// A jump into the fire on the Mizbeach.
+const blaze = new Blaze({ scene, me, acts, move, reachTo, make: (kind, i) => person(kind, i, scale), body: () => body, floor: (x, z, y) => phys.floor(x, z, y), flare: () => { fire.boost += 1.2; fire.burn?.(); }, fx: n => sound.fx(n), beat: (text, warn) => ui.beat(text, warn), bubble: (g, text) => { bark = g && { p: g, t: 3, stay: true }; ui.bubble(text ?? null); } });
+// On a free walk no moment is kept, so the one just before a mishap is taken here. Going back then gives the points back too.
+function before() { if (mission && !mission.step) history.still = take(); }
+function douse() { if (blaze.on) acting = 0; blaze.clear(); }
+function ignite(s) {
+  if (acting || blaze.on || auto.on || games.on || !assur()) return; acting = 1; ui.note(null); before(); mission?.fine(-20, 'Jumped into the fire');
+  blaze.start(s, ['kohen', 'gadol'].includes(choice.role.id), r => ui.outcome(r, douse));
+}
 // How a jump ends depends on how far he fell, in amos. The top of the Mizbeach is close to nine above the floor, and the sovev about three below the top.
 function landed(h) {
   if (h < 2.2) return; me.low = 1; if (h < 3.6) return; me.speed = me.v = 0;
   if (h < 6.4) { me.sore = 8; return ui.say(h > 4.2 ? 'Ouch. That was about two meters. You can walk, but not proudly.' : 'Ouch. Next time, take the ramp.'); }
-  const at = plan.spots.fireSide, kohen = choice.role.id === 'kohen'; mission?.fine(-20, 'Fell from too high and broke a leg'); document.body.classList.add('hurt'); acting = 1; ui.beat('Ow.', true); ui.note(null);
+  const at = plan.spots.fireSide, kohen = choice.role.id === 'kohen'; before(); mission?.fine(-20, 'Fell from too high and broke a leg'); document.body.classList.add('hurt'); acting = 1; ui.beat('Ow.', true); ui.note(null);
   setTimeout(() => { acting = 0; ui.beat(null); if (mode === 'play') ui.outcome({ title: 'You broke your leg', points: -20, lines: [`You fell about ${Math.round(h * .48)} meters.`, ...(kohen ? ['A broken leg that can be seen when he walks is a mum. As long as you have it, you may not do any avodah, and you may not come near the Mizbeach.'] : []), 'In real life this would take many weeks. Here it heals right away, and you are back by the ramp.', 'Your mother would like a word with you.'], src: kohen ? [['Rambam, Bias Hamikdash 7:9', 'https://www.sefaria.org/Mishneh_Torah%2C_Admission_into_the_Sanctuary.7.9'], ['Rambam, Bias Hamikdash 6:1-2', 'https://www.sefaria.org/Mishneh_Torah%2C_Admission_into_the_Sanctuary.6.1-2']] : [] }, () => { document.body.classList.remove('hurt'); document.body.classList.add('hush'); setTimeout(() => { if (at && inAzarah()) { const s = plan.spots.rampFoot || at, y = phys.floor(s.x, s.z, 1e5); Object.assign(me, { x: s.x, z: s.z, y, eyeY: y }); trail = []; } document.body.classList.remove('hush'); }, 900); }); }, 1500);
 }
 // At the edge of a drop he sways for a moment. Whoever keeps pushing straight at it goes over; walking along it is safe.
@@ -386,6 +398,7 @@ function teeter(into) {
   if (t - edge.from < .55) return false; edge.at = -9; me.up = .001; me.vy = 0; ctl.low = false; return true;
 }
 function go(x, z) {
+  if (me.up) { const s = blaze.spot(plan, x, z, me.y); if (s) return ignite(s); }
   const h = me.y + me.up, e = me.up ? .1 : 1.15, r = plan.corners.length && Math.abs(h - plan.corners.at(-1)[2]) < .8 ? .3 : .8; if (phys.hit(x, z, h, r, e) && !(phys.hit(me.x, me.z, h, r, e) && phys.depth(x, z, h, r, e) <= phys.depth(me.x, me.z, h, r, e))) return; /* the sovev is only one amah wide */ if (phys.stand(x, z, h) == null) return;
   const q = phys.zone(x, z, me.y), at = phys.zone(me.x, me.z, me.y), open = !q || may(q.id) || q.id === 'out' || mission?.flags.has(q.needs) || (at?.id === q.id && q.needs !== 'never') || (!!at && !may(at.id) && !!deeds.crossing(q.id) && deeds.crossing(at.id) === deeds.crossing(q.id) && !!mission?.step?.revoke);
   if (!open && pass.has(deeds.crossing(q.id))) { /* the player chose to go in */ } else if (!open) { if (assur() && deeds.crossing(q.id)) { if (t - lastBlock > 1) { lastBlock = t; deeds.cross(q.id, () => pass.add(deeds.crossing(q.id))); } } else if (t - lastBlock > 5) { lastBlock = t; ui.say(q.say, q.saySrc); } return; }

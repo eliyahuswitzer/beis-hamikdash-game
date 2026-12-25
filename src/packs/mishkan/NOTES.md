@@ -46,6 +46,9 @@ Rashi on Shemos 26:5, 26:9, 26:12-14, 26:17, 26:26, 26:35, 27:5, 27:10, 27:13-14
 - The kohen washes at the southern spout of the kiyor.
 - Only an olah is offered to the Kohen so far. A chatas needs the walk between the horns, and shelamim need the rules of eating in the camp.
 
+- Behind the paroches: the aron has a rim (Rashi, Shemos 25:11) and two keruvim drawn as forms with wings and no faces, on purpose. Their height of ten tefachim is from memory of Sukkah 5a-b. A jar of mahn stands north of the poles and the staff of Aharon lies south of them (Shemos 16:33-34, Bamidbar 17:25). Their places and looks are guesses, and the staff was there only after Korach. The sefer Torah of Moshe is left out, because it was put there at the end of the forty years (Devarim 31:26, from memory).
+- A person can push past the paroches between its two middle pillars, which leads between the poles of the aron. No source says where it was passed. The cloth moves aside only while someone is in that gap. The poles and the aron are barriers, so he stays between the poles. Spots `mishkan-veil` and `mishkan-aron`, aim `aron`.
+
 ## RAV
 - The covers of skin: Rashi on Shemos 26:14 names Rabbi Nechemya for two covers and Rabbi Yehuda for one. Our text of Shabbos 28a has the names the other way, and its one cover is of many colors, not half and half. The setting follows Rashi and says so.
 - The shechitah: the owner may do it (Rambam, Maaseh HaKorbanos 5:1). Here a kohen does it, and the text says both.

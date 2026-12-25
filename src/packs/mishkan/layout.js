@@ -50,13 +50,16 @@ export function layout(prefs = {}) {
   if (!m.bare) p.box('paroches', ox0 - m.top, ox1, wall, wall + .2, oz0 - m.top, oz1 + m.top, { over: 1, src: 'mishkan-curtains' }); // the lower curtains, seen from inside as the roof
   solid(ox0, ox1, oz0 - 1, oz0, wall); solid(ox0, ox1, oz1, oz1 + 1, wall); solid(ox0 - 1, ox0, oz0 - 1, oz1 + 1, wall);
   for (const z of m.posts.door) p.guard({ x0: ox1 + .4, x1: ox1 + .5, z0: z - .05, z1: z + .05, y0: 0, y1: wall }); // thin, so that a person fits between them
-  solid(veil - .5, veil + .1, oz0, oz1, wall);                                 // the paroches and its four pillars
+  m.way = [m.posts.veil[1] + .25, m.posts.veil[2] - .25];                       // where a person can push past the paroches: between its two middle pillars, which leads between the poles of the aron. A guess
+  solid(veil - .5, veil + .1, oz0, m.way[0], wall); solid(veil - .5, veil + .1, m.way[1], oz1, wall); // the paroches and its four pillars
   p.extra('shulchan', -65, 0, oz0 + 3); p.guard({ x0: -66, x1: -64, z0: oz0 + 2.5, z1: oz0 + 3.5, y0: 0, y1: 3 });        // 2.5 from the north wall
   p.extra('menorah', -65, 0, oz1 - 2.5); p.guard({ x0: -65.5, x1: -64.5, z0: oz1 - 3.9, z1: oz1 - 1.1, y0: 0, y1: 4 });   // 2.5 from the south wall
   p.extra('goldaltar', -62.5, 0, MID); p.guard({ x0: -63, x1: -62, z0: MID - .5, z1: MID + .5, y0: 0, y1: 2 });           // between them, a little to the east
   p.lamps = Array.from({ length: 7 }, (_, i) => ({ x: -65, y: 3.02, z: oz1 - 2.5 + (i - 3) * .42 }));
-  p.aron = { x: -75, z: MID };
-  p.glow = [{ zone: 'heichal', x: -63, y: 6, z: MID, color: '#ffb866', power: 70, dark: .6 }];
+  p.aron = { x: -75, z: MID }; p.guard({ x0: -75.8, x1: -74.2, z0: MID - 1.3, z1: MID + 1.3, y0: 0, y1: 4 });
+  for (const z of [MID - 1.3, MID + 1.3]) p.guard({ x0: -78, x1: veil - .5, z0: z - .06, z1: z + .06, y0: 0, y1: 1.5 }); // its poles, which nobody steps over
+  p.before = [{ kind: 'jar', x: -73.3, z: MID - 2.6 }, { kind: 'staff', x: -73.3, z: MID + 2.6 }];                    // the jar of mahn and the staff of Aharon, before the aron
+  p.glow = [{ zone: 'heichal', x: -63, y: 6, z: MID, color: '#ffb866', power: 70, dark: .6 }, { zone: 'mishkan-kodesh', x: -73, y: 6, z: MID, color: '#ffd9a0', power: 45, dark: .6 }];
 
   // ---- The Mizbeach of copper, its ramp on the south, and the kiyor ----
   const a0 = ax - aw, a1 = ax + aw, n0 = MID - aw, n1 = MID + aw;
@@ -64,7 +67,7 @@ export function layout(prefs = {}) {
   for (const x of [a0, a1 - 1]) for (const z of [n0, n1 - 1]) { p.box('bronze', x, x + 1, atop, atop + 1, z, z + 1); p.guard({ x0: x + .2, x1: x + .8, z0: z + .2, z1: z + .8, y0: atop, y1: atop + 1 }); }
   p.box('bronze', a0 - .14, a1 + .14, m.band[0], m.band[1], n0 - .14, n1 + .14, { src: 'mishkan-karkov' });
   p.ramp('mishkan-earth', ax - m.rw, ax + m.rw, m.rampFoot, n1, 0, atop, { src: 'mishkan-ramp' });
-  p.hearth = { x: ax, y: atop, z: MID, r: m.yosei ? .5 : 3 }; p.guard({ x0: ax - p.hearth.r, x1: ax + p.hearth.r, z0: MID - p.hearth.r, z1: MID + p.hearth.r, y0: atop, y1: atop + 3 });
+  p.hearth = { x: ax, y: atop, z: MID, r: m.yosei ? .5 : 3 }; p.guard({ x0: ax - p.hearth.r, x1: ax + p.hearth.r, z0: MID - p.hearth.r, z1: MID + p.hearth.r, y0: atop, y1: atop + 3, fire: 1 });
   p.guard({ x0: m.kiyor.x - 1.1, x1: m.kiyor.x + 1.1, z0: m.kiyor.z - 1.1, z1: m.kiyor.z + 1.1, y0: 0, y1: 3.2 });
 
   // ---- Places ----
@@ -83,12 +86,13 @@ export function layout(prefs = {}) {
     rampLow: { x: ax, z: m.rampFoot - 3.4, r: 1.6 }, 'mishkan-rampOn': { x: ax, z: m.rampFoot - 1.3, r: 1.3 },
     fireSide: { x: ax, z: MID + p.hearth.r + 1.3, r: 1.5, y: atop },
     heichalOut: { x: ox1 + 4, z: MID + 1.2, r: 3 }, innerAltar: { x: -60.4, z: MID, r: 1.8, y: 0 }, menorah: { x: -62.9, z: oz1 - 2.5, r: 1.7 }, bowing: { x: -56, z: MID + 1.2, r: 2.4, y: 0 },
+    'mishkan-veil': { x: veil + 1.6, z: MID, r: 1.4, y: 0 }, 'mishkan-aron': { x: -72.6, z: MID, r: 1.3, y: 0 }, // outside the paroches, and between the poles before the aron
   });
   p.aims = {
     kiyor: { x: ks.x, y: 2.05, z: m.kiyor.z + 1.1, from: 1.45, single: 1, close: 5.2 }, owner: { x: -5, y: 0, z: MID + 5 },
     bowlTable: { x: tx + 1.2, y: 1.84, z: tz }, wineTable: { x: tx + 1.2, y: 1.84, z: tz }, limbTable: { x: tx - 1.2, y: 1.84, z: tz },
     neCorner: { x: a1, y: Math.min(3.6, atop * .4), z: n0, sx: 1, sz: -1 }, swCorner: { x: a0, y: Math.min(3.6, atop * .4), z: n1, sx: -1, sz: 1 }, yesod: { x: a0 + .4, y: .1, z: n1 + .15 }, lamb: { x: ax - 2.6, y: 1.6, z: north },
-    innerAltar: { x: -62.5, y: 2.05, z: MID, close: 6 }, menorah: { x: -65, y: 3, z: oz1 - 2.5, from: 2.1, close: 5 }, west: { x: veil, y: 3, z: MID },
+    innerAltar: { x: -62.5, y: 2.05, z: MID, close: 6 }, menorah: { x: -65, y: 3, z: oz1 - 2.5, from: 2.1, close: 5 }, west: { x: veil, y: 3, z: MID }, aron: { x: -75, y: 1.9, z: MID, close: 5 },
     fire: { x: ax, y: atop + .9, z: MID },
   };
   p.front = { x: ox1, y: 0, z: MID };
@@ -96,7 +100,7 @@ export function layout(prefs = {}) {
 
   // ---- Rules by place. The first match wins, so the inner places come first. ----
   p.zones.push(
-    { id: 'mishkan-kodesh', name: 'Kodesh HaKodashim', x0: ox0 - 1, x1: veil, z0: oz0, z1: oz1, src: ['mishkan-aron', 'mishkan-paroches'], needs: 'never', say: 'Nobody goes in here, except the Kohen Gadol on Yom Kippur.', saySrc: 'mishkan-paroches' },
+    { id: 'mishkan-kodesh', name: 'Kodesh HaKodashim', x0: ox0 - 1, x1: veil, z0: oz0, z1: oz1, src: ['mishkan-aron', 'mishkan-before', 'mishkan-paroches'], needs: 'never', say: 'Nobody goes in here, except the Kohen Gadol on Yom Kippur.', saySrc: 'mishkan-paroches' },
     { id: 'heichal', name: 'Ohel Moed', x0: ox0 - 1.2, x1: ox1 + .2, z0: oz0 - 1.2, z1: oz1 + 1.2, src: ['mishkan-ohel', 'mishkan-planks', 'mishkan-curtains', 'mishkan-vessels'], needs: 'heichal', say: 'Only kohanim, for their avodah, go in here.', saySrc: 'mishkan-ohel' },
     { id: 'between', name: 'Between the Ohel Moed and the Mizbeach', x0: ox1 + .2, x1: a0 - .5, z0: Z0, z1: Z1, src: ['mishkan-kiyor', 'mishkan-between'], needs: 'never', say: 'A Yisrael does not go between the Ohel Moed and the Mizbeach.', saySrc: 'mishkan-between' },
     { id: 'yisrael', name: 'Courtyard of the Mishkan', x0: X0, x1: X1, z0: Z0, z1: Z1, src: ['mishkan-court', 'mishkan-hangings', 'mishkan-altar', 'mishkan-ramp', 'mishkan-karkov', 'mishkan-table', 'mishkan-camps'] },

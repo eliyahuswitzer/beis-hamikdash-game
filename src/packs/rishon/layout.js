@@ -109,10 +109,10 @@ export function layout(prefs) {
   const ax0 = -50, ax1 = -22, AS = AZ + 28, cx = -36, A = 'plaster', q = prefs.size === 'rambam' ? 5 / 6 : 1, sv = q + 5, hearth = sv + 3;
   p.box(A, ax0, ax1, EK, EK + q, AZ, AZ + q, { solid: 1, walk: 1, src: 'rishon-altar' }); p.box(A, ax0, ax0 + q, EK, EK + q, AZ + q, AS, { solid: 1, walk: 1 });
   p.box(A, ax0 + q, ax1 - q, EK, EK + sv, AZ + q, AS - q, { solid: 1, walk: 1 });
-  p.box(A, ax0 + 2 * q, ax1 - 2 * q, EK + sv, EK + hearth, AZ + 2 * q, AS - 2 * q, { solid: 1, walk: 1 }); p.guard({ x0: cx + .6, x1: cx + 9.4, z0: AZ + 9.6, z1: AZ + 18.4, y0: EK + hearth, y1: EK + hearth + 4 });
+  p.box(A, ax0 + 2 * q, ax1 - 2 * q, EK + sv, EK + hearth, AZ + 2 * q, AS - 2 * q, { solid: 1, walk: 1 }); p.guard({ x0: cx + .6, x1: cx + 9.4, z0: AZ + 9.6, z1: AZ + 18.4, y0: EK + hearth, y1: EK + hearth + 4, fire: 1 });
   // The wine ran down the side to a pit in the floor next to the south-west corner: the holes through the Mizbeach came only with Bayis Sheini (Zevachim 61b).
   p.drain = { holes: [[ax0 - .55, AS + .35], [ax0 - .55, AS + 1.05]], y: EK, floor: EK, slab: [ax0 - 1.9, AS + .7] };
-  p.fires = [{ x: ax0 + 2 * q + 3.4, y: EK + hearth, z: AS - 7 - 2 * q }, { x: ax0 + 2 * q + 5, y: EK + hearth, z: AZ + 6 }]; for (const f of p.fires) p.guard({ x0: f.x - 1.6, x1: f.x + 1.6, z0: f.z - 1.6, z1: f.z + 1.6, y0: f.y, y1: f.y + 3 });
+  p.fires = [{ x: ax0 + 2 * q + 3.4, y: EK + hearth, z: AS - 7 - 2 * q }, { x: ax0 + 2 * q + 5, y: EK + hearth, z: AZ + 6 }]; for (const f of p.fires) p.guard({ x0: f.x - 1.6, x1: f.x + 1.6, z0: f.z - 1.6, z1: f.z + 1.6, y0: f.y, y1: f.y + 3, fire: 1 });
   const line = EK + (q === 1 ? 5 : sv - 1);
   p.box('red', ax0 + q - .07, ax1 - q + .07, line - .1, line + .1, AZ + q - .07, AS - q + .07);
   for (const x of [ax0 + 2 * q, ax1 - 2 * q - 1]) for (const z of [AZ + 2 * q, AS - 1 - 2 * q]) p.box(A, x, x + 1, EK + hearth, EK + hearth + q, z, z + 1);

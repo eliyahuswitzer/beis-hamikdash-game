@@ -149,10 +149,10 @@ export function layout(prefs) {
   const ax0 = -54, ax1 = -22, A = 'plaster', q = prefs.size === 'rambam' ? 5 / 6 : 1, sv = q + 5, hearth = sv + 3; // q: the rise and insets
   p.box(A, ax0, ax1, EK, EK + q, AZ, AZ + q, { solid: 1, walk: 1, src: 'mizbeach' }); p.box(A, ax0, ax0 + q, EK, EK + q, AZ + q, AZ + 32, { solid: 1, walk: 1 });
   p.box(A, ax0 + q, ax1 - q, EK, EK + sv, AZ + q, AZ + 32 - q, { solid: 1, walk: 1 });
-  p.box(A, ax0 + 2 * q, ax1 - 2 * q, EK + sv, EK + hearth, AZ + 2 * q, AZ + 32 - 2 * q, { solid: 1, walk: 1 }); p.guard({ x0: -36.4, x1: -27.6, z0: AZ + 11.6, z1: AZ + 20.4, y0: EK + hearth, y1: EK + hearth + 4 }); // the fire
+  p.box(A, ax0 + 2 * q, ax1 - 2 * q, EK + sv, EK + hearth, AZ + 2 * q, AZ + 32 - 2 * q, { solid: 1, walk: 1 }); p.guard({ x0: -36.4, x1: -27.6, z0: AZ + 11.6, z1: AZ + 20.4, y0: EK + hearth, y1: EK + hearth + 4, fire: 1 }); // the fire
   p.drain = { holes: [[ax0 + q / 2, AZ + 31.6], [ax0 + q / 2, AZ + 30.9]], y: EK + q, floor: EK, slab: [ax0 - .9, AZ + 32.6] }; // two narrow holes at the southwest corner, and the slab over the way down
   // Three fires (Rambam, Temidin Umusafin 2:4-8): the second, for the ketores, is four amos north of the southwest corner. The third has no stated place, so its place here is a guess.
-  p.fires = [{ x: ax0 + 2 * q + 3.4, y: EK + hearth, z: AZ + 25 - 2 * q }, { x: ax0 + 2 * q + 5, y: EK + hearth, z: AZ + 7 }]; for (const f of p.fires) p.guard({ x0: f.x - 1.6, x1: f.x + 1.6, z0: f.z - 1.6, z1: f.z + 1.6, y0: f.y, y1: f.y + 3 });
+  p.fires = [{ x: ax0 + 2 * q + 3.4, y: EK + hearth, z: AZ + 25 - 2 * q }, { x: ax0 + 2 * q + 5, y: EK + hearth, z: AZ + 7 }]; for (const f of p.fires) p.guard({ x0: f.x - 1.6, x1: f.x + 1.6, z0: f.z - 1.6, z1: f.z + 1.6, y0: f.y, y1: f.y + 3, fire: 1 });
   const line = EK + (q === 1 ? 5 : sv - 1);
   p.box('red', ax0 + q - .07, ax1 - q + .07, line - .1, line + .1, AZ + q - .07, AZ + 32 - q + .07, { src: 'redline' });
   for (const x of [ax0 + 2 * q, ax1 - 2 * q - 1]) for (const z of [AZ + 2 * q, AZ + 31 - 2 * q]) p.box(A, x, x + 1, EK + hearth, EK + hearth + q, z, z + 1);
