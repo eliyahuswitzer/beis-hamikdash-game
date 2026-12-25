@@ -1179,7 +1179,7 @@ export const HE = {
   'Forbidden at all times. The Rambam states no separate punishment here.': 'אסור לעולם. הרמב״ם אינו מזכיר כאן עונש נפרד.',
   // ---- sources.js
   'An ordinary kohen wears a white woven kesones, michnasayim, migbaas and a colored avnet. The kesones is woven in a box pattern. How the cloth hangs, the shape of the wound migbaas and the faces are guesses.': 'כהן הדיוט לובש כתונת לבנה ארוגה, מכנסיים, מגבעת ואבנט צבעוני. הכתונת ארוגה בתי בתים. נפילת הבד, צורת המגבעת הכרוכה והפנים הן הַשְׁעָרָה.',
-  'Two small ramps came off the ramp, one to the sovev and one to the yesod (Rambam). Tosafos suggests another one on the west, for coming down from the sovev, and leaves it with a question. Rashi says there was none. We did not find how he came off the sovev by the Rambam. The one to the yesod is not drawn, and their shapes are a guess.': 'שני כבשים קטנים יוצאים מן הכֶּבֶשׁ, אחד לסובב ואחד ליסוד (רמב״ם). התוספות מציעים שהיה עוד אחד במערב, לרדת בו מן הסובב, ונשארים בקושיה. רש״י אומר שלא היה. איך ירדו מן הסובב לפי הרמב״ם לא מצאנו. זה שליסוד אינו מצויר כאן, וצורתם היא השערה.',
+  'Two small ramps came off the ramp, one to the sovev and one to the yesod. Only the one to the sovev is drawn, and its shape is a guess.': 'שני כבשים קטנים יוצאים מן הכֶּבֶשׁ, אחד לסובב ואחד ליסוד. רק זה שלסובב מצויר כאן, וצורתו הַשְׁעָרָה.',
   'The leaves on the column tops, the mouldings around the gates and the size of the stones were chosen for looks. The city and the trees are scenery.': 'העלים שבכותרות העמודים, הכרכובים שסביב השערים וגודל האבנים נבחרו לנוי. העיר והעצים הם תפאורה.',
   'Har Habayis is 500 by 500 amos. The largest open space is on the south, then the east, then the north, and the least on the west.': 'הר הבית היה חמש מאות אמה על חמש מאות אמה. רובו מן הדרום, שני לו מן המזרח, שלישי לו מן הצפון, מיעוטו מן המערב.',
   'From the Azarah to the walls: south 250 amos, east 213, north 115, west 100.': 'מן הָעֲזָרָה לחומות: בדרום 250 אמה, במזרח 213, בצפון 115, במערב 100.',
@@ -10802,10 +10802,6 @@ export const HE = {
   'The Mizbeach and its ramp': 'המזבח והכֶּבֶשׁ',
   'The Yam that Shlomo made': 'הים שעשה שלמה',
   'The Mizbeach in the afternoon': 'המזבח אחר הצהריים',
-  'In the Ezras Nashim': 'בעזרת נשים',
-  'By the steps of the Duchan at night': 'ליד מדרגות הדוכן בלילה',
-  'In the courtyard of the Mishkan': 'בחצר המשכן',
-  'A gate of the inner court at night': 'שער של החצר הפנימית בלילה',
   'After sunset': 'אחרי השקיעה',
   'Inside the Mishkan': 'בתוך המשכן',
   'The tefillah of Chana': 'תפילת חנה',
@@ -14450,10 +14446,19 @@ export const HE = {
   'The fat, the two kidneys, the lobe of the liver, and from a sheep the tail too. They are brought to the table next to the ramp.': 'הַחֵלֶב, שתי הכליות, יותרת הכבד, ובכבשים גם הָאַלְיָה. מביאים אותם אל השולחן שליד הכֶּבֶשׁ.',
   'The fat, the two kidneys and the lobe of the liver. They are brought to the table next to the ramp.': 'הַחֵלֶב, שתי הכליות והיותרת על הכבד. מביאים אותם אל השולחן שליד הכֶּבֶשׁ.',
   'The fat, the two kidneys, the lobe of the liver, and from a sheep the tail too. The chest and the right thigh are cut off as well, for the tenufah. They are brought to the table next to the ramp.': 'הַחֵלֶב, שתי הכליות, יותרת הכבד, ובכבשים גם הָאַלְיָה. מפרישים גם את החזה ואת שוק הימין, לתנופה. מביאים אותם אל השולחן שליד הכֶּבֶשׁ.',
-  // Turning on the Mizbeach, src/engine/turns.js
+  // ---- v65, a female lamb
+  '“Shalom. I am {name}. I have brought a female lamb as shelamim. I set this lamb aside for it, and I want to eat of it with my family.”': '"שלום. אני {name}. הבאתי כבשה לִשְׁלָמִים. הפרשתי את הכבשה הזאת לשם כך, ואני רוצה לאכול ממנה עם המשפחה."',
+  '“Shalom. I am {name}. I have brought a female lamb, with its forty breads as a todah. I came home safely from a journey at sea, and I set this lamb aside for it.”': '"שלום. אני {name}. הבאתי כבשה, עם ארבעים לחמיה, לתודה. חזרתי בשלום מהפלגה בים, והפרשתי את הכבשה הזאת לשם כך."',
+  // ---- v65, from main
+  'Two small ramps came off the ramp, one to the sovev and one to the yesod (Rambam). Tosafos suggests another one on the west, for coming down from the sovev, and leaves it with a question. Rashi says there was none. We did not find how he came off the sovev by the Rambam. The one to the yesod is not drawn, and their shapes are a guess.': 'שני כבשים קטנים יוצאים מן הכֶּבֶשׁ, אחד לסובב ואחד ליסוד (רמב״ם). התוספות מציעים שהיה עוד אחד במערב, לרדת בו מן הסובב, ונשארים בקושיה. רש״י אומר שלא היה. איך ירדו מן הסובב לפי הרמב״ם לא מצאנו. זה שליסוד אינו מצויר כאן, וצורתם היא הַשְׁעָרָה.',
+  'In the Ezras Nashim': 'בְּעֶזְרַת נשים',
+  'By the steps of the Duchan at night': 'ליד מדרגות הדוכן בלילה',
+  'In the courtyard of the Mishkan': 'בחצר המשכן',
+  'A gate of the inner court at night': 'שער של החצר הפנימית בלילה',
   'On the Mizbeach every turn is to the right. You go around it to the right, and come down on the west side of the ramp.': 'על המזבח כל הפניות הן לימין. מקיפים אותו דרך ימין, ויורדים בצד המערבי של הכֶּבֶשׁ.',
   'The Mishnah says of all who go up on the Mizbeach that they go around it to the right, and come down on the left, which is the west side of the ramp.': 'המשנה אומרת על כל העולים למזבח שהם מקיפים אותו דרך ימין, ויורדים דרך שמאל, בצד המערבי של הכֶּבֶשׁ.',
   'Three things turn left at the Mizbeach: the water, the wine, and the olah of a bird when it is brought at the southwest corner. You go back the way you came, so that the smoke does not spoil them.': 'שלושה דברים פונים בהם לשמאל במזבח: המים, היין, ועולת העוף כשמביאים אותה בקרן דרומית מערבית. חוזרים באותה הדרך, כדי שהעשן לא יקלקל אותם.',
-  'Turned left on the Mizbeach': 'פנית לשמאל על המזבח', 'Turned right with the wine or the water': 'פנית לימין עם היין או המים',
+  'Turned left on the Mizbeach': 'פנית לשמאל על המזבח',
+  'Turned right with the wine or the water': 'פנית לימין עם היין או המים',
 };
 give(HE);
