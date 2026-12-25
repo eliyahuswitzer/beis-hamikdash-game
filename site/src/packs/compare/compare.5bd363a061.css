@@ -1,0 +1,12 @@
+#sheet.menu:has(.compare){width:min(1240px,calc(100% - 24px))}
+#sheet input[type=search]{font:inherit;width:100%;min-height:48px;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:#fff;color:inherit}
+.compare{table-layout:fixed;width:100%;font-size:16px;line-height:1.4;border-collapse:collapse}.compare[hidden],.compare [hidden]{display:none!important}
+.compare th,.compare td{text-align:start;vertical-align:top;padding:12px 12px 12px 0;border-top:1px solid var(--line);font-weight:400;overflow-wrap:anywhere}.compare p{margin:0}
+.compare thead th{position:sticky;top:-26px;z-index:1;background:var(--linen);border-top:0;font-weight:700;box-shadow:0 1px 0 var(--line)}.compare th:first-child{width:16%}.compare [scope=row]{font-weight:700}
+.compare .part th{border-top:0;padding-top:30px;font:700 21px/1.2 "Frank Ruhl Libre",Georgia,serif}
+.compare .soft{color:var(--soft)}.compare .from{margin-top:5px;font-size:14px}.compare .from a{color:var(--tech)}
+.compare .mark{display:inline-block;font-size:13px;font-weight:700;line-height:1.3;padding:1px 7px;border-radius:4px;background:#e6e8ee;color:#454b59}.compare .mark.m{background:#fbe6c4;color:#6a4300}
+#sheet:has(.compare) .who{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:860px){.compare,.compare tbody,.compare tr,.compare td,.compare tbody th{display:block;width:auto!important}.compare thead{display:none}
+.compare tr:not(.part){border-top:1px solid var(--line);padding:14px 0 10px}.compare td,.compare tbody [scope=row]{border:0;padding:0 0 10px}.compare [scope=row]{font-size:18px}.compare td{display:grid;grid-template-columns:86px 1fr;column-gap:10px}.compare td:before{content:attr(data-in);font-size:14px;font-weight:700;color:var(--soft);grid-row:span 2}.compare td>*{grid-column:2}.compare .part th{padding:26px 0 8px}
+#sheet:has(.compare) .who{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}#sheet:has(.compare) .who button{flex:none}}

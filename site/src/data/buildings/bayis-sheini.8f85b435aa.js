@@ -180,9 +180,8 @@ export function layout(prefs) {
   p.box(F, -92, -81, UL, roof - 4, u0, u0 + 5, { solid: 1 }); p.box(F, -92, -81, UL, roof - 4, u1 - 5, u1, { solid: 1 });
   p.wall('z', -98, -92, u0, u1, UL, roof - 4, [{ c: MID, w: 10, h: 20, door: 'open', y: UL }], { mat: F, plain: 1 });
   p.box(F, -92, -81, UL + 46, UL + 48, u0 + 5, u1 - 5); p.box('gold', -92, -91.8, UL, UL + 30, MID - 14, MID - 5); p.box('gold', -92, -91.8, UL, UL + 30, MID + 5, MID + 14); p.box('gold', -92, -91.8, UL + 20, UL + 30, MID - 5, MID + 5);
-  // The Heichal: 40 long, 20 wide and 40 high, all lined with gold. West of it are the two curtains, and the Kodesh Hakodashim is not entered.
-  const h0 = MID - 10, h1 = MID + 10, top2 = UL + 40; p.box(F, -176, -98, UL, roof - 4, b0, h0, { solid: 1 }); p.box(F, -176, -98, UL, roof - 4, h1, b1, { solid: 1 }); p.box(F, -176, -98, top2, roof - 4, h0, h1, { solid: 1 }); p.box(F, -176, -139.2, UL, top2, h0, h1, { solid: 1 });
-  p.box('paroches', -139.2, -139, UL, top2, h0, h1); p.box('paroches', -138.2, -138, UL, top2, h0, h1, { solid: 1, src: 'curtain' });
+  // The Heichal: 40 long, 20 wide and 40 high, all lined with gold. West of it are the two curtains and the Kodesh Hakodashim, which src/packs/yk/kodesh.js builds.
+  const h0 = MID - 10, h1 = MID + 10, top2 = UL + 40; p.box(F, -176, -98, UL, roof - 4, b0, h0, { solid: 1 }); p.box(F, -176, -98, UL, roof - 4, h1, b1, { solid: 1 }); p.box(F, -176, -98, top2, roof - 4, h0, h1, { solid: 1 }); p.box(F, -176, -159.2, UL, top2, h0, h1, { solid: 1 });
   for (const [z, Z, w] of [[h0, h0 + .15, h0 + .4], [h1 - .15, h1, h1 - .4]]) { p.box('goldwall', -138, -98, UL, top2, z, Z); for (let i = 0; i <= 5; i++) p.box('gold', -98 - i * 8 - .45, -98 - i * 8 + .45, UL, top2, Math.min(z, w), Math.max(Z, w)); for (const y of [0, 2.4, 20, 38.6]) p.box('gold', -138, -98, UL + y, UL + y + .6, Math.min(z, w), Math.max(Z, w)); }
   p.box('goldwall', -98.15, -98, UL, top2, h0, MID - 5); p.box('goldwall', -98.15, -98, UL, top2, MID + 5, h1); p.box('goldwall', -98.15, -98, UL + 20, top2, MID - 5, MID + 5); p.box('ceiling', -138, -98, top2 - .4, top2, h0, h1, { over: 1 });
   p.box('marble', -138, -98, UL, UL + .04, h0, h1, { walk: 1, src: 'heichal' });

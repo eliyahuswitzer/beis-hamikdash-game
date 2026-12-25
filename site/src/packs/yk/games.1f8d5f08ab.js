@@ -1,4 +1,5 @@
-// Two small games of the week before Yom Kippur. They run only inside its missions.
+// Two small games of the week before Yom Kippur, and the ketores of the day itself. They run only inside its missions.
+import lesson from '../../games/ketores.js';
 import { el, looks, pads as makePads, meter } from '../../games/kit.js';
 import { R, M, G } from '../days/kit.js';
 const Y = R.yk;
@@ -43,3 +44,5 @@ export const awake = {
     }, end() { api.pose(null); } };
   },
 };
+// The same avodah that the elders taught him, now with nobody beside him. The pan already stands on the stone and the ketores is in the kaf, so only the three parts in between are left.
+export const ketores = { ...lesson, id: 'yk-ketores', what: 'From the kaf back into your own two hands, and onto the coals', role: 'gadol', hidden: true, start: api => lesson.start(Object.create(api, { today: { value: true } })) };

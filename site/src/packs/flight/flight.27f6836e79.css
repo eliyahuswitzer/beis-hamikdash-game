@@ -1,0 +1,6 @@
+.flight{position:fixed;inset:0;z-index:50;pointer-events:none;border:solid #000;border-width:max(9vh,54px) 0;color:#fff}
+.flight i{position:absolute;inset:0;background:#000}
+.flight p{position:absolute;inset:auto 24px 7%;margin:0;text-align:center;font:700 clamp(24px,4vw,42px)/1.2 "Frank Ruhl Libre",Georgia,serif;text-shadow:0 2px 14px #000c;opacity:0}
+.flight div{position:absolute;inset-inline-end:16px;top:calc(100% + max(4.5vh,27px));transform:translateY(-50%);display:flex;gap:8px;pointer-events:auto}
+.flight button{min-height:44px;padding:0 18px;border:1px solid #fff8;border-radius:8px;background:#000b;color:#fff;font:inherit}
+.flight button:focus-visible{outline:3px solid #9db8ff;outline-offset:2px}
