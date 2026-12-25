@@ -1,5 +1,6 @@
 {
   "me": "me",
   "others": ["elazar", "yehuda", "chananya", "matisyahu"],
-  "names": {"Elazar ben Shimon": "elazar", "Yehuda ben Levi": "yehuda", "Chananya ben Yosef": "chananya", "Matisyahu ben Dan": "matisyahu", "Two witnesses warn you": "witness", "Tuvyah": "tuvyah", "elder": "elder", "narrator": "narrator", "boy": "boy"}
+  "names": {"Elazar ben Shimon": "elazar", "Yehuda ben Levi": "yehuda", "Chananya ben Yosef": "chananya", "Matisyahu ben Dan": "matisyahu", "Two witnesses warn you": "witness", "Tuvyah": "tuvyah", "elder": "elder", "narrator": "narrator", "boy": "boy",
+    "elazar": "elazar", "yehuda": "yehuda", "chananya": "chananya", "matisyahu": "matisyahu", "witness": "witness"}
 }
