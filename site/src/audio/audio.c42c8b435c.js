@@ -8,9 +8,10 @@ const SETS = { step: ['step1', 'step2', 'step3', 'step4', 'step5'], shoe: ['shoe
 const LEVEL = { step: .34, shoe: .3, baa: .5, goat: .4, coins: .4, birds: .22, wind: .3, crowd: .45, fire: .5, water: .45, trumpets: .55, harp: .5, chime: .55, thought: .5, clap: .4, cheer: .5, swish: .5, cloth: .5, tap: .5 };
 const wait = s => new Promise(r => setTimeout(r, s * 1000));
 
+const SOFT = .5;
 export class Sound {
   constructor(o = {}) {
-    this.base = new URL(o.clips || './clips-63a27d3de1/', import.meta.url); this.cast = o.cast || null;
+    this.base = new URL(o.clips || './clips-96b93bdbe7/', import.meta.url); this.cast = o.cast || null;
     this.volume = { voices: 1, effects: 1, world: 1, music: .5, narrator: 1 }; this.muted = false; this.deviceVoice = true; this.held = {}; this.air = {}; this.files = {}; this.ready = {}; this.turn = 0; this.line = null; this.scene = 'calm'; this.pace = 1; this.heard = new Map(); this.did = new Set(); this.tells = 'all'; this.hebrew = null;
     // Any click, tap or key wakes the sound, so it can't stay silent because one call to start() was missed or refused.
     if (o.wake !== false) for (const e of ['pointerdown', 'pointerup', 'keydown']) addEventListener(e, () => this.start(), true);
@@ -54,9 +55,9 @@ export class Sound {
     const n = a.sampleRate * len | 0, b = a.createBuffer(2, n, a.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { const t = i / a.sampleRate, k = .25 + .6 * Math.exp(-t * 1.5); y += ((Math.random() * 2 - 1) - y) * k; d[i] = y * Math.min(1, t / rise) * Math.exp(-t * fall); } } return b;
   }
 
-  // Volumes from 0 to 1: { voices, effects, world, music, narrator }, and `muted`.
+  // Volumes from 0 to 1: { voices, effects, world, music, narrator }, and `muted`. The music is then made softer by SOFT, so that the voices and the rest are heard well over it.
   mix(v, a = this.a) { const { muted, ...rest } = v; for (const k in rest) if (rest[k] !== null && Number.isFinite(+rest[k])) this.volume[k] = Math.min(1, Math.max(0, +rest[k])); // a damaged setting must not silence everything
-    if (muted !== undefined) this.muted = muted; if (!a) return; const t = a.currentTime; for (const k of ['voices', 'effects', 'world', 'narrator']) this.bus[k].gain.setTargetAtTime(this.volume[k], t, .05); this.bus.music.gain.setTargetAtTime(this.volume.music * (this.low || 1), t, .3); this.playing(); this.bus.out.gain.setTargetAtTime(this.muted ? 0 : 1, t, .03); if (this.muted) try { speechSynthesis.cancel(); } catch {} }
+    if (muted !== undefined) this.muted = muted; if (!a) return; const t = a.currentTime; for (const k of ['voices', 'effects', 'world', 'narrator']) this.bus[k].gain.setTargetAtTime(this.volume[k], t, .05); this.bus.music.gain.setTargetAtTime(this.volume.music * SOFT * (this.low || 1), t, .3); this.playing(); this.bus.out.gain.setTargetAtTime(this.muted ? 0 : 1, t, .03); if (this.muted) try { speechSynthesis.cancel(); } catch {} }
 
   // A pack may start with a tag (ID3), such as the note saying that a file was made with AI. Places are counted from after it.
   // --- music. `calm` is two pieces that take turns, with a rest between them. They are streamed, and nothing is fetched while the music is off.
@@ -83,7 +84,7 @@ export class Sound {
       const s = r.s = this.play(buffer, this.bus.music, { rate: this.rate() }); s.loop = true; s.loopStart = edge; s.loopEnd = edge + long;
     } catch { if (this.round === r) setTimeout(() => { if (this.round === r) this.round = null; }, 4000); } // the next click or key tries again
   }
-  under(low) { this.low = low; if (this.a) this.bus.music.gain.setTargetAtTime(this.volume.music * low, this.a.currentTime, .25); } // softer while someone talks
+  under(low) { this.low = low; if (this.a) this.bus.music.gain.setTargetAtTime(this.volume.music * SOFT * low, this.a.currentTime, .25); } // softer while someone talks
 
   // --- files: each pack is fetched once, and each clip in it is decoded when it is first needed
   async load(a, name) { const r = await fetch(new URL(name, this.base)); if (!r.ok) throw Error(name); return r.json(); }

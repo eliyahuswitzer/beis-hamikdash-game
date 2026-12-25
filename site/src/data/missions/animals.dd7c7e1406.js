@@ -1,5 +1,5 @@
 // Which animals each korban may be, and what depends on the animal: what goes with it, who carries it, and how its hide comes off.
-// Rambam, Ma'aseh Hakorbanos 1:8-11 (olah: males; chatas: a female sheep or goat; shelamim and todah: any, male or female), 1:14-15 (ages), 1:18 (the tail is burned only from a sheep), 2:4 (nesachim), 6:5 and 6:10-19 (cutting and carrying).
+// Rambam, Ma'aseh Hakorbanos 1:8-11 (olah: males; shelamim and todah: any, male or female), 1:11 and 1:14 (ages), 1:15 (chatas of one person: a female sheep or goat), 1:18 (the tail is burned only from a sheep), 2:4 (nesachim), 6:5 and 6:10-19 (cutting and carrying).
 const MO = (c, h) => [`Rambam, Ma'aseh Hakorbanos ${c}:${h}`, `https://www.sefaria.org/Mishneh_Torah%2C_Sacrificial_Procedure.${c}.${h}`];
 // `noun` is how he speaks of it, `beast` the figure in src/people/animals.js. `isaron` of flour, and `log` of oil and again of wine: a hin is twelve log.
 const SMALL = { isaron: 1, log: 3, hin: 'a quarter of a hin', carriers: 8 }, RAM = { isaron: 2, log: 4, hin: 'a third of a hin', carriers: 11 }, OX = { isaron: 3, log: 6, hin: 'half a hin', carriers: 24, big: true };

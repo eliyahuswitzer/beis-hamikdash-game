@@ -65,3 +65,17 @@ The spoken lines are made by a computer. Say so in the game's credits. Suggested
 - The recordings were made with Fish Audio's S3 Pro, through OpenRouter, on a paid account. Fish's customer agreement (https://fish.audio/enterprise-terms/, read 2026-12-24) treats the recordings as the customer's, and nothing in it was found that bars publishing them. It asks the customer to have the rights to the voice.
 - So no library voice is used. Fish was given short clips made from written descriptions with VoxCPM2 (Apache-2.0, https://huggingface.co/openbmb/VoxCPM2). They are in the voice maker's `voices/` folder.
 - The game holds only the finished recordings.
+
+## The melodies of the Leviim's game
+
+Nobody knows the melodies that the Leviim sang. The game uses old Jewish tunes that are in the public domain, without words and without singing. Only the notes come from the books: the recordings (`clips/shir-*.mp3`) were made in code for this game, with plucked strings and one small cymbal.
+
+| Day | Tune | Notes from |
+|---|---|---|
+| sunday | LeDavid Mizmor | [I. L. Mombach, Ne’im Zemiros Yisrael (London, 1881), page 134, the opening](https://shulmusic.org/sheetmusic/index.html) |
+| monday | Yigdal | [Open Hymnal Project, “Leoni” (Meyer Lyon, 1780), its first and last lines](https://github.com/mzealey/openhymnal/tree/HEAD/Complete/The_God_Of_Abraham_Praise) |
+| tuesday | Ein Keilokeinu | [I. L. Mombach, Ne’im Zemiros Yisrael (London, 1881), page 106, the second verse](https://shulmusic.org/sheetmusic/index.html) |
+| wednesday | A Hebrew melody | [W. Hamilton, Universal Tune-Book, volume 1 (Glasgow, 1844), page 171, from the fifth bar](https://imslp.org/wiki/Hamilton's_Universal_Tune-Book_(Various)) |
+| thursday | Hodu | [I. L. Mombach, Ne’im Zemiros Yisrael (London, 1881), page 114](https://shulmusic.org/sheetmusic/index.html) |
+| friday | Hashem Malach | [I. L. Mombach, Ne’im Zemiros Yisrael (London, 1881), page 48, the opening](https://shulmusic.org/sheetmusic/index.html) |
+| shabbos | Mizmor Shir | [I. L. Mombach, Ne’im Zemiros Yisrael (London, 1881), page 45, the first and last lines of the choir](https://shulmusic.org/sheetmusic/index.html) |

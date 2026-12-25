@@ -2,7 +2,7 @@ import * as THREE from '../../../vendor/three.module.min.js';
 import { person, move, trot } from '../../engine/actors.js';
 import { grasp } from '../../people/hold.js';
 import { lay } from '../../people/animals.js';
-// The shechitah. Tamid 4:1 and Rambam, Temidin Umusafin 1:10-11: the lamb isn't tied. Kohanim hold its forelegs and hind legs. Its head is to the south and its face to the west, and the one who slaughters stands in the east, facing west.
+// The shechitah. Tamid 4:1 and Rambam, Temidin Umusafin 1:10-11: the lamb isn't tied, as the Rambam reads the Mishnah. Kohanim hold its forelegs and hind legs. Its head is to the south and its face to the west, and the one who slaughters stands in the east, facing west.
 // Another kohen receives the blood in a mizrak. The view stays behind the back of the lamb, so the neck itself is never seen.
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), { sin, PI, max, min, abs } = Math;
 const ease = x => { x = max(0, min(1, x)); return x * x * (3 - 2 * x); }, part = (k, a, b) => ease((k - a) / (b - a)), on = (k, a, b, soft = .04) => ease((k - a) / soft) * ease((b - k) / soft);

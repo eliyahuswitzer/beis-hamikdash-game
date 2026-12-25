@@ -5,6 +5,7 @@ import { Reader } from './voice.js';
 const LAYOUT = { beside: { x: 0, y: 0, w: .58, h: 1 }, above: { x: 0, y: 0, w: 1, h: .4 } }, isTall = () => innerWidth / innerHeight < 1;
 export const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = T(text); return e; };
 const PLACE = 'beis-hamikdash-mishnah', SPEEDS = [.5, .75, 1, 1.25, 1.5, 2, 4, 8, 16], CLEAR = 2 /* the fastest reading that can be understood */, LETTERS = ['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט', 'י', 'יא', 'יב', 'יג'];
+const playable = l => l.mission && !l.mission.startsWith('mishnah-'); // what stage.js shows is only a film
 // How long a line stays: enough to read it aloud, and its explanation quietly.
 export const seconds = l => Math.max(3.5, l.he.split(/\s+/).length * .62 + (l.say || '').length * .025 + (l.game || '').length * .02 + 1);
 export class View {
@@ -32,7 +33,7 @@ export class View {
     if (this.canRead) option('Voice', 'voice', () => this.voice ? this.go(this.i) : this.quiet()); if (mode() !== 'he') option('Translation', 'english', () => this.state()); top.append(pick, opts, button('×', () => this.close(), 'shut', 'Close'));
     const text = el('div', 'text'); this.rows = this.lines().map((l, i) => { const r = button('', () => i === this.i ? this.again() : this.go(i), 'line'), he = el('p', 'he'); he.textContent = l.he; he.lang = 'he'; he.dir = 'rtl'; r.append(he); if (mode() !== 'he') r.append(el('p', 'en', l.en)); if (l.say) r.append(el('p', 'say', l.say)); if (l.game) { const g = el('p', 'other'); g.append(el('b', '', 'In the film:'), ' ', el('span', '', l.game)); r.append(g); } text.append(r); return r; });
     const src = el('p', 'src'), a = el('a', '', 'This mishnah with its meforshim on Sefaria'); a.href = `https://www.sefaria.org/${this.book.sefaria}.${c}.${m}`; a.target = '_blank'; a.rel = 'noopener'; src.append(a, el('span', '', 'Text: Mishnah, Vilna 1913. The translation and the explanations are ours and were not reviewed by a rav.')); text.append(src);
-    const bar = el('div', 'bar2'), step = this.lines().find(l => l.mission); this.playing = button('', () => this.toggle(), 'go'); this.pace = button('', () => this.faster(0), 'num', 'Normal speed'); this.link = button('The line of your step', () => { const o = this.offer; this.offer = null; o.at === this.at ? this.go(o.i) : this.turn(o.at, o.i); }, 'link'); this.note = el('p', 'note'); this.note.setAttribute('role', 'status');
+    const bar = el('div', 'bar2'), step = this.lines().find(playable); this.playing = button('', () => this.toggle(), 'go'); this.pace = button('', () => this.faster(0), 'num', 'Normal speed'); this.link = button('The line of your step', () => { const o = this.offer; this.offer = null; o.at === this.at ? this.go(o.i) : this.turn(o.at, o.i); }, 'link'); this.note = el('p', 'note'); this.note.setAttribute('role', 'status');
     const pace = el('div', 'pace'); pace.append(this.slower = button('−', () => this.faster(-1), 'step', 'Slower'), this.pace, this.quicker = button('+', () => this.faster(1), 'step', 'Faster'));
     bar.append(this.link, this.note, button('↑', () => this.go(this.i - 1), 'step near', 'The line before'), this.playing, button('↓', () => this.go(this.i + 1), 'step near', 'The next line'), button('↻', () => this.again(), 'step', 'This line again'), pace); if (step) { const q = button('', () => this.play(), 'self', 'Play it yourself'); q.append(el('span', 'long', 'Play it yourself'), el('span', 'brief', 'Play it')); bar.append(q); }
     this.prev = n > 0 ? all[n - 1] : null; this.next = all[n + 1] || null; b.replaceChildren(top, text, bar); this.text = text; this.state();
@@ -69,8 +70,8 @@ export class View {
     if (this.speaks && L[i + 1]) this.reader.load(L[i + 1], this.english && mode() !== 'he'); // so that the next line starts at once
     if (!await shown || turn !== this.turns || !this.isOpen) return; this.done = true; this.onward();
   }
-  // The line whose scene is in the picture: this one, or the last one before it that has a scene.
-  scene() { const L = this.lines(); let k = this.i; while (k > 0 && !L[k].mission) k--; return L[k].mission ? L[k] : L.find(q => q.mission); }
+  // The line whose scene can be played: this one, or the last one before it.
+  scene() { const L = this.lines(); let k = this.i; while (k > 0 && !playable(L[k])) k--; return playable(L[k]) ? L[k] : L.find(playable); }
   // From the line into the game. back.js knows where the player was there.
   play() { const l = this.scene(); this.keep(); this.reader.stop(); this.box.hidden = true; this.back.play(l); }
   // The line that belongs to a step of a mission, or to the last step before it that has one: { at, i }.

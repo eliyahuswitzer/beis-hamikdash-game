@@ -16,9 +16,9 @@ export const props = {
   'gadol-tray'() { const g = new THREE.Group(), m = std('#dfae66'); g.add(mesh(new THREE.BoxGeometry(1.7, .07, 1.2), std('#8a5a36'))); for (let i = 0; i < 12; i++) g.add(mesh(new THREE.CylinderGeometry(.16, .17, .1, 16), m, (i % 4 - 1.5) * .38, .09, (Math.floor(i / 4) - 1) * .37)); return g; },
   'gadol-pan'() { const g = new THREE.Group(), m = std('#d29a50'); g.add(lathe([[0, 0], [.62, 0], [.7, .11], [.65, .11], [.59, .04], [0, .04]], std('#4a4a52', { metalness: .6, roughness: .5, side: THREE.DoubleSide }))); for (let i = 0; i < 6; i++) g.add(mesh(new THREE.CylinderGeometry(.16, .17, .1, 16), m, i ? Math.cos(i * 1.257) * .38 : 0, .1, i ? sin(i * 1.257) * .38 : 0)); return g; },
 };
-// He steps up to the table and works there with both hands. `pour` is what he first pours from a jug, straight into the bowl or the pan.
+// He steps up to the table and works there with both hands. `pour` is what he first pours from a jug, straight into the bowl or the pan. `side` films it from the left only, because the baker stands on the right.
 const POUR = .42, at = (a, c, f, u, r) => V(c.aim.x, c.aim.y + u, c.aim.z).addScaledVector(a.fwd, f).addScaledVector(a.right, r);
-const work = (kind, o = {}) => ({ len: o.len || 4, pose: () => null, shots: [[0, [.7, 3.5, 2.9], [1, 1.9, 0], { to: [.8, 3.3, 2.5] }], [.5, [.5, 4.1, -2.1], [1.1, 1.7, 0], { to: [.6, 3.8, -1.8] }]],
+const work = (kind, o = {}) => ({ len: o.len || 4, pose: () => null, shots: o.side || [[0, [.7, 3.5, 2.9], [1, 1.9, 0], { to: [.8, 3.3, 2.5] }], [.5, [.5, 4.1, -2.1], [1.1, 1.7, 0], { to: [.6, 3.8, -1.8] }]],
   root(a, c, k) { const dx = c.aim.x - a.S.x, dz = c.aim.z - a.S.z, l = Math.hypot(dx, dz) || 1, d = Math.max(0, l - 1.3 * a.s) * ease(k / .1); return { x: a.S.x + dx / l * d, z: a.S.z + dz / l * d }; },
   hands(a, c, k) { const w = sin(a.t * (o.speed || 6)), h = o.high || .38, L = at(a, c, -.1, h + .1 * w, -.26 + .06 * w), R = at(a, c, -.1, h - .1 * w, .26 + .06 * w); return o.pour && k < POUR ? { L: at(a, c, -.2, .36, -.5), k: on(k, .03, .97) } : { L, R, k: on(k, .03, .97) }; },
   limbs(b, k, t, q) { b.spine.rotation.z -= (.2 + .04 * sin(t * 6)) * q; b.head.rotation.z -= .25 * q; },
@@ -41,7 +41,7 @@ export const scenes = {
   // On the steps of the Ulam: the other kohanim lift their hands above their heads, and he lifts his no higher than the tzitz.
   'gadol-bracha': { len: 9, pose: () => null, beats: [[.08, 'One brachah, from beginning to end'], [.68, '“Baruch Hashem, the G-d of Yisrael, from always and forever”']], shots: [[0, [7.5, 3.4, 2.4], [0, 2.9, 0], { to: [6, 3.2, 1.6] }], [.36, [-4.4, 5, 2.4], [6, 1.4, 0], { to: [-5.4, 5.6, 1.6] }], [.68, [13, 2.6, 5], [0, 3.4, 0], { to: [14.5, 3, 4] }]],
     hands: (a, c, k) => ({ L: a.B(.85, 3.1, -.36), R: a.B(.85, 3.1, .36), k: on(k, .05, .9) }), limbs(b, k, t, q) { b.head.rotation.z -= .1 * q; }, tick(a, c, k) { ['right', 'left', 'behind', 'first'].forEach((id, i) => { const g = beside(a, c, id, 0, [2.2, -2.2, 4.2, -4.2][i], 1); if (g) for (const s of 'LR') a.reach(g, s, a.near(g, .55, 4.05, s === 'L' ? -.32 : .32), on(k, .05, .9)); }); } },
-  'gadol-mix': work('gadol-dough', { pour: OIL, flour: 1, len: 6 }), 'gadol-scald': work('gadol-dough', { pour: WATER, steam: 1, speed: 3, len: 4.6 }), 'gadol-shape': work('gadol-tray', { speed: 9, high: .22 }), 'gadol-bake': work('gadol-tray', { steam: 1, speed: 1.5, high: .22 }), 'gadol-fry': work('gadol-pan', { pour: OIL, steam: 1, speed: 5, high: .3, len: 5 }),
+  'gadol-mix': work('gadol-dough', { pour: OIL, flour: 1, len: 6 }), 'gadol-scald': work('gadol-dough', { pour: WATER, steam: 1, speed: 3, len: 4.6 }), 'gadol-shape': work('gadol-tray', { speed: 9, high: .22 }), 'gadol-bake': work('gadol-tray', { steam: 1, speed: 1.5, high: .22 }), 'gadol-fry': work('gadol-pan', { side: [[0, [.2, 4.3, -3], [.7, 2.7, 0], { to: [.4, 4, -2.6] }]], pour: OIL, steam: 1, speed: 5, high: .3, len: 5 }),
   'gadol-set': SCENES.setDown,
 };
 // He sets down his breads. The engine's own setDown always shows a portion of meat.
