@@ -128,3 +128,9 @@ a.go{display:inline-flex;align-items:center;background:var(--tech);color:#fff;bo
 @media(pointer:coarse){#tellbox kbd{display:none}}
 @media(max-width:760px){#hud #tellers{position:fixed;left:12px;bottom:max(24px,env(safe-area-inset-bottom));height:44px;width:44px}}
 @media(min-width:761px){body:not([data-mode=home]) #hud{left:auto;max-width:calc(100% - var(--main,130px) - 402px)}#hud button{flex:none}#hud #info{flex:0 1 auto;min-width:60px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+/* The name of the place gets two lines of smaller letters before it is cut. On a middling window, Preferences and Feedback are only their signs. */
+@media(max-width:1150px){body:not([data-mode=home]) #hud #info{white-space:normal;font-size:13px;line-height:1.15;max-height:44px;padding-block:5px;text-align:start;text-overflow:clip;overflow:hidden;min-width:88px}}
+@media(min-width:761px) and (max-width:1150px){#menu,#say{width:44px;padding:0!important;font-size:0!important}#menu::before{content:"⚙";font-size:21px}#say::before{content:"✉";font-size:21px}}
+@media(max-width:900px){body:not([data-mode=home]) #hud{gap:5px}body:not([data-mode=home]) #hud #info{font-size:12px;padding-inline:7px;min-width:0;flex:1 1 0}#hud #score{padding-inline:7px}body:not([data-mode=home]) #menu,body:not([data-mode=home]) #say,#hud #keys{width:38px!important}#main{font-size:0;width:42px;padding:0}#main::before{content:"☰";font-size:20px}}
+@media(min-width:761px) and (max-width:900px){body{--main:62px!important}}
+@media(max-width:380px){body:not([data-mode=home]) #hud #info{font-size:11px;padding-inline:5px}#hud #score{font-size:13px}body:not([data-mode=home]) #menu,body:not([data-mode=home]) #say,#hud #keys{width:34px!important}}

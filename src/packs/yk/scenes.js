@@ -49,7 +49,7 @@ export const scenes = {
   // Half of the wool for the rock, and half stays on its head. What comes after is not shown.
   'yk-split': { len: 5, root: step(1.3), shots: [[0, [.2, 3.4, 3.6], [1, 1.9, 0], { to: [.4, 3, 2.8] }], [.52, [-3, 4.4, 1], [20, 5, 0], { to: [-3.6, 5.4, 0], free: 1 }]], hands: (a, c, k) => { const p = S.azazel.crown(); return { L: p.clone().addScaledVector(a.right, -.14), R: p.addScaledVector(a.right, .14 + .5 * ease((k - .24) / .2)), k: on(k, .05, .55, .08) }; } },
   'yk-signal': { len: 9, pose: () => null, shots: [[0, [-2, 7, 4], [-24, 4, -8], { to: [-6, 9, 5], free: 1 }]], beats: [[.1, 'From post to post, all the way back to the Mikdash']] },
-  'yk-lift': { len: 3.6, pose: k => k < .5 ? 'lean' : null, root: step(1.4), shots: [[0, [.6, 3.2, 4], [1, 1.5, 0], { to: [.8, 2.9, 3.3] }]], hands: (a, c, k) => { const p = S.azazel.g.position; return { L: V(p.x, p.y + 1.1, p.z).addScaledVector(a.right, -.35), R: V(p.x, p.y + 1.1, p.z).addScaledVector(a.right, .35), k: on(k, .08, .9, .08) }; } },
+  'yk-lift': { len: 3.6, pose: k => k < .5 ? 'lean' : null, root: step(1.4), shots: [[0, [.6, 3.4, 5], [1, 1.5, 0], { to: [.8, 3.1, 4.4] }], [.56, [1.6, 4.4, 6.6], [.2, 3, 0], { to: [2.2, 4.2, 6] }]], hands: (a, c, k) => { const p = S.azazel.g.position; return { L: V(p.x, p.y + 1.1, p.z).addScaledVector(a.right, -.35), R: V(p.x, p.y + 1.1, p.z).addScaledVector(a.right, .35), k: on(k, .08, .9, .08) }; } },
   'yk-haza': { len: 4.4, pose: () => null, shots: [[0, [2.2, 3.4, 4.6], [1, 2.1, 0], { to: [1.8, 3.2, 4] }]] },
   'yk-still': { len: 4, pose: () => null, shots: [[0, [2.6, 3.2, 3.6], [0, 2.2, 0], { to: [2.2, 3, 3] }]] }, 'yk-jug': lift('yk-kiton').scene,
   // The animals pass before him, from the left to the right.

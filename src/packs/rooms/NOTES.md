@@ -1,6 +1,6 @@
 # Rooms
 
-Rooms of the Beis Hamikdash that the player can walk into: Beis HaMoked with its four chambers, the tunnel under it and the place of immersion, Beis Avtinas, Lishkas Ha'etzim, the chamber of Pinchas the dresser, and Lishkas HaParvah and Lishkas HaMedichin with the mikveh on the roof.
+Rooms of the Beis Hamikdash that the player can walk into: Beis HaMoked with its four chambers, the tunnel under it and the place of immersion, Beis Avtinas, Lishkas Ha'etzim, the chamber of Pinchas the dresser, and Lishkas HaParvah and Lishkas HaMedichin with the mikveh on the roof, and Lishkas HaGolah.
 
 Sources read in Hebrew: Middos 1:6-9, Tamid 1:1-3, Rambam Beis Habechirah 5:9-11 and 8:5-11, Bias Hamikdash 5:4, Temidin 4:1, Tamid 26a-27a, with the Rambam's commentary and the Bartenura; Arachin 2:5 and 13b, Tamid 3:1-5, Menachos 11:1-7 and 94b, Yoma 38a, Avodah Zarah 52b, Rambam Temidin 1:9-11 and 5:1-12, Bias Hamikdash 7:1-3, Issurei Mizbeach 1:10.
 
@@ -24,11 +24,17 @@ Sources read in Hebrew: Middos 1:6-9, Tamid 1:1-3, Rambam Beis Habechirah 5:9-11
 - Whoever works in Lishkas Ha'etzim is shown in plain clothes, because he does no avodah. The Rambam (Bias Hamikdash 6:12) doesn't say what he wears.
 - The player has a mum that will pass. The Rambam says this about a kohen in whom a mum was found, and says before it (6:1-2) that a mum that passes also keeps him from the avodah. What the mum is, is not said, and nobody jokes about it.
 - The chamber of Pinchas: that it is north of Shaar Nikanor and the makers of the chavitin south of it (the Mishnah says only one on each side), that it stands on the side of the Ezras Nashim at the height of the Ezras Yisrael with its door to the Azarah, and its size.
-- That the ninety-six windows are in this chamber. The Rambam (Klei Hamikdash 8:8) says only that they were in the Mikdash. The order of the mishmaros on the walls, and that the writing is painted, are also guesses.
+- The Rambam (5:17) has both chambers of Shaar Nikanor in the Ezras Yisrael, Pinchas on the right. Tiferes Yisrael (Middos 1:4) puts him in the north, as here. The rooms are built behind the wall and open to the Ezras Yisrael.
+- Whether Pinchas was a kohen was not found. That a kohen gets dressed here is for this mission only: by Temidin 6:1 they are dressed before the memuneh comes to the Beis Hamoked.
+- The chamber of the makers of the chavitin: its size, its window, the tables, the oven and the hearth.
+- That the ninety-six windows are in this chamber. Tamid 5:3 speaks of windows for garments where they undress after the goral. The Rambam (Klei Hamikdash 8:8) says only that they were in the Mikdash. The order of the mishmaros on the walls, and that the writing is painted, are also guesses.
 - That whoever is in charge is called Pinchas after the first one: this is one explanation in the Bartenura (Shekalim 5:1). His mother is made up.
-- Lishkas HaParvah and Lishkas HaMedichin: their place along the wall, their size and height, the tables and the salt. That the two stand side by side with separate doors is also a guess.
-- The winding stair (Middos 5:3) is built as two flights with a turn between them. Where the pool stands on the roof, its size and its steps are guesses.
+- Lishkas HaParvah and Lishkas HaMedichin: their place along the wall, their size and height, the tables and the salt, and their separate doors. Medichin is west of Parvah by Tosafos Yom Tov and Tiferes Yisrael (Middos 5:3).
+- That the mikveh on this roof was filled from the spring of Eitam. Yoma 31a says it of the one above the Water Gate.
+- The winding stair (Middos 5:3) is built as two flights with a turn between them, inside Lishkas HaMedichin. Tosafos Yom Tov and Tiferes Yisrael don't want the Kohen Gadol to go through the room of the washing, and give the stair its own way in. Where the pool stands on the roof, its size and its steps are guesses.
 - The old kohen who shows the roof, and that the linen sheet is kept where he can show it, are made up.
+- Lishkas HaGolah: its place and size, that the wheel is a pulley with two pails, the trough and the jars. The Mishnah has a well and a wheel over it.
+- That the kohen who won the innards rinses them himself, and draws the water for it. Tamid 4:2 says that they are given to him to rinse. The man at the wheel is made up.
 
 ## Disagreements
 - The ladders are told of the family of Salmai the Netofasi (Taanis 28a). The names are left out in the game.
@@ -44,13 +50,16 @@ Sources read in Hebrew: Middos 1:6-9, Tamid 1:1-3, Rambam Beis Habechirah 5:9-11
 - The first goral: before they look over the Azarah (the order of Tamid 1:2), or after it, in Lishkas HaGazis (Rambam, Temidin 6:1, said here).
 - The Mishnah says that the garments were put under their heads. The Gemara (Tamid 27a) and the Rambam (8:6) explain it as beside their heads.
 - The key hangs under the slab in Middos 1:9, and the elders hold the keys in Tamid 1:1. Both are said in the game.
-- The salting of the hides: in Lishkas HaParvah (Middos 5:3; Rambam, Beis Habechirah 5:17). In Issurei Mizbeach 5:13 the Rambam names another chamber for it in our text. The game follows the first.
-- Lishkas HaParvah is on the north side in our text of Middos 5:3, and on the south side by the Rambam (5:17). It moves with the setting for the chambers.
+- The name of Lishkas HaGolah: those who came back from the golah dug its well (the Bartenura, said here), or, as the Rambam's words may mean, a vessel called a gulah with which they drew from it.
+- The salting of the hides: in Lishkas HaParvah (Middos 5:3; Rambam, Beis Habechirah 5:17). In Issurei Mizbeach 5:13 the Rambam names another chamber for it in our text. So does Menachos 21b. The game shows it in the first, and says both.
+- Lishkas HaParvah is on the north side in our text of Middos 5:3, and on the south side by the Rambam (5:17) and the Mishnah as the Gemara quotes it (Yoma 19a). It moves with the setting for the chambers.
 
 ## For a rav (RAV)
 - How the goral before dawn fits with the clothes: here he puts on the bigdei kehunah before it (after Temidin 4:1, which speaks of the goralos in Lishkas HaGazis).
 - Whether a visitor who is not a Kohen may walk through the half of the hall that is not holy, and through the tunnel. The game lets him.
 - All the work of the ketores is done in the Azarah (Rambam, Klei Hamikdash 2:6), and an upper room does not usually have its holiness. How that fits with grinding in Beis Avtinas is not said on the screen.
+- The roof of Lishkas HaParvah. Yoma 3:3 calls the place of immersion there holy, while by the Rambam (Beis Habechirah 6:7) roofs are not holy, except one that is level with the floor of the Azarah. The screen says only that he has to immerse in a holy place.
+- Whether a kohen has to wash his hands and feet before he only rinses the innards. The game doesn't bring it up, and the next mission begins at the Kiyor.
 
 ## Left out on purpose
 - The herb that makes the smoke rise, and how it was used. The family did not tell.
@@ -65,5 +74,7 @@ Sources read in Hebrew: Middos 1:6-9, Tamid 1:1-3, Rambam Beis Habechirah 5:9-11
 - `avtinas.js` is Beis Avtinas: the building, what is in it, and its mission.
 - `wood.js` is Lishkas Ha'etzim: the table and the logs, and its mission. The seed decides which three logs come, and in what order.
 - `dresser.js` is the chamber of Pinchas and its mission. The opening in the wall of Nikanor is in the building itself. The seed decides the mishmar, always one whose windows are in reach.
+- `parvah.js` is Lishkas HaParvah, Lishkas HaMedichin and the roof. `p.parvah` tells other packs where the roof, the pool and the stair are.
+- `bakers.js` is the chamber of the makers of the chavitin. The Kohen Gadol's mission in `src/packs/gadol/` takes place in it.
+- `golah.js` is the well, and the mission that brings its water to Lishkas HaMedichin.
 - `night.js` is the mission, and `scenes.js` how each action looks.
-- RAV: the roof of Lishkas HaParvah. Yoma 3:3 calls the place of immersion there holy, while by the Rambam (Beis Habechirah 6:7) roofs are not holy, except one that is level with the floor of the Azarah. The screen says only that he has to immerse in a holy place.

@@ -6,3 +6,5 @@ export const wood = mumim, taanis = ['Taanis 28a', s('Taanit', '28a')];
 export const shekalim = m('Shekalim', 'Shekalim');
 export const maaseh = r('Maaseh Hakorbanos', 'Mishneh_Torah%2C_Sacrificial_Procedure'), yk = r('Avodas Yom Hakippurim', 'Mishneh_Torah%2C_Service_on_the_Day_of_Atonement'), yoma31 = ['Yoma 31a', s('Yoma', '31a')], yoma35 = ['Yoma 35a', s('Yoma', '35a')];
 export const yoma15 = ['Rashi, Yoma 15b', s('Rashi_on_Yoma', '15b')], bart13 = ['Bartenura, Tamid 1:3', s('Bartenura_on_Mishnah_Tamid', '1.3')];
+export const eruvin = m('Eruvin', 'Eruvin'), bart104 = ['Bartenura, Eruvin 10:14', s('Bartenura_on_Mishnah_Eruvin', '10.14')], bart54 = ['Bartenura, Middos 5:4', s('Bartenura_on_Mishnah_Middot', '5.4')], bart35 = ['Bartenura, Tamid 3:5', s('Bartenura_on_Mishnah_Tamid', '3.5')];
+export const menachos21 = ['Menachos 21b', s('Menachot', '21b')], pesachim57 = ['Pesachim 57a', s('Pesachim', '57a')], tamid53 = m('Tamid', 'Tamid')(5, 3), mikvaos = r('Mikvaos', 'Mishneh_Torah%2C_Immersion_Pools');

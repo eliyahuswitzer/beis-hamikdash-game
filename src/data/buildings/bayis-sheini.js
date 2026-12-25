@@ -93,23 +93,24 @@ export function layout(prefs) {
   p.box('stone', W - T, T, 0, EY - 1, -T, S + T, { noTop: 1 });
   p.box('court', W - T, T, EY - 1, EY, -T, S + T, { walk: 1, src: 'yisrael' });
   const top = 42;
-  p.wall('z', 0, T, -T, S + T, EY, top, [{ c: MID - 15.3, w: 4, h: 8 }, { c: MID, w: 10, h: 20, door: 'open', mat: 'bronze' }], { src: 'nikanor' }); // the narrow opening leads to the chamber of Pinchas the dresser, in src/packs/rooms/
+  p.wall('z', 0, T, -T, S + T, EY, top, [{ c: MID - 15.3, w: 4, h: 8 }, { c: MID, w: 10, h: 20, door: 'open', mat: 'bronze' }, { c: MID + 15.3, w: 4, h: 8 }], { src: 'nikanor' }); // the narrow openings lead to the chambers of Pinchas the dresser and of the makers of the chavitin, in src/packs/rooms/
   p.wall('z', W - T, W, -T, S + T, EY, top + 4, thirteen ? [30, 105].map(c => ({ c, w: 10, h: 20, y: EK, door: 'closed', say: 'This is one of the two western gates of the Azarah.', src: 'gates13' })) : []);
   if (thirteen) { for (const c of [30, 105]) p.stairsX('stone', c - 7, c + 7, W - T, W - T - 12, 0, EK); for (const c of [MID - 10, MID + 10]) p.box('bronze', T, T + .3, EY, EY + 8, c - 2, c + 2); }
   const nx = thirteen ? [-120, -80, -40] : [-128, -100, -56], sx = thirteen ? [-120, -80, -40] : [-128, -70, -19.5];
   const gz = { north: prefs.chambers === 'south', x: 0, door: 0 }; gz.x = (gz.north ? nx : sx)[2]; gz.door = Math.min(gz.x + 3.5, -17.4); // Lishkas HaGazis, the only chamber the player can go into. East of gz.x it has the holiness of the Azarah, and west of it not (Yoma 25a). This door is in the holy half
-  // Lishkas HaParvah and Lishkas HaMedichin stand side by side, because a winding stair went from the second up to the roof of the first (Middos 5:3). They are between two gates, and src/packs/rooms/ builds them.
-  const wet = { south: prefs.chambers === 'south', x: thirteen ? -93 : prefs.chambers === 'south' ? -87.9 : -110, wide: thirteen ? 26 : 27.4 }; wet.half = wet.wide - 14.4; wet.doors = [wet.x + wet.half / 2 + .5, wet.x + wet.wide - 4.6]; p.parvah = wet;
+  // Lishkas HaParvah and Lishkas HaMedichin stand side by side, because a winding stair went from the second up to the roof of the first (Middos 5:3). Lishkas HaMedichin is on the west (Tosafos Yom Tov). They are between two gates, and src/packs/rooms/ builds them.
+  const wet = { south: prefs.chambers === 'south', x: thirteen ? -93 : prefs.chambers === 'south' ? -87.9 : -110, wide: thirteen ? 26 : 27.4 }; wet.half = wet.wide - 14.4; wet.doors = [wet.x + wet.wide - wet.half / 2 - .5, wet.x + 4.6]; p.parvah = wet;
+  const gola = { south: !wet.south, c: (wet.south ? nx : sx)[1], wide: 14.6 }; gola.x = gola.c - 5.4; gola.door = gola.x + gola.wide / 2; p.golah = gola; // Lishkas HaGolah, with the well for the whole Azarah. It is also in src/packs/rooms/
   const named = thirteen ? {} : { n0: 'Shaar HaNitzotz', n1: 'Shaar HaKorban', n2: 'the gate of Beis HaMoked', s0: 'Shaar HaMayim', s1: 'Shaar HaBechoros', s2: 'Shaar HaDelek' };
   const mk = thirteen ? -154 : -162; // the gate of Beis HaMoked, in the middle of its hall. The hall itself is in src/packs/rooms/
   const side = (z0, z1, gates, out) => {
-    p.wall('x', z0, z1, W, 0, EY, top, [...gates.map((c, i) => c === mk ? { c, w: 10, h: 20, y: EK, door: 'open' } : ({ c, w: 10, h: 20, y: EK, door: 'closed', say: `This is ${named[(out < 0 ? 'n' : 's') + i] || 'one of the side gates of the Azarah'}. It leads between the Azarah and the Cheil.`, src: 'sidegates' })), ...(gz.north === out < 0 ? [{ c: gz.door, w: gz.x > -25 ? 3.6 : 5, h: 9, y: EK, door: 'open', mat: 'cedar' }] : []), ...(wet.south === out > 0 ? wet.doors.map(c => ({ c, w: 4, h: 8, y: EK })) : [])]);
+    p.wall('x', z0, z1, W, 0, EY, top, [...gates.map((c, i) => c === mk ? { c, w: 10, h: 20, y: EK, door: 'open' } : ({ c, w: 10, h: 20, y: EK, door: 'closed', say: `This is ${named[(out < 0 ? 'n' : 's') + i] || 'one of the side gates of the Azarah'}. It leads between the Azarah and the Cheil.`, src: 'sidegates' })), ...(gz.north === out < 0 ? [{ c: gz.door, w: gz.x > -25 ? 3.6 : 5, h: 9, y: EK, door: 'open', mat: 'cedar' }] : []), ...(wet.south === out > 0 ? wet.doors : [gola.door]).map(c => ({ c, w: 4, h: 8, y: EK }))]);
     for (const c of gates) if (c !== mk) p.stairs('stone', c - 7, c + 7, out < 0 ? z0 : z1, out < 0 ? z0 - 12 : z1 + 12, 0, EK);
   };
   side(-T, 0, thirteen ? [-20, -60, -100, mk] : [-38, -75, mk], -1); side(S, S + T, thirteen ? [-20, -60, -100, -140] : [-38, -95, -150], 1);
   p.moked = { x: mk, z1: -T, z0: sr.z0 };
-  const salt = ['Lishkas HaMelach', 'Lishkas HaParvah', 'Lishkas HaMedichin'], wood = ['Lishkas HaEitz', 'Lishkas HaGolah', 'Lishkas HaGazis'], north = prefs.chambers === 'south' ? wood : salt, south = prefs.chambers === 'south' ? salt : wood;
-  nx.forEach((x, i) => (wet.south || !i) && p.label(north[i], x, 18, gz.north && i === 2 ? -T - 19.7 : -14.2, -1)); sx.forEach((x, i) => (!wet.south || !i) && p.label(south[i], x, 18, !gz.north && i === 2 ? S + T + 19.7 : S + 14.2, 1));
+  const salt = ['Lishkas HaMedichin', 'Lishkas HaParvah', 'Lishkas HaMelach'] /* from west to east: the Mishnah counts them from the east (Tosafos Yom Tov, Middos 5:3) */, wood = ['Lishkas HaEitz', 'Lishkas HaGolah', 'Lishkas HaGazis'], north = prefs.chambers === 'south' ? wood : salt, south = prefs.chambers === 'south' ? salt : wood;
+  nx.forEach((x, i) => (wet.south ? i !== 1 : i === 2) && p.label(north[i], x, 18, gz.north && i === 2 ? -T - 19.7 : -14.2, -1)); sx.forEach((x, i) => (wet.south ? i === 2 : i !== 1) && p.label(south[i], x, 18, !gz.north && i === 2 ? S + T + 19.7 : S + 14.2, 1));
   { // the goral is on its east side, in the half that has the holiness of the Azarah
     const x0 = gz.x - 9.5, x1 = gz.x + 9.5, o = gz.north ? -1 : 1, a = gz.north ? -T : S + T, Z = d => a + o * d, B = (m, x, X, y, Y, d, D, k) => p.box(m, x, X, y, Y, Math.min(Z(d), Z(D)), Math.max(Z(d), Z(D)), k);
     B('stone', x0 - 1.5, x1 + 1.5, 0, EK - .5, 0, 19.5); B('court', x0, x1, EK - .5, EK, -.2, 18, { walk: 1, src: 'gazis' });
@@ -131,8 +132,8 @@ export function layout(prefs) {
     p.zones.push({ id: 'sanhedrin', name: 'Lishkas HaGazis, where the Sanhedrin sits', x0: x0 - 1, x1: m, ...zs(-.2, 19.5), src: ['gazis', 'sanhedrin'] },
       { id: 'gazis', name: 'Lishkas HaGazis, the holy half', x0: m, x1: x1 + 1, ...zs(-.2, 18), src: ['gazis'], needs: 'never', say: 'From this line on, the room has the holiness of the Azarah, and its door leads in to the Ezras Kohanim.', saySrc: 'gazis' }); p.open = ['sanhedrin'];
   }
-  for (const x of nx) if (wet.south ? x !== gz.x : x === nx[0]) { p.box('stone', x - 8, x + 8, 0, 24, -14, -T, { solid: 1 }); p.box('lime', x - 8.6, x + 8.6, 24, 25, -14.6, -T); }
-  for (const x of sx) if (wet.south ? x === sx[0] : x !== gz.x) { p.box('stone', x - 8, x + 8, 0, 24, S + T, S + 14, { solid: 1 }); p.box('lime', x - 8.6, x + 8.6, 24, 25, S + T, S + 14.6); }
+  for (const x of nx) if (x === nx[wet.south ? 0 : 2]) { p.box('stone', x - 8, x + 8, 0, 24, -14, -T, { solid: 1 }); p.box('lime', x - 8.6, x + 8.6, 24, 25, -14.6, -T); }
+  for (const x of sx) if (x === sx[wet.south ? 2 : 0]) { p.box('stone', x - 8, x + 8, 0, 24, S + T, S + 14, { solid: 1 }); p.box('lime', x - 8.6, x + 8.6, 24, 25, S + T, S + 14.6); }
 
   // ---- Ezras Yisrael to Ezras Kohanim ----
   if (prefs.step === 'reby') {

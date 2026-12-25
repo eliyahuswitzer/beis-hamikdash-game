@@ -24,6 +24,7 @@ export class Astray {
     const w = this.where(), carry = this.o.carry(), type = m.def.type, tamid = this.o.tamid(), blood = carry === 'bowl' && this.o.full() > .1; if (w.shut) return null;
     const down = this.spot(), put = (row, verb = 'Put it down here', show = 'setDown', o = {}) => down && { row, verb, show, aim: down, step: s, ...o };
     if (s.show === 'shechitah') {
+      if (!this.o.room(s)) return null; // the animal doesn't fit here
       if (!w.inside) return { row: 'shechitah-outside', verb: 'Do the shechitah here', show: 'shechitah', bring: true, step: s }; if (w.top || w.ramp || !w.low) return null;
       if (w.north) return tamid && w.x0 < me.x && me.x < w.x1 ? { row: 'shechitah-ring', verb: 'Do the shechitah here', show: 'shechitah', bring: true, step: s } : null;
       return tamid || north.includes(type) ? { row: 'shechitah-south', verb: 'Do the shechitah here', show: 'shechitah', bring: true, step: s } : null;
@@ -31,7 +32,7 @@ export class Astray {
     if (blood) {
       const rest = s.show === 'yesod', wall = !rest && ['throwBlood', 'dab'].includes(s.show) && w.low && !w.ramp && w.corner && plan.aims.neCorner, q = wall && { x: w.corner[1] === 'e' ? w.x1 : w.x0, y: plan.aims.neCorner.y, z: w.corner[0] === 'n' ? w.z0 : w.z1, sx: w.corner[1] === 'e' ? 1 : -1, sz: w.corner[0] === 'n' ? -1 : 1 }, onto = row => ({ row, verb: 'Throw the blood here', show: 'throwBlood', aim: q, step: s });
       if (rest) return put(w.inside ? 'shirayim-floor' : 'shirayim-outside', 'Pour it out here', 'yesod', { gone: true });
-      if (!w.inside) return put('zerikah-outside', 'Pour the blood here', 'yesod'); if (s.show === 'throwBlood' && w.ramp) return put('zerikah-ramp', 'Pour the blood here', 'yesod');
+      if (!w.inside) return put('zerikah-outside', 'Pour the blood here', 'yesod'); if (['throwBlood', 'dab'].includes(s.show) && w.ramp) return put('zerikah-ramp', 'Pour the blood here', 'yesod');
       if (wall && s.show === 'dab') return onto('zerikah-below'); if (wall && w.corner === 'se' && yesod.includes(this.o.building())) return onto('zerikah-southeast'); if (wall && w.corner === 'sw' && /northeast/.test(s.title)) return { row: 'zerikah-order', verb: 'Throw the blood here', step: s, swap: true }; if (wall) return null;
       return put('holachah-spill', 'Pour the blood out here', 'yesod', { gather: true });
     }

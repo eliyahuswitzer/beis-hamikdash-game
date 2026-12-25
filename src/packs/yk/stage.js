@@ -2,7 +2,9 @@
 import { T, V, std, metal, lathe, mesh, ease } from '../days/kit.js';
 import { beast } from './beasts.js';
 import { reachTo } from '../../engine/actors.js';
-import { WAY, MID, BULL, KALPI, STANDS, SHEET, READ, along, booth, post } from './place.js';
+import { MID, BULL, KALPI, STANDS, SHEET, READ } from './place.js';
+import { Way, W, X, D, WAY, POSTS, boothAt, land } from './way.js';
+import { mood } from './goat.js';
 const PI = Math.PI;
 export const S = {}; // what the scenes need from the stage that stands now
 export const bowl = (color = '#dfe3ea') => { const g = lathe([[0, 0], [.06, .02], [.24, .14], [.33, .3], [.36, .31], [.3, .29], [.2, .16], [0, .05]], metal(color)); g.add(mesh(new T.CircleGeometry(.28, 20).rotateX(-PI / 2), std('#8e1410', { roughness: .08 }), 0, .24, 0)); return g; };
@@ -43,7 +45,7 @@ export function yard(w, c, o = {}) {
     send() { const h = w.helper('ish'), A = S.azazel; if (c.jump) { gone(A); h?.hide(); return; } A.speed = 6; A.path = [[-13, 63, null], [-8, 66, null], [0, 67.5, null], [12, 67.5, null], [40, 67.5, null], [120, 67.5, null]]; h?.go([[-10, 64], [2, 67.5], [14, 67.5], [42, 67.5], [122, 67.5]], 6.2); c.after(24, () => { gone(A); h?.hide(); }); },
     party() { party(w, c); },
     // ---- the player leads the goat
-    follow() { S.led = true; w.door(215, MID)?.open(1); if (S.kg) S.kg.lean = false; }, edge() { S.edge = true; }, sent() { S.led = S.edge = S.held = false; hush(() => gone(S.azazel)); }, night() { hush(() => { w.hour = 13; run.home?.(); }); },
+    follow() { S.led = true; w.door(215, MID)?.open(1); if (S.kg) S.kg.lean = false; }, edge() { S.edge = true; }, sent() { S.led = S.edge = S.held = false; hush(() => gone(S.azazel)); }, night() { hush(() => { w.hour = o.road ? 11.6 : 13; S.eve = o.road; run.home?.(); }); },
     // ---- the Kohen Gadol, for the one who watches him
     kgLots() { const f = S.kg; if (!f) return; f.lean = false; f.put(-30, 50, 0, EK); f.go([[KALPI.x - 2, KALPI.z, EK, 0]], 9).then(() => { f.box = true; }); }, kgIn() { const f = S.kg; f.box = f.up = false; f.act('reach', .8).go([[-26, 54, EK], [-52, 47, EK], [-60, 58, null], [-74, MID, null], [-90, MID, UL], [-110, MID, UL, PI]], c.jump ? 9 : 14); }, kgOut() { const f = S.kg; f.act(null).put(-92, MID, 0, UL); if (!c.jump) f.go([[-77.4, MID, UL, 0]], 5); else f.put(-77.4, MID, 0, UL); },
     kgGoat() { const f = S.kg; f.lean = true; f.put(-17, 56.5, PI, EK); run.lots(); run.wool(); }, kgRead() { const f = S.kg; f.lean = false; f.put(READ.x, READ.z, 0, EN); f.hold(sefer(), 1, 2.35).act('reach', .8); gone(S.azazel); }, kgHome() { const f = S.kg; f.hold(null).act(null); S.star = f; party(w, c); f.go([[86, MID, EN], [120, MID, EN]], 1.6); } };
@@ -51,9 +53,9 @@ export function yard(w, c, o = {}) {
   if (o.road) way(w, c, run, r);
   return { run, people, kohanim, tick(dt, t) {
     { const h = o.watch && w.helper('friend'); if (h) { lay += ((S.low || 0) - lay) * Math.min(1, dt * 3.2); const d = lay * lay * (3 - 2 * lay), u = h.g.userData.tilt; if (lay > .01 || h.lay) { h.pose(lay > .3 ? 'bow' : null); h.face(S.low ? 180 : 90); u.rotation.z = -1.5 * d; u.position.set(-1.1 * d, .32 * d, 0); h.lay = lay > .01; } } }
-    if (S.wave != null) S.wave += dt; S.road?.(dt, t); if (S.edge && S.led && w.me.z > WAY.z1 + 8) { S.led = false; const q = along(1, 588.8); S.azazel.speed = 18; S.azazel.path = [[w.me.x + 3, w.me.z + 2, 0], [q.x, q.z, 0, PI / 2]]; } if (S.led && S.azazel.g.visible) { const b = S.azazel, p = b.g.position, d = Math.hypot(w.me.x - p.x, w.me.z - p.z); b.speed = Math.max(4, (d - 2) * 3); b.path = d > 3 * s ? [[w.me.x, w.me.z]] : []; if (d > 30) b.put(w.me.x + 1.5, w.me.y, w.me.z + 1.5); }
+    if (S.wave != null) S.wave += dt; S.road?.(dt, t); if (S.edge && S.led && w.me.x > X(W.end) - 18) { S.led = false; const x = X(W.end) + 2.8; S.azazel.speed = 18; S.azazel.path = [[w.me.x + 3, w.me.z + 2], [x, MID, null, PI]]; } if (S.led && S.azazel.g.visible) mood(w, S, dt, t);
     for (const b of beasts) b.tick(dt, t, (x, z, y) => w.phys.floor(x, z, y)); gild(true); const q = S.sheet; q.k += (q.up - q.k) * Math.min(1, dt * 3.4); cloth.scale.y = Math.max(.03, q.k); cloth.visible = q.k > .04; const p = cloth.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 2.6 + t * 1.6) * .07); p.needsUpdate = true;
-  }, end() { wall.y0 = wall.y1 = bar.y0 = bar.y1 = -99; gild(false); } };
+  }, end() { S.way?.end(); wall.y0 = wall.y1 = bar.y0 = bar.y1 = -99; gild(false); } };
 }
 // The people who walk him home, singing. They go along with the player.
 export function party(w, c) {
@@ -61,22 +63,27 @@ export function party(w, c) {
 }
 export { ease };
 
-// ---- the way to the desert: the men on the posts, the people at the gate, a man in every booth, and those who walk along from one booth to the next
+// ---- the way to the desert: the men on the posts, the people at the gate, two men in every booth, and those who walk along from one booth to the next
 function way(w, c, run, r) {
-  const V0 = WAY.h, flag = () => { const q = mesh(new T.PlaneGeometry(1.1, .7, 6, 3), std('#ffffff', { side: T.DoubleSide }), .55, 0, 0), g = new T.Group(); g.add(q); return g; }, N = WAY.posts.length;
-  S.posts = WAY.posts.map(([leg, u], i) => { const q = along(leg, u, post(leg, u)), f = c.add('man', 30 + i, q.x, q.z, leg ? PI : -PI / 2, 4), h = flag(); c.group.add(h); f.each = () => { const on = S.wave != null && S.wave > (N - 1 - i) * .55, a = on ? Math.sin(c.t * 7 + i) * .9 : 0, p = f.at(on ? .3 : .5, on ? 4.4 : 1.9, a); f.reach('R', p, on ? 1 : .5); h.position.copy(p); h.rotation.set(0, a, on ? .2 : -1.4); }; return f; });
+  const V0 = W.side, flag = () => { const q = mesh(new T.PlaneGeometry(1.1, .7, 6, 3), std('#ffffff', { side: T.DoubleSide }), .55, 0, 0), g = new T.Group(); g.add(q); return g; }, N = POSTS.length, scenery = S.way = new Way(w, c.group), at = (x, v) => [x, MID + v];
+  S.posts = POSTS.map((d, i) => { const x = X(d), f = c.add('man', 30 + i, x, MID - 14, PI, land(x, MID - 14) + 4.3), h = flag(); c.group.add(h); f.each = () => { const on = S.wave != null && S.wave > (N - 1 - i) * .4, a = on ? Math.sin(c.t * 7 + i) * .9 : 0, p = f.at(on ? .3 : .5, on ? 4.4 : 1.9, a); f.reach('R', p, on ? 1 : .5); h.position.copy(p); h.rotation.set(0, a, on ? .2 : -1.4); }; return f; });
   for (let i = 0; i < 12; i++) { const f = c.add('man', 20 + i, 222 + (i >> 1) * 2.9 + r(i), MID + (i % 2 ? 1 : -1) * (10.4 + r(i + 2) * 3.4), i % 2 ? PI / 2 : -PI / 2, 0); f.bob = i % 3 ? 5 : 0; f.act('reach', .9); }
   for (let i = 0; i < 32; i++) { const s = i % 2 ? 1 : -1, f = c.add('man', 60 + i, 24 + (i >> 1) * 7 + r(i) * 4, MID + s * (13 + r(i + 5) * 12), s * PI / 2, w.plan.levels.EN); f.bob = i % 4 ? 0 : 5; if (i % 3) f.act('reach', .8); } // the people in Ezras Nashim, who look up at him
-  const leaf = std('#5e7a3a', { roughness: 1 }), loaf = std('#d9a55a'), cone = new T.ConeGeometry(.3, 2.6, 5);
-  WAY.booths.forEach(([leg], b) => { const q = booth(b, 0, V0), g = c.thing(new T.Group(), q.x, 0, q.z, leg ? -PI / 2 : 0), m = new T.InstancedMesh(cone, leaf, 40), d = new T.Object3D(); for (let i = 0; i < 40; i++) { const k = i + b * 40; d.position.set(-5 + r(k) * 10, 6.1 + r(k + 50) * .3, 2.4 + r(k + 90) * 7.2); d.rotation.set(r(k + 7) * 6, r(k + 8) * 6, 1.4); d.updateMatrix(); m.setMatrixAt(i, d.matrix); } m.castShadow = true; g.add(m); for (const x of [-1, 0, 1]) g.add(mesh(new T.SphereGeometry(.3, 12, 8), loaf, x, 1.7, 7.7)); const j = kiton(); j.position.set(1.8, 1.55, 7.7); g.add(j); });
   // Two men sit in each booth over Yom Kippur. One is a helper of the mission where he has something to say, and the others are here.
-  const pairs = WAY.booths.map(([leg], b) => [0, 1].map(k => { const q = booth(b, k ? 3 : -3, V0 + 4); return Object.assign(c.add('man', 40 + b * 2 + k, q.x, q.z, leg ? 0 : PI / 2, 0), { b, home: q }); })), first = Array.from({ length: 6 }, (_, i) => { const f = c.add('man', 8 + i, 258 + r(i) * 3, MID + (i - 2.5) * 1.3, 0, 0); f.bob = 0; return f; });
-  let walking = []; const turn = l => { for (const f of walking) if (!l.includes(f)) { const h = f.home || { x: 262, z: MID + 4 }; f.path = []; f.go([[h.x, h.z, 0]], 5); f.act(null); } walking = l; };
-  Object.assign(run, { stay() { for (const f of walking) { f.path = []; f.turn = -PI / 2; f.put(f.g.position.x, f.g.position.z, -PI / 2, 0); } walking = []; if (!c.jump) w.sound.fx('swish'); else pairs[9].forEach((f, k) => { const q = along(1, 482, k ? 2 : -2); f.put(q.x, q.z, -PI / 2, 0); }); }, walkers(i) { turn(i === 'first' ? first : i === 'none' ? [] : pairs[+i]); if (c.jump) walking.forEach((f, k) => f.put(w.me.x - 2, w.me.z + k, 0, 0)); }, tired() { S.tired = true; }, lift() { S.held = true; S.led = S.tired = false; }, down() { S.held = false; S.led = true; const g = S.azazel; g.g.rotation.x = 0; g.put(w.me.x + 1.4, 0, w.me.z + 1.6); } });
-  const was = run.night; run.night = () => { was(); turn([]); }; run.home = () => pairs[9].forEach(f => f.put(f.home.x, f.home.z, 0, 0));
+  const pairs = Array.from({ length: W.booths }, (_, b) => [0, 1].map(k => { const [x, z] = at(boothAt(b) + (k ? 2.6 : -2.6), V0 + 5); return Object.assign(c.add('man', 40 + b * 2 + k, x, z, PI / 2), { b, home: { x, z } }); })), first = Array.from({ length: 6 }, (_, i) => c.add('man', 8 + i, 268 + r(i) * 3, MID + (i - 2.5) * 1.3, 0));
+  let walking = []; const turn = l => { for (const f of walking) if (!l.includes(f)) { const h = f.home || { x: 262, z: MID + 4 }; f.path = []; f.go([[h.x, h.z]], 6); f.act(null); f.back = h; } walking = l; for (const f of l) f.back = null; };
+  Object.assign(run, { stay() { for (const f of walking) { f.path = []; f.turn = 0; } const l = walking; walking = []; if (c.jump) pairs[9].forEach((f, k) => { const [x, z] = at(X(W.alone) - 3, k ? 2 : -2); f.put(x, z, 0); }); else l.forEach(f => { f.turn = 0; }); }, walkers(i) { turn(i === 'first' ? first : i === 'none' ? [] : pairs[+i]); if (c.jump) walking.forEach((f, k) => f.put(w.me.x - 2, w.me.z + k, 0)); }, tired() { S.tired = true; }, lift() { S.held = true; S.led = S.tired = false; }, down() { S.held = false; S.led = true; const g = S.azazel; g.g.rotation.x = 0; g.put(w.me.x + 1.4, w.me.y, w.me.z + 1.6); } });
+  const was = run.night; run.night = () => { was(); turn([]); }; run.home = () => pairs[9].forEach(f => f.put(f.home.x, f.home.z, PI / 2));
+  const wool = mesh(new T.TorusGeometry(1.15, .07, 6, 20).rotateX(PI / 2), std('#c4142a', { roughness: 1 }), scenery.rock[0], scenery.rock[1] + 1.7, scenery.rock[2]); wool.scale.set(1.3, 1, 1.15); wool.visible = false; c.group.add(wool); S.woolOnRock = wool; { const old = run.sent; run.sent = () => { wool.visible = true; old(); }; }
+  const cord = mesh(new T.CylinderGeometry(.035, .035, 1, 5).translate(0, .5, 0), std('#b9975c', { roughness: 1 })); cord.visible = false; c.group.add(cord); // the rope, from his hand to its neck
+  const leash = () => { const b = S.azazel; cord.visible = !!S.led && b.g.visible; if (!cord.visible) return; const hand = w.body.userData.bones?.hR, from = hand ? hand.getWorldPosition(V()) : w.body.localToWorld(V(.35, 1.75, .62)), to = b.bones[1].getWorldPosition(V()), l = from.distanceTo(to); cord.position.copy(from); cord.scale.y = l; cord.quaternion.setFromUnitVectors(V(0, 1, 0), to.sub(from).normalize()); };
+  const zone = w.plan.zones.find(z => z.way);
   S.road = (dt, t) => {
-    if (S.tired && S.led && w.me.z > 176) { const q = along(1, 192.4); S.led = false; S.azazel.speed = 9; S.azazel.path = [[q.x, q.z, 0, 0]]; } // it stands still, and waits to be carried
-    walking.forEach((f, i) => { const m = w.me, back = 3.4 + (i >> 1) * 2.4, s = i % 2 ? 1.7 : -1.7, x = m.x + Math.sin(m.face) * back + Math.cos(m.face) * s, z = m.z + Math.cos(m.face) * back - Math.sin(m.face) * s, d = Math.hypot(x - f.g.position.x, z - f.g.position.z); f.path = d > 2 ? [[x, z, 0]] : []; f.speed = Math.max(3, d * 2.2); if (d > 45) f.put(x, z, 0, 0); if (d <= 2) f.turn = Math.atan2(m.z - f.g.position.z, -(m.x - f.g.position.x)) + PI; });
+    scenery.tick(); leash(); const d = Math.max(0, Math.min(W.end, D(w.me.x))); zone.name = d ? `${Math.floor(d * 2 + .1) / 2}/12 mil` : WAY; // the sign at the top tells how far he has come
+    if (S.eve && w.me.x < boothAt(9) + 12) { S.eve = false; w.hour = 12.25; } // it grows dark when he is back under the branches
+    if (S.tired && S.led && w.me.x > X(W.lift) - 14) { S.led = false; S.azazel.speed = 20; S.azazel.path = [[X(W.lift) + 2.4, MID, null, PI / 2]]; } // it stands still, and waits to be carried
+    walking.forEach((f, i) => { const m = w.me, back = .6 + (i >> 1) * 2.3, s = i % 2 ? 4.4 + (i >> 1) * .5 : -3 - (i >> 1) * .5, x = m.x + Math.sin(m.face) * back + Math.cos(m.face) * s, z = m.z + Math.cos(m.face) * back - Math.sin(m.face) * s, d = Math.hypot(x - f.g.position.x, z - f.g.position.z); if (m.x < W.x0 + 4) return; f.path = d > 2 ? [[x, z]] : []; f.speed = Math.max(3, d * 2.2); if (d > 45) f.put(x, z, 0); if (d <= 2) f.turn = Math.atan2(m.z - f.g.position.z, -(m.x - f.g.position.x)) + PI; });
+    for (const f of c.all) if (f.back && !walking.includes(f) && Math.abs(f.g.position.x - w.me.x) > 260) { f.put(f.back.x, f.back.z, PI / 2); f.back = null; }
     if (S.held) { const g = S.azazel, b = w.body, q = b.localToWorld(V(-.22, 2.05, 0)); g.path = []; g.g.position.copy(q); g.turn = g.g.rotation.y = b.rotation.y + PI / 2; g.held = 1; const h = [b.localToWorld(V(.45, 2.55, .5)), b.localToWorld(V(.45, 2.55, -.5))]; reachTo(b, 'R', h[0], .95); reachTo(b, 'L', h[1], .95); }
   };
 }

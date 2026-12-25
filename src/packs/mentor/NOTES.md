@@ -9,6 +9,7 @@
 - In three seeds of five the owner cries. The pose is called `weep`, and `upset` is the one after bad news. Without those poses he stands still.
 - The mentor never tells during the avodah that a thought was wrong. It comes out when the blood is on the Mizbeach.
 - After a korban was lost nobody jokes about it.
+- His last word comes in full the first time and after the last of several jobs. In between, with the Next button, he says something short and different each time.
 - `cause()` in `owner.js` tells the ways apart, for a thing in the wrong place (`code: 'place'`) by the title and the step. Outside the Azarah the game warned first, so the owner hears that the Kohen knew. When only the wine, the flour or a piece went out, the korban counts, so the owner isn't told and only the mentor speaks.
 - A step's thought counts as "nothing in mind" when the mission's `picks` has `none: true` for it.
 

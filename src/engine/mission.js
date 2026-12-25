@@ -39,7 +39,7 @@ export class Mission {
     this.fine(r.points, r.title, r.src); this.busy = true; this.ui.outcome(r, () => { this.busy = false; if (r.stop) this.go(this.def.steps.length); else then(); });
   }
   // The step is over, but it was not done where it belongs, so it gives nothing.
-  forgo() { const s = this.step; this.results.push({ id: s.id, got: 0, of: s.points }); this.fx.emit?.('step', { step: s, got: 0, of: s.points }); if (s.effect) this.fx.run(s.effect); this.go(this.i + 1); }
+  forgo() { const s = this.step; this.results.push({ id: s.id, got: 0, of: s.points, lost: true }); this.fx.emit?.('step', { step: s, got: 0, of: s.points }); if (s.effect) this.fx.run(s.effect); this.go(this.i + 1); }
   swap() { this.flags.add('swap'); const r = PLACES['zerikah-order']; this.fine(r.points, 'Began at the southwest corner', r.src); this.act(this.step); }
   // The step where it went wrong, or -1 when nothing ended or spoiled the korban.
   mistake() { if (this.wrongAt != null) return this.wrongAt; const p = this.outcome?.points < 0 && this.picks.find(q => q.id); return p ? this.def.steps.findIndex(s => s.id === p.step) : -1; }
@@ -84,7 +84,7 @@ export class Mission {
     const pick = c => { if (c.rule) { if (!this.fx.allowed()) { this.missed = true; this.ui.ask('Not like that', 'That would be assur, and it is turned off in your settings. Pick another.', s.choices.filter(o => !o.rule && !o.miss).map(o => ({ text: o.text, go: () => pick(o) }))); return; } }
       if (c.miss) { this.lost = true; return this.ui.ask('Not like that', c.miss, [{ text: 'Do it the right way', go: () => done() }]); }
       if (c.rule) { this.busy = false; this.fx.wrong(c.rule, c.text, () => { this.lost = true; done(true); }); return; } done(); };
-    this.ui.ask(s.ask, s.title + '.', s.choices.map(c => ({ text: c.text, mark: this.fx.easy() && c.mark, go: () => pick(c) })));
+    this.ui.ask(s.ask, /[?!.]$/.test(s.title) ? s.title : s.title + '.', s.choices.map(c => ({ text: c.text, mark: this.fx.easy() && c.mark, go: () => pick(c) })));
   }
   // The thought that counts is the one he had when the avodah was done. A stray thought is the same as nothing in mind.
   mind(s) { const c = this.thought; this.lost = !!c?.id; this.picks.push(c && !c.stray ? { step: s.id, id: c.id, text: c.text } : { step: s.id, id: null, none: true }); }
@@ -126,7 +126,8 @@ export class Mission {
     else if (s.type === 'game') { if (!s.at || near(p, S[s.at])) { this.busy = true; this.fx.game(s.game).then(r => { this.busy = false; if (r.part < (s.pass ?? 0)) this.missed = true; this.finish(r.say, r.part); }); } }
     else if (s.type === 'watch' && s.script) { if (near(p, S[s.at])) this.script(s); }
     else if (s.type === 'watch' && s.show) { if (near(p, S[s.at])) { this.busy = true; if (s.during) this.ui.say(s.during, s.src || s.source); this.fx.perform(s, () => { this.busy = false; this.finish(); }); } }
-    else if (s.type === 'watch') { if (near(p, S[s.at])) { this.wait += dt; if (!this.told) { this.told = true; if (!s.quiet) this.fx.run('rise'); if (s.aim) this.fx.turn?.(s.aim); this.ui.say(s.during, s.src || s.source); } } if (this.wait > s.seconds) this.finish(); }
+    else if (s.type === 'watch') { const q = S[s.at]; if (near(p, q) || this.told && near(p, { ...q, r: (q.r || 2) + 1 })) { // once it has begun he may stand a little outside the ring
+      this.wait += dt; if (!this.told) { this.told = true; if (!s.quiet) this.fx.run('rise'); if (s.aim) this.fx.turn?.(s.aim); this.ui.say(s.during, s.src || s.source); } } if (this.wait > s.seconds) this.finish(); }
     else if (s.type === 'backout') { if (moved && p.x < S[s.at].x && Math.sin(yaw) < -.2 && moved.x > 0) this.turned += moved.x; if (near(p, S[s.at])) { if (this.turned > 3) this.missed = true; this.finish(); } }
   }
 }

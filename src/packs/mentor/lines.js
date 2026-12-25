@@ -50,6 +50,12 @@ export const LAST = {
   uncredited: 'The korban is fine, but it was done with the wrong thing in mind, and he still went home without his. Say to yourself whose it is and what it is, each time.',
   told: 'But you told him the truth, and you asked him to forgive you. That part you did right.',
 };
+// He says each of these three in full only once. When job follows job, one of these comes instead, and after the last job the full one again.
+export const SHORT = {
+  whole: ['Nothing missing. On to the next.', 'All of it, just as it should be.', 'Very good. I saw that.', 'Done, and done well.', 'I looked for something to correct. I did not find it.', 'Clean work. Keep going.'],
+  good: ['Done. A little was missing, and the list shows where.', 'Good. There is still something to win here.', 'Not all of it, but most of it. Go on.', 'That is behind you. The next one can be whole.', 'Fine. Look at the list for a moment, and go on.', 'I have seen worse. I have done worse. Go on.'],
+  nothing: ['It counts. Go on.', 'Good. That one is done too.', 'Fine, and it counts. On to the next.'],
+};
 
 // ---- comforting the owner of a chatas or an asham, before the semichah. After it the shechitah has to come right away.
 export const COMFORT = {

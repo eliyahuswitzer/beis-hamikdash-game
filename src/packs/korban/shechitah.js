@@ -13,6 +13,9 @@ const yaw = d => Math.atan2(-d.z, d.x);
 const NECK = [.66, .48, 1.12];
 // Where each one kneels, and where he looks. The one who holds the forelegs, the one at the hind legs, the one with the bowl, and the one with the knife.
 const PLACES = { fore: { p: [-.42, -.78], d: [.3, 1] }, hind: { p: [-1.75, .5], d: [1, 0] }, bowl: { p: [1.02, -.55], d: [-.15, 1] }, knife: { p: [.78, 2.28], d: [0, -1] } };
+// Cattle are larger. They lie further back, so that the throat is in the same place, and those who hold the legs kneel further away.
+const OX = { bull: 1, cow: .9 }, OXEN = { fore: { p: [-.75, -1.5], d: [.25, 1] }, hind: { p: [-2.9, -.2], d: [1, 0] } }, room = (r, s = C.ox) => s && OXEN[r] || PLACES[r];
+const shift = () => C.ox ? V().addScaledVector(C.l.r, (.66 - 1.45 * C.ox) * C.s).addScaledVector(C.l.f, (1.12 - 1.9 * C.ox) * C.s).add(V(0, (.6 * C.ox - .36) * C.s, 0)) : V();
 const front = { p: [.62, -.42], d: [0, 1] }; // a kohen who does it alone, and catches the blood right after it, works from the side of its throat
 const alone = () => C.who === 'player' && !C.tamid, mine = () => alone() ? front : PLACES.knife;
 
@@ -36,9 +39,9 @@ function hold(k, solo, put, fwd, right) {
 }
 // From standing to lying on its side, held by the kohanim: `d` is how far down it is, and `q` how still.
 const qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
-function pose(g, d, q, k) { const l = C.l; if (!C.from) C.from = { p: g.position.clone(), q: g.quaternion.clone() }; qa.copy(C.from.q); qb.copy(l.q); g.quaternion.copy(qa).slerp(qb, d); g.position.lerpVectors(C.from.p, l.o, d); g.position.y += .3 * C.s * sin(d * PI) * (1 - d * .4); lay(g, d, q, k); }
+function pose(g, d, q, k) { const l = C.l; if (!C.from) C.from = { p: g.position.clone(), q: g.quaternion.clone() }; qa.copy(C.from.q); qb.copy(l.q); g.quaternion.copy(qa).slerp(qb, d); g.position.lerpVectors(C.from.p, l.o.clone().add(shift()), d); g.position.y += .3 * C.s * sin(d * PI) * (1 - d * .4); lay(g, d, q, k); }
 
-function crew(w, l) { const s = w.scale, n = w.def.id.length * 7 + (w.def.seed || 0) % 50, list = {}; C = { s, l, list, tamid: l.tamid, who: 'player', up: {}, k: 0 };
+function crew(w, l) { const s = w.scale, n = w.def.id.length * 7 + (w.def.seed || 0) % 50, list = {}; C = { s, l, list, ox: OX[w.def.beast] || 0, tamid: l.tamid, who: 'player', up: {}, k: 0 };
   const own = !w.body.userData.kit, step = w.def.steps.find(q => q.show === 'shechitah'); C.who = own ? 'player' : 'crew'; C.catching = !step;
   const roles = C.catching ? ['fore', 'hind'] : C.who === 'crew' ? ['fore', 'hind', 'bowl', 'knife'] : C.tamid ? ['fore', 'hind', 'bowl'] : ['fore', 'hind'];
   roles.forEach((r, i) => { const g = person('kohen', 40 + n + i * 13, s); w.scene.add(g); list[r] = g; stand(r, 0); });
@@ -46,7 +49,7 @@ function crew(w, l) { const s = w.scale, n = w.def.id.length * 7 + (w.def.seed |
 }
 export function blade() { const g = new THREE.Group(), steel = new THREE.MeshStandardMaterial({ color: '#d5d9de', metalness: 1, roughness: .25 }), b = new THREE.Mesh(new THREE.BoxGeometry(.4, .075, .012), steel), grip = new THREE.Mesh(new THREE.CylinderGeometry(.026, .03, .24, 10).rotateZ(PI / 2), new THREE.MeshStandardMaterial({ color: '#5b3a22' })); b.position.x = .1; grip.position.x = -.2; g.add(b, grip); return g; }
 // `t` is how near he is: he waits a step away, and comes in to kneel.
-function stand(r, t) { const o = PLACES[r], g = C.list[r], d = dir(...o.d), p = at(o.p[0], 0, o.p[1]).addScaledVector(d, -1.1 * C.s * (1 - t)); g.position.set(p.x, W.phys.floor(p.x, p.z, C.l.y + 1) ?? C.l.y, p.z); g.rotation.y = yaw(d); }
+function stand(r, t) { const o = room(r), g = C.list[r], d = dir(...o.d), p = at(o.p[0], 0, o.p[1]).addScaledVector(d, -1.1 * C.s * (1 - t)); g.position.set(p.x, W.phys.floor(p.x, p.z, C.l.y + 1) ?? C.l.y, p.z); g.rotation.y = yaw(d); }
 const bone = (g, n, y = 0) => g.userData.bones[n].localToWorld(V(0, y, 0));
 function drop() { if (!C) return; for (const g of Object.values(C.list)) { W.scene.remove(g); g.traverse(o => o.skeleton?.dispose()); } W.scene.remove(C.knife); if (C.bowl) W.scene.remove(C.bowl); C = null; }
 
@@ -54,7 +57,7 @@ const system = { id: 'shechitah',
   start(w) { W = w; w.on('home', drop); w.on('build', drop); w.on('begin', drop); w.on('lying', drop); },
   tick(dt, w) { W = w; const d = w.def, m = w.mission, steps = d?.steps, S = steps?.findIndex(s => s.show === 'shechitah') ?? -1, F = steps?.findIndex(s => s.show === 'fill') ?? -1; if (!m || S < 0 && !(d.sheep === 'lying' && F >= 0)) return drop();
     if (C?.def !== d) { drop(); const l = w.lying?.(); if (!l) return; crew(w, l); C.def = d; }
-    const busy = w.acts.name === 'shechitah', i = m.i, end = max(S, F), past = i > S || S < 0, far = Math.hypot(w.me.x - C.l.o.x, w.me.z - C.l.o.z), work = !past && !busy ? 0 : i > end ? 0 : 1; C.t = (C.t || 0) + dt; if (!busy) { C.from = null; C.k = past ? 1 : 0; }
+    const busy = w.acts.name === 'shechitah', i = m.i; if (C.ox && !busy && w.beastAt === 'lying') w.beast.position.copy(C.l.o).add(shift()); const end = max(S, F), past = i > S || S < 0, far = Math.hypot(w.me.x - C.l.o.x, w.me.z - C.l.o.z), work = !past && !busy ? 0 : i > end ? 0 : 1; C.t = (C.t || 0) + dt; if (!busy) { C.from = null; C.k = past ? 1 : 0; }
     if (past && i > end && far > 16) C.gone = 1; if (!past || i <= end) C.gone = 0; const k = busy ? C.k : past && i <= end ? .88 : 0; C.down = busy ? part(k, .01, .09) : (C.down || 0) + (work - (C.down || 0)) * min(1, dt * 3); if (past && !busy && C.down === undefined) C.down = 1;
     for (const r in C.list) { const g = C.list[r], u = g.userData; g.visible = !C.gone; if (!g.visible) continue; stand(r, C.down); u.near(Math.hypot(w.me.x - g.position.x, w.me.z - g.position.z)); if (busy) u.near(0); const step = C.down > .02 && C.down < .98 && !past ? .5 : 0; u.walk += dt * 5 * step; move(g, step, C.t + i, C.down > .3 ? 'wash' : null, part(C.down, .3, 1)); hands(r, g, w, k, busy); }
     if (!busy) C.knife.visible = false; } };

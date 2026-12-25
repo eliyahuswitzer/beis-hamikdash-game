@@ -36,14 +36,14 @@ export const morning = {
       ] };
   },
 };
-const TABLE = (p, id, x, z) => { const y = p.levels.EY; p.box('marble', x - 1.1, x + .1, y + 1.45, y + 1.7, z - 1.2, z + 1.2, { solid: 1 }); for (const d of [-.9, .9]) p.box('marble', x - .8, x - .2, y, y + 1.45, z + d - .15, z + d + .15); p.spots['gadol-' + id] = { x: x - 2.6, z, r: 1.8, y }; p.aims['gadol-' + id] = { x: x - .5, y: y + 1.7, z }; };
+// The tables, the oven and the pan are in the chamber of the makers of the chavitin, in src/packs/rooms/bakers.js, with the spots gadol-flour, gadol-water, gadol-oven and gadol-pan.
 export const chavitin = {
   id: 'gadol-chavitin', building: 'sheini', role: 'gadol', day: 'chol', name: 'Make your chavitin', what: 'Twelve chalos, scalded, baked and fried, and cut in two by eye',
   make(seed = 1) {
     return { id: 'gadol-chavitin', seed, title: 'Make the chavitin', finished: 'The chavitin are ready', again: 'Make them again', start: 'gadol-kitchen', hour: 1, wear: 'gold', inside: true, sheep: 'away', crowd: .5, introSrc: [maaseh(13, 2), temidin(3, 18)],
       intro: 'Every day you bring chavitin of your own: an issaron of fine flour, half in the morning and half in the evening. The makers of the chavitin work in a chamber by Nikanor. Today you do it yourself, and they are standing very close behind you.',
-      place(p, w) { common(p); ['flour', 'water', 'oven', 'pan'].forEach((id, i) => TABLE(p, id, -.7, MID + 20 + i * 4.4)); p.spots['gadol-kitchen'] = { x: -6, z: MID + 13, yaw: Math.PI }; state.easy = w?.easy ?? true; },
-      helpers: [{ id: 'baker', kind: 'kohen', at: 'gadol-kitchen', face: 270, name: 'The maker of the chavitin' }],
+      place(p, w) { common(p); p.spots['gadol-kitchen'] = { x: -6, z: MID + 13, yaw: Math.PI }; state.easy = w?.easy ?? true; },
+      helpers: [{ id: 'baker', kind: 'kohen', at: 'chavitin-maker', face: 180, name: 'The maker of the chavitin' }],
       steps: [
         at('mix', 'gadol-flour', 'Mix the full issaron of flour with oil', 'Mix them', 'gadol-mix', 'gadol-flour', { ask: 'How much flour do you bring this morning?', hold: 0, perform: 5, choices: [{ text: 'A full issaron now, for both the morning and the evening', id: null }, { text: 'Half an issaron now, and the other half this afternoon', mark: ['Half an issaron now'], miss: 'It is offered in halves, but it does not become holy in halves. He brings a full issaron, and divides it with the half-issaron measure of the Mikdash.' }], points: 15, src: [maaseh(13, 2)], done: 'Three lugin of oil go with it, a revi’is for each chalah. “More wrist,” says the maker of the chavitin.' }),
         at('scald', 'gadol-water', 'Scald the dough in boiling water', 'Scald it', 'gadol-scald', 'gadol-water', { src: [maaseh(13, 2)], done: 'Careful. Even a Kohen Gadol has only two hands.' }),

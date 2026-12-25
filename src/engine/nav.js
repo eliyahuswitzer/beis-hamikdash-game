@@ -2,7 +2,8 @@
 const C = 2, GAP = .9;
 export class Nav {
   constructor(phys, plan, barred) {
-    this.phys = phys; const w = plan.walk; this.x0 = Math.min(...w.map(q => q.x0)); this.z0 = Math.min(...w.map(q => q.z0)); this.nx = Math.ceil((Math.max(...w.map(q => q.x1)) - this.x0) / C); this.nz = Math.ceil((Math.max(...w.map(q => q.z1)) - this.z0) / C);
+    this.phys = phys; const w = plan.walk.filter(q => !q.at); // over open land he goes straight
+    this.x0 = Math.min(...w.map(q => q.x0)); this.z0 = Math.min(...w.map(q => q.z0)); this.nx = Math.ceil((Math.max(...w.map(q => q.x1)) - this.x0) / C); this.nz = Math.ceil((Math.max(...w.map(q => q.z1)) - this.z0) / C);
     const n = this.nx * this.nz, h = this.h = new Float32Array(n).fill(-1e9), bad = this.bad = new Uint8Array(n), span = (a, b, o, m) => [Math.max(0, Math.ceil((a - o) / C - .5)), Math.min(m - 1, Math.floor((b - o) / C - .5))];
     const each = (q, r, fn) => { const [a, b] = span(q.x0 - r, q.x1 + r, this.x0, this.nx), [c, d] = span(q.z0 - r, q.z1 + r, this.z0, this.nz); for (let i = a; i <= b; i++) for (let j = c; j <= d; j++) fn(i * this.nz + j, this.x0 + (i + .5) * C, this.z0 + (j + .5) * C); };
     for (const q of w) each(q, 0, (k, x, z) => { if (q.disc && Math.hypot(x - q.disc.x, z - q.disc.z) > q.disc.r) return; h[k] = Math.max(h[k], phys.top(q, z)); });

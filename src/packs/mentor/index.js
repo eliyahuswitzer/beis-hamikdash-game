@@ -2,10 +2,14 @@ import * as L from './lines.js';
 import { Speed, PER_STEP } from './speed.js';
 import { open, cries, comfort, answerFor, cause, other, give, isOwners } from './owner.js';
 import { Card } from './card.js';
+import { NEXT } from '../../data/missions/avodos.js';
 // The mentor: a word of praise or advice while the player works, points for going straight to the next thing, and a last word at the end.
 // It also holds what goes on with the owner of the korban, in owner.js. It only listens to the game, so any mission gets a mentor by itself.
 const speed = new Speed(), card = new Card(); let on = true, talks = 0, n = 0, nothing = 0, helped = false, wept = false, comforted = false, talking = false, hint = 0, spilt = false, lost = false, pending = null, faced = null; // faced: how the talk with the owner went
 const pick = l => l[n++ % l.length], later = (text, weight = 1) => { if (on && (!pending || weight >= pending.weight)) pending = { text, weight, left: 14 }; };
+// His last word when nothing went wrong: in full the first time and after the last of several jobs, and short in between.
+const heard = new Map(); let chain = false;
+function usual(def, key) { const more = !!(def.next || NEXT[/^avodah-(.+)$/.exec(def.from?.id)?.[1]]), k = heard.get(key) || 0, last = chain && !more; chain = more; if (!k || last) { heard.set(key, k || 1); return L.LAST[key]; } heard.set(key, k + 1); return L.SHORT[key][(k - 1) % L.SHORT[key].length]; }
 // The place in the mission that a thing belongs to, so that going back in time lets it happen again.
 const reset = w => { speed.reset(); card.hide(); pending = null; nothing = 0; n = (w.def?.seed || 0) % 12; helped = wept = comforted = talking = spilt = lost = false; hint = 0; faced = null; };
 export const inMind = (m, s) => { const p = m.picks.findLast(q => q.step === s.id); return p?.none ? 'nothing' : p ? 'something' : null; };
@@ -28,7 +32,7 @@ const system = {
     });
     w.before('finish', async ({ mission: m }) => {
       card.hide(); pending = null; if (m.seen && !cause(m)) return; // whoever only watched is not judged
-      const told = faced ||= await answerFor(w, m); if (w.mission !== m || m.step) { faced = null; return; } const why = cause(m), c = speed.count, off = m.fines.some(f => f.points < 0), last = m.outcome?.stop && !why ? L.LAST[other(m)] : L.LAST[why?.replace('blood_', '')] || (why === 'wrong_name' ? L.LAST.uncredited : why ? L.LAST.thought : off || m.results.some(r => r.got < r.of && !m.picks.some(p => p.none && p.step === r.id)) ? L.LAST.good : m.picks.some(p => p.none) ? L.LAST.nothing : L.LAST.whole);
+      const told = faced ||= await answerFor(w, m); if (w.mission !== m || m.step) { faced = null; return; } const why = cause(m), c = speed.count, off = m.fines.some(f => f.points < 0), last = m.outcome?.stop && !why ? L.LAST[other(m)] : L.LAST[why?.replace('blood_', '')] || (why === 'wrong_name' ? L.LAST.uncredited : why ? L.LAST.thought : usual(m.def, off || m.results.some(r => r.got < r.of && !m.picks.some(p => p.none && p.step === r.id)) ? 'good' : m.picks.some(p => p.none) ? 'nothing' : 'whole'));
       if (m.outcome?.stop && !why && !other(m)) return; // stopped for a reason that he doesn't know
       if (c && !m.outcome?.stop) give(w, c * PER_STEP, c === 1 ? 'Went straight to it, once' : `Went straight to it, ${c} times`);
       const said = told?.honest ? `${last} ${L.LAST.told}` : last; m.closing = [...(!why && !m.outcome?.stop && isOwners(w) && (comforted || !['chatas', 'asham'].includes(m.def.type)) ? [['mentor-by', m.def.owner], ['mentor-end owner', `“${L.THANKS[m.def.type]}”`]] : []), ...(on ? [['mentor-by', `${L.MENTOR.name}, ${L.MENTOR.what}`], ['mentor-end', `“${said}”`]] : [])]; if (on) { talks = 1; w.speak(L.MENTOR.name, said).then(() => { talks = 0; }, () => { talks = 0; }); }

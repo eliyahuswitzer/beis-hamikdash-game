@@ -1,16 +1,18 @@
 // node mentor.mjs tag type plan [phone] [knew] [seed]: a Kohen's korban with the mentor. plan: right, spill, none, or shechitah=time_burn. knew: what the player answers the owner
 // BACK=1 goes back in time from the last page and does it right. LEAVE=1 presses Main menu during the owner's talk.
+// CHAIN=5 with a type such as avodah-deshen plays that job, and goes on with the Next button until five are done.
 // STRAY=shechitah@-20,110 does that step in the wrong place, at x and z. Outside the Azarah it says "Do it anyway".
 // HOUR=shechitah=8.6 makes it late at that step. The day only runs out in the harder mode: PREFS='{"recall":"hide"}'.
 // Prints the mentor's lines, the talks and the last page. With SHOTS=1 it takes pictures of the talks.
 const [tag, type, plan = 'right', ph, knew = 'yes', want] = process.argv.slice(2), { open } = await import('./play.mjs'), phone = ph === 'phone', { b, p } = await open(phone ? 390 : 1280, phone ? 780 : 760, phone), wrong = /=/.test(plan) ? Object.fromEntries(plan.split(',').map(s => s.split('='))) : {}, pics = !!process.env.SHOTS;
 const snap = async n => { if (!pics) return; await p.evaluate(() => { __game.step(.016); for (let i = 0; i < 60; i++) __game.camera(); __game.render(); }); await p.screenshot({ path: `/tmp/${tag}-${n}.jpg`, type: 'jpeg', quality: 80 }); };
-const info = await p.evaluate(async ({ type, w, want }) => {
+let chain = +process.env.CHAIN || 0; const info = await p.evaluate(async ({ type, w, want }) => {
   window.said = []; const S = __game.w, sp = S.speak; S.speak = (who, text, o) => { said.push(`${who}: ${text}`); return sp(who, text, o); }; const m = await import('/src/data/missions/kohen-korban.js');
+  if (type.startsWith('avodah-')) { __game.day.on.play(__game.make(type, 5), true); return type; }
   for (let s = want ? +want : 1; s < 400; s++) { const d = m.kohenKorban(s, type); if (Object.entries(w).every(([k, v]) => d.steps.find(q => q.id === k).choices.some(c => c.id === v))) { __game.day.on.play(d); return [s, d.vow, d.sin, d.steps[1].talk.text]; } }
 }, { type, w: wrong, want });
 console.log(tag, info); await p.click('button:text-is("Begin")'); let done = false, g0 = 0, strayed = false;
-for (let g = 0; g < 110 && !done; g++) {
+for (let g = 0; g < 110 * (chain || 1) && !done; g++) {
   if (process.env.STRAY && !strayed) strayed = await p.evaluate(v => { const [id, at] = v.split('@'), G = __game, m = G.mission(), k = G.ctl.keys, [x, z] = at.split(',').map(Number), sheet = document.getElementById('sheet'); if (m.step?.id !== id || m.busy || !sheet.hidden) return false;
     k.clear(); G.w.put(x, z); for (let i = 0; i < 90; i++) G.step(1 / 60); const what = document.getElementById('act').innerText; k.add('KeyE'); for (let i = 0; i < 500 && sheet.hidden; i++) G.step(1 / 60); k.clear(); console.warn(`stray: ${what} | ${sheet.innerText.slice(0, 90)}`); return true; }, process.env.STRAY);
   if (process.env.HOUR) await p.evaluate(h => { const [id, at] = h.split('='); if (__game.mission().step?.id === id) __game.w.hour = Math.max(__game.w.hour, +at); }, process.env.HOUR);
@@ -27,7 +29,7 @@ for (let g = 0; g < 110 && !done; g++) {
   if (r.card) { console.log('  CARD', r.step, '|', r.card); if (/kind word|bowl can/.test(r.card)) await snap('tears'); continue; }
   if (r.comfort) { console.log('  pressed Comfort him'); continue; }
   if (r.h != null) {
-    if (r.cls.includes('done')) { console.log('END', r.text); await snap('end'); if (process.env.BACK && !g0++) { for (const k in wrong) delete wrong[k]; await p.click('#sheet [data-r]'); await p.waitForTimeout(1100); console.log('  went back to', await p.evaluate(() => [__game.mission().step?.id, __game.mission().score])); continue; } done = true; break; } const isKorban = await p.evaluate(() => !!__game.mission().step?.choices && __game.mission().busy);
+    if (r.cls.includes('done')) { console.log('END', r.text); await snap('end'); if (--chain > 0) { await p.click('#sheet .acts button:text-matches("^Next: ")'); await p.waitForTimeout(100); if (await p.$('button:text-is("Begin")')) await p.click('button:text-is("Begin")'); continue; } if (process.env.BACK && !g0++) { for (const k in wrong) delete wrong[k]; await p.click('#sheet [data-r]'); await p.waitForTimeout(1100); console.log('  went back to', await p.evaluate(() => [__game.mission().step?.id, __game.mission().score])); continue; } done = true; break; } const isKorban = await p.evaluate(() => !!__game.mission().step?.choices && __game.mission().busy);
     let i = 0; if (isKorban && r.step && wrong[r.step] !== undefined) i = await p.evaluate(v => __game.mission().step.choices.findIndex(c => c.id === v), wrong[r.step]); if (/ruins it|what that does/.test(r.text)) i = knew === 'yes' ? 0 : 1; if (/Doing that here is an aveirah/.test(r.text)) i = 1;
     if (!isKorban) { console.log('  SHEET', r.text.slice(0, 700)); if (process.env.LEAVE && /trying to read your face/.test(r.text)) { await p.click('#main'); await p.waitForTimeout(300); await p.evaluate(() => { for (let i = 0; i < 200; i++) __game.step(1 / 60); }); console.log('  left:', await p.evaluate(() => [document.body.dataset.mode, document.body.className, document.getElementById('sheet').className])); done = true; break; } await snap(`sheet${g}`); } if (plan === 'none' && isKorban) await p.evaluate(() => { const s = __game.mission().step; if (s.mind) Object.defineProperty(__game.mission().picks, 'push', { configurable: true, value(q) { return Array.prototype.push.call(this, { ...q, id: null, none: true }); } }); });
     if (r.opts.length) await p.click(`#sheet [data-key="${i + 1}"]`); else await p.click('#sheet .go');

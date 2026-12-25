@@ -9,10 +9,20 @@ const hush = v => document.body.classList.toggle('hush', v);
 const veil = (a, k, from, to) => { const v = k > from && k < to; if (a.veiled !== v) { a.veiled = v; hush(v); } };
 Object.assign(GRIPS, { 'rooms-keys': { R: { p: [0, .13, .03], n: [0, 0, -1], d: [1, -.3, 0], curl: .85 } }, 'rooms-torch': { R: { p: [0, -.25, .04], n: [0, 0, -1], d: [1, .1, 0], curl: .9 } } }); for (const k of ['rooms-dough', 'rooms-loaf']) { GRIPS[k] = { ...GRIPS.dish, L: { ...GRIPS.dish.L, p: [0, .1, -.44] }, R: { ...GRIPS.dish.R, p: [0, .1, .44] } }; CARRY[k] = { at: [.95, 1.95, 0], size: BREAD }; }
 GRIPS['pinchas-set'] = GRIPS['rooms-dough']; Object.assign(CARRY, { 'pinchas-set': { at: [.72, 1.9, 0], size: 1 }, 'rooms-keys': { at: [.5, 1.85, .45], one: 1, size: 1 }, 'rooms-torch': { at: [.75, 2.35, .5], one: 1, size: 1 } });
+// The flame of a torch: one small plane that always turns to the eye.
+const torchFlame = THREE => {
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { t: { value: 0 } },
+    vertexShader: 'varying vec2 u;uniform float t;void main(){u=uv;float s=length(modelMatrix[0].xyz);vec4 c=modelViewMatrix*vec4(0.,0.,0.,1.);vec3 up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),side=normalize(cross(up,vec3(0.,0.,1.)));vec3 p=c.xyz+side*(position.x*.5+sin(t*5.)*.06*uv.y*uv.y)*s+up*(uv.y*.95*s);gl_Position=projectionMatrix*vec4(p,1.);}',
+    fragmentShader: `varying vec2 u;uniform float t;float h(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+void main(){float y=u.y,x=(u.x-.5)*2.+(n(vec2(u.x*3.,y*3.-t*3.4))-.5)*1.1*y;float w=.62*pow(max(0.,1.-y),.75)*(.45+1.5*smoothstep(0.,.25,y));float v=1.-abs(x)/max(.02,w);v*=.8+.5*n(vec2(u.x*5.,y*4.-t*4.5));float a=smoothstep(.0,.45,v);if(a<.02)discard;vec3 c=mix(vec3(1.3,.25,.02),vec3(2.6,1.3,.3),smoothstep(.25,.95,v-.25*y));gl_FragColor=vec4(c,a*.92);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}` }), q = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); q.frustumCulled = false; q.renderOrder = 4; q.onBeforeRender = () => { m.uniforms.t.value = performance.now() / 1000 % 1000; }; return q;
+};
 export const props = {
   'rooms-dough': () => mold(THREE, 'dough'), 'rooms-loaf': () => mold(THREE, 'loaf'),
   'rooms-keys': () => keys(THREE),
-  'rooms-torch'() { const g = new THREE.Group(), add = (geo, m, y) => { const q = new THREE.Mesh(geo, m); q.position.y = y; g.add(q); return q; }; add(new THREE.CylinderGeometry(.045, .032, 1.4, 8), new THREE.MeshStandardMaterial({ color: '#5b3b22', roughness: .9 }), 0).castShadow = true; add(new THREE.CylinderGeometry(.1, .06, .24, 10), new THREE.MeshStandardMaterial({ color: '#2b2019', roughness: 1 }), .74); add(new THREE.ConeGeometry(.12, .5, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.7, .62, .1) }), 1.05); add(new THREE.ConeGeometry(.06, .3, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.5, .5) }), .98); return g; },
+  'rooms-torch'() { const g = new THREE.Group(), add = (geo, m, y) => { const q = new THREE.Mesh(geo, m); q.position.y = y; g.add(q); return q; }; add(new THREE.CylinderGeometry(.045, .032, 1.4, 8), new THREE.MeshStandardMaterial({ color: '#5b3b22', roughness: .9 }), 0).castShadow = true; add(new THREE.CylinderGeometry(.1, .06, .24, 10), new THREE.MeshStandardMaterial({ color: '#2b2019', roughness: 1 }), .74); const f = torchFlame(THREE); f.position.y = .8; g.add(f); return g; },
 };
 const kneel = k => k < .84 ? 'wash' : null, up = (a, c, gap, k) => { const d = Math.max(0, a.S.d - gap * a.s) * ease(k / .2); return { x: a.S.x + a.S.f.x * d, z: a.S.z + a.S.f.z * d }; };
 const near = [[0, [-.7, 3.6, 2.9], [1.2, 1.8, 0], { to: [-.5, 3.3, 2.4] }]];
