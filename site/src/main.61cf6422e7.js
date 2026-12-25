@@ -42,6 +42,7 @@ import { hebrew } from './data/he.js';
 import { save, NEW } from './engine/save.js';
 import { Family } from './profiles/family.js';
 import { Crowd } from './people/crowd.js';
+import { MUSIC } from './people/instruments.js';
 import { makeWorld, startSystems } from './engine/api.js';
 import { store } from './profiles/store.js';
 
@@ -139,7 +140,7 @@ let scripted = null; const stopScript = () => { if (!scripted) return; scripted 
 const fx = { async script(s) { const m = mission, o = scripted = { get off() { return scripted !== o || mission !== m; }, get fast() { return hasty(); }, end() { if (perf && !o.off) perf.t = perf.len; } }; try { await SCRIPTS[s.script](w, s, o); } catch (e) { console.error(`${s.script}:`, e); } if (o.off) return true; scripted = null; }, emit: (n, d) => w.emit(n, d), before: (n, d) => w.hold(n, d), running: m => m === mission && mode === 'play', game: id => playInside(id), run(n) { { const i = n.indexOf(':'), k = i < 0 ? n : n.slice(0, i); if (EFFECTS[k]) return EFFECTS[k](w, i < 0 ? undefined : n.slice(i + 1)); } if (n.startsWith('drop')) setTimeout(dress); if (n === 'chime') sound.chime(); if (n === 'lambAway') { sheepAt = 'away'; placeLamb(); } if (n === 'lambNorth') { sheepAt = 'north'; placeLamb(); } if (n === 'offered' || n === 'slaughtered') { offered = true; sheepAt = 'lying'; placeLamb(); } if (n === 'rise') { fire.goal = 1; carry = ''; }
     if (n === 'bowl' || n === 'noBowl') carry = n === 'bowl' ? 'bowl' : '';
     if (n.startsWith('carry:')) { carry = n.slice(6).replace('none', ''); acts.clearLeft(carry.replace('Full', '')); }
-    if (n === 'song') { carry = ''; sound.song(); } if (n === 'risen') { carry = ''; fire.goal = 1; }
+    if (n === 'song') { carry = ''; sound.song(); MUSIC.sing(true, 40); } if (n === 'risen') { carry = ''; fire.goal = 1; }
     if (n === 'slaughtered' && owner) owner.path = way('ownerBack', 'owner');
     if (n === 'ownerNorth') owner.path = way('ownerNorth', 'lambSide');
     if (n === 'ownerLeans') { const s = plan.spots.lambSide; owner.path = [[s.x, s.z]]; owner.then = () => { owner.g.rotation.y = Math.PI; owner.pose = 'lean'; }; sheepAt = 'north'; placeLamb(); }
