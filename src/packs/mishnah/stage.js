@@ -10,6 +10,8 @@ import { festival, FESTIVAL, booth, BOOTH } from './festival.js';
 import { daily, outside, DAILY } from './daily.js';
 import { measure, measures, MEASURE } from './measure.js';
 import { vision, visions, river, rivers, VISION } from './vision.js';
+import { country, temple, firsts, streets, ups, FIRST, UP } from './bikkurim-film.js';
+import { pascha, paschas, PASCHA } from './pascha.js';
 const PI = Math.PI, EAST = 0, NORTH = PI / 2, SOUTH = -PI / 2, WEST = PI, PACK = 'mishnah';
 // What the kohanim carry up to the Mizbeach. `n` is how many carry it, and the names of the things are those of engine/acts.js.
 export const LINES = {
@@ -99,7 +101,7 @@ export function stage(w, c, own = {}) {
   return { run: { show(id) { want = id; if (!c.jump) open(id); } }, end: clear, tick(dt) { if (w.film?.seeking) return; if (want && want !== have) open(want); if (!k) return; k.t += dt; for (const f of k.ticks) f(k.t, dt); } }; // while the film looks for its place only the last picture is built
 }
 const film = (id, start, pictures, { own, ...o }, at = {}) => ({ id, menu: false, building: 'sheini', role: 'kohen', day: 'chol', name: 'Mishnayos', text: 'For the film', make: () => ({ id, day: PACK, title: 'Mishnayos', start, sheep: 'away', crowd: false, stage: (w, c) => stage(w, c, own), ...o, steps: pictures.map(p => ({ id: p, type: 'watch', quiet: true, points: 0, seconds: 9, title: 'Mishnayos', during: '', at: at[p] || start, effect0: `${PACK}-show:${p}` })) }) });
-export const LOTS = 'mishnah-lots', TOWN = 'mishnah-home', FIRES = 'mishnah-fires', FEST = 'mishnah-festival', BOOTHS = 'mishnah-booth', DAY = 'mishnah-daily', HILLS = 'mishnah-outside', MIDDOS = 'mishnah-measures', VISIONS = 'mishnah-vision', RIVERS = 'mishnah-river';
+export const LOTS = 'mishnah-lots', TOWN = 'mishnah-home', FIRES = 'mishnah-fires', FEST = 'mishnah-festival', BOOTHS = 'mishnah-booth', DAY = 'mishnah-daily', HILLS = 'mishnah-outside', MIDDOS = 'mishnah-measures', VISIONS = 'mishnah-vision', RIVERS = 'mishnah-river', PESACH = 'mishnah-pascha';
 export const missions = [
   film(LOTS, 'kohenStart', ['full', 'race/tie', 'race/win', 'fingers', 'lot/still', 'fall', 'court', 'lot/first', 'lot/second', 'tamid/0-1', 'tamid/0-3', 'tamid/4-12', 'tamid/2-3', 'tamid/4-4', 'tamid/5-6', 'tamid/7-9', 'tamid/10-12', 'tamid/0-12', 'lot/third', 'lot/fourth', 'nine', 'nine/water', 'nine/wood', 'nine/levonah', 'nine/both', 'ram/0-10', 'ram/0-4', 'ram/5-7', 'bull/0-10', 'bull/0-1', 'bull/2-3', 'bull/4-5', 'bull/6-7', 'bull/8-10', 'pans/two', 'pans/today', 'pans/both', 'pans/incense', 'sides/every', 'sides/today', 'goats/two', 'goats/one', 'goats/three', 'goats/graze', 'garments/both', 'garments/four', 'garments/ask'], { place(p) { const { EK, EY, AZ } = p.levels; Object.assign(p.spots, { 'mishnah-yard': { ...YARD, y: EK }, 'mishnah-full': { x: -6, z: 62, y: EY }, 'mishnah-top': { x: -38, z: AZ + 34.6, y: EK + 8 }, 'mishnah-ramp': { x: -38, z: AZ + 60, y: EK } }); } }, { court: 'court' }),
   film(FIRES, 'kohenStart', ['four'], { place(p) { const [a, b] = p.fires; p.fires.push({ x: a.x + (-38 - a.x) * 2 - 1.6, y: b.y, z: b.z }); } }), // on Yom Kippur there is one fire more on the Mizbeach
@@ -110,6 +112,10 @@ export const missions = [
   film(MIDDOS, 'kohenStart', measures, { own: MEASURE, place: measure }),
   { ...film(VISIONS, 'kohenStart', visions, { own: { ...MEASURE, ...VISION }, place: vision }), building: 'shlishi' },
   film(RIVERS, 'mishnah-off', rivers, { own: VISION, place(p) { outside(p); river(p); } }),
+  film(PESACH, 'kohenStart', paschas, { own: PASCHA, place: pascha }),
+  film('mishnah-bikkurim', 'mishnah-off', firsts, { own: FIRST, place: country }),
+  film('mishnah-bikkurim-city', 'bik-start', streets, { own: UP, place: temple }),
+  film('mishnah-bikkurim-up', 'kohenStart', ups, { own: UP, place: temple }),
   film(HILLS, 'mishnah-off', ['goats', 'shul'], { own: DAILY, place: outside }),
 ];
 export const stageEffects = effects(PACK, ['show']), stageSystem = system(PACK);

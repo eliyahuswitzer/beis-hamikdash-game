@@ -5,7 +5,7 @@ import { JUDGE } from './texts.js';
 const NEAR = 34, old = i => ({ age: .66 + i * .37 % .3, belly: i % 3 * 2 }); // the elders are old men
 // The robe of a man who sits is stretched, and his shins would come through it. So a seated man is drawn without them, but with his feet.
 const cut = new Map(), LEGS = [8, 10];
-const seated = geo => {
+export const seated = geo => {
   if (cut.has(geo)) return cut.get(geo); const a = geo.attributes, shin = i => Math.round(a.look.getY(i)) === 0 && a.position.getY(i) > .22 && a.position.getY(i) < .75 && [0, 1, 2, 3].some(j => a.skinWeight.getComponent(i, j) > .5 && LEGS.includes(a.skinIndex.getComponent(i, j)));
   const g = geo.clone(), from = geo.index.array, to = []; g.attributes = a; g.userData = { keep: true }; for (let i = 0; i < from.length; i += 3) if (![0, 1, 2].every(j => shin(from[i + j]))) to.push(from[i], from[i + 1], from[i + 2]); g.setIndex(to); cut.set(geo, g); cut.set(g, g); return g;
 };

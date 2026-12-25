@@ -4,6 +4,7 @@ Stories from Tanach, the Gemara and the Midrash. The player is one of the people
 
 | Story | Source | Building, player |
 | --- | --- | --- |
+| The tefillah of Chana | Shmuel I 1 and 2:11, with Rashi and Radak; Berachos 31a-b | Mishkan (Shilo), Eli |
 | Shmuel hears a call | Shmuel I 3, with Rashi; Zevachim 118a | Mishkan (Shilo), the boy Shmuel |
 | The gates that would not open | Shabbos 30a, with Rashi; Divrei Hayamim II 6:13, 6:42, 7:1; Melachim I 8:3-6 | Bayis Rishon, Shlomo HaMelech |
 | The one jar of oil | Shabbos 21b; Menachos 28b; Rambam, Chanukah 3:2 | Bayis Sheini, a kohen |
@@ -29,11 +30,17 @@ Stories from Tanach, the Gemara and the Midrash. The player is one of the people
 - Everything about the land outside the town of Rabbi Chanina, the size of the stone, and where in Yerushalayim it stood.
 - That the five who came second were malachim is said only at the end, when Rabbi Chanina hears it.
 
+- Chana (Shmuel I 1): that Eli's chair stood beside the gate of the courtyard, on the inside, and where Chana stood. The pasuk says "the doorpost of the Heichal of Hashem", which could also be the door of the Ohel Moed itself.
+- Chana: that Elkana stood by when she brought Shmuel, the time of day, and everybody's look. Eli is the same old man as in the story of Shmuel, in ordinary clothes.
+- Chana's neder is quoted without its opening, because the Name there is one that the game does not write. Penina is left out, and so are the harsher lines of the Gemara.
+- Chana is shown, as the owner of the game decided. The narrator reads her words, because the game has no woman's voice.
+
 ## For a rav (RAV)
+- Whether "nobody may sit in the courtyard" is told rightly here: the Radak brings it for the Kohen Gadol, and the Gemara elsewhere speaks of the kings of the house of David.
 - Whether a player may act as Shmuel and as Shlomo HaMelech, and speak their tefillah as it is quoted.
 - Whether the words of the gates may have a voice.
 - Whether the pillar of fire may be shown.
 
 ## How to add a story
 Write a file like `doves.js`, and add it to `STORIES` in `index.js`. `tell.js` explains the lines and the steps, `view.js` the camera, `cast.js` the people and things. Put the Hebrew of our own words in `src/data/he.js`. Test with `tools/tests/stories.mjs` (computer, `phone`, and `miss` for wrong answers) and `tools/tests/stories-watch.mjs`.
-Ideas: Nikanor's doors (Yoma 38a), the ox and the poor man's greens (Vayikra Rabbah 3:5), Yehoash and the chest (Melachim II 12), the staff of Aharon (Bamidbar 17), the tefillah of Chana seen through the eyes of Eli.
+Ideas: Nikanor's doors (Yoma 38a), the ox and the poor man's greens (Vayikra Rabbah 3:5), Yehoash and the chest (Melachim II 12), the staff of Aharon (Bamidbar 17).

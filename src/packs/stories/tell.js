@@ -15,7 +15,7 @@ export const q = (he, en, ref, o) => ({ he, en, ref, ...o }), says = (who, he, e
 const reading = l => 1.5 + (l.he && mode() !== 'he' ? l.he.length * .035 + l.en.length * .045 : (l.he || l.text).length * .06);
 
 let s = null, last = null, box = null, veil = null, telling = null, next = null;
-export const begin = o => { s = o; return o; }; // {people: {id: {f, name, voice, body}}, ...}
+export const begin = o => { s = o; return o; }; // {people: {id: {f, name, voice, body}}, mine: the player's own voice, ...}
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = T(text); return e; };
 export function setUp() {
   const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('./stories.css', import.meta.url).href; document.head.append(css);
@@ -42,7 +42,7 @@ function look(w, l) {
 }
 const over = () => telling?.seen?.done || new Promise(() => {}); // the player left the scene with "Skip"
 async function line(w, l) {
-  if (telling.seen) look(w, l); show(l); const p = l.who && body(w, l.who), hold = reading(l), who = l.who === 'me' ? 'me' : s?.people?.[l.who]?.voice || 'narrator'; if (p) { talk(p, hold * .8); if (!l.still) gesture(p, l.move || 'talk', { len: Math.min(4, hold) }); }
+  if (telling.seen) look(w, l); show(l); const p = l.who && body(w, l.who), hold = reading(l), who = l.who === 'me' ? s?.mine || 'me' : s?.people?.[l.who]?.voice || 'narrator'; if (p) { talk(p, hold * .8); if (!l.still) gesture(p, l.move || 'talk', { len: Math.min(4, hold) }); }
   await Promise.race([new Promise(ok => { next = ok; }), over(), Promise.all([w.wait(hold), Promise.race([Promise.resolve(w.sound.say({ who, text: l.he || l.text, lang: l.he ? 'he' : 'en' })).catch(() => {}), w.wait(12)])])]); w.sound.hush?.();
 }
 // `step.walk` leaves the player free to walk about while the lines go on. Otherwise the view follows the story.
