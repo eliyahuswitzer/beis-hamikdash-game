@@ -5,3 +5,5 @@ export const klei = r('Klei Hamikdash', 'Mishneh_Torah%2C_Vessels_of_the_Sanctua
 export const issurei = r('Issurei Mizbeach', 'Mishneh_Torah%2C_Things_Forbidden_on_the_Altar'), shekalim = m('Shekalim', 'Shekalim');
 export const tamid = m('Tamid', 'Tamid'), middos = m('Middos', 'Middot');
 export const arachin = ['Arachin 11b', s('Arakhin', '11b')], tehillim = c => [`Tehillim ${c}`, s('Psalms', c)];
+export const yoma = d => [`Yoma ${d}`, s('Yoma', d)], melachim = r('Melachim', 'Mishneh_Torah%2C_Kings_and_Wars'), yomaMishnah = m('Yoma', 'Yoma');
+export const shmuel = (c, h) => [`Shmuel I ${c}:${h}`, s('I_Samuel', `${c}.${h}`)], brachos = d => [`Brachos ${d}`, s('Berakhot', d)];

@@ -140,18 +140,21 @@ export function layout(prefs) {
   p.box(F, UW, UE, UL + 44, top, h0, h1, { over: 1 });
   p.wall('z', HE, UW, b0, b1, UL, top, [{ c: MID, w: 10, h: 20, door: 'open', y: UL }], { mat: F, plain: 1, src: 's3heichal' });
   for (const z of [MID - 8.5, MID + 8.5]) p.column('bronze', W + 1.6, z, UL, 23, 1);                 // pillars by the doorposts (40:49). Their height is borrowed from Yachin and Boaz
-  p.box(F, HW, HE, hc, top, h0, h1, { solid: 1 }); p.box(F, back, HW, UL, top, h0, h1, { solid: 1 });
+  p.box(F, HW, HE, hc, top, h0, h1, { solid: 1 }); p.box(F, back, KW, UL, top, h0, h1, { solid: 1 }); p.box(F, KW, HW, hc, top, h0, h1, { solid: 1 });
   p.box('marble', HW, HE, UL, UL + .04, h0, h1, { walk: 1, src: 's3heichal' }); p.box('ceiling', HW, HE, hc - .4, hc, h0, h1, { over: 1 });
   // Panelled with wood all around (41:16), with a doorway to the Kodesh HaKodashim six high and seven wide (41:3, Rashi) and its two doors (41:23-24)
   for (const [z, Z, w] of [[h0, h0 + .15, h0 + .4], [h1 - .15, h1, h1 - .4]]) { p.box('cedar', HW, HE, UL, hc, z, Z, { src: 's3panel' }); for (let i = 0; i <= 5; i++) p.box('gold', HE - i * 8 - .3, HE - i * 8 + .3, UL, hc, Math.min(z, w), Math.max(Z, w)); for (const y of [0, 20, 38.6]) p.box('gold', HW, HE, UL + y, UL + y + .5, Math.min(z, w), Math.max(Z, w)); }
   p.box('cedar', HE - .15, HE, UL, hc, h0, MID - 5); p.box('cedar', HE - .15, HE, UL, hc, MID + 5, h1); p.box('cedar', HE - .15, HE, UL + 20, hc, MID - 5, MID + 5);
-  p.box('cedar', HW, HW + .15, UL, hc, h0, h1, { src: 's3panel' }); p.box('gold', HW + .15, HW + .4, UL, UL + 6, MID - 3.5, MID + 3.5, { solid: 1, src: 's3kodesh' }); p.box('dark', HW + .4, HW + .45, UL, UL + 6, MID - .06, MID + .06);
+  p.wall('z', HW - 2, HW, h0, h1, UL, hc, [{ c: MID, w: 7, h: 6, door: 'closed', mat: 'gold', say: 'These are the two doors of the Kodesh HaKodashim.', src: 's3kodesh' }], { mat: 'cedar', plain: 1, src: 's3kodesh' });
+  // The Kodesh HaKodashim: 20 by 20 (41:4). The vision names nothing inside it, and nothing is drawn there. Its height inside is a guess
+  p.box('marble', KW, HW - 2, UL, UL + .04, h0, h1, { walk: 1, src: 's3kodesh' }); p.box('ceiling', KW, HW - 2, hc - .4, hc, h0, h1, { over: 1 });
+  for (const [z, Z] of [[h0, h0 + .15], [h1 - .15, h1]]) p.box('cedar', KW, HW - 2, UL, hc, z, Z, { src: 's3panel' }); p.box('cedar', KW, KW + .15, UL, hc, h0, h1, { src: 's3panel' });
   // The table of wood "that is before Hashem" (41:22), and the menorah, each five amos from its wall (Tzuras HaBayis 56-57)
   p.extra('shulchan', HE - 23, UL, h0 + 5); p.guard({ x0: HE - 24, x1: HE - 22, z0: h0 + 4.5, z1: h0 + 5.5, y0: UL, y1: UL + 3 }); p.extra('menorah', HE - 23, UL, h1 - 5); p.guard({ x0: HE - 23.6, x1: HE - 22.4, z0: h1 - 5.6, z1: h1 - 4.4, y0: UL, y1: UL + 4 });
   for (let i = 0; i < 3; i++) p.box('marble', HE - 22, HE - 20.7 + (2 - i) * .55, UL + i * .28, UL + (i + 1) * .28, h1 - 6, h1 - 4, { walk: 1, src: 's3keilim' });
   p.extra('goldaltar', HE - 16.5, UL, MID); p.guard({ x0: HE - 17, x1: HE - 16, z0: MID - .5, z1: MID + .5, y0: UL, y1: UL + 2 });
   p.lamps = Array.from({ length: 7 }, (_, i) => ({ x: HE - 23, y: UL + 3.02, z: h1 - 5 + (i - 3) * .42 }));
-  p.glow = [{ zone: 'heichal', x: HE - 18, y: UL + 11, z: h1 - 8, color: '#ffb866', power: 110, dark: .6 }];
+  p.glow = [{ zone: 'heichal', x: HE - 18, y: UL + 11, z: h1 - 8, color: '#ffb866', power: 110, dark: .6 }, { zone: 'kodesh', x: HW - 12, y: UL + 12, z: MID, color: '#ffd9a0', power: 60, dark: .8 }];
   // Outside: the roof, and three rows of eleven windows for the thirty-three side cells (41:6)
   for (const [a, b, c, d] of [[W - 10, W + .6, -.6, S + .6], [back - .6, W - 10, b0 - .6, b1 + .6]]) { p.box(F, a, b, top, roof - 1, c, d); p.box('gold', a - .3, b + .3, top - .6, top, c - .3, d + .3); }
   for (let j = 0; j < 3; j++) for (let i = 0; i < 11; i++) for (const z of [b0 - .3, b1]) p.box('dark', back + 5 + i * 7.6, back + 7 + i * 7.6, UL + 5 + j * 9, UL + 8 + j * 9, z, z + .3);
@@ -178,6 +181,7 @@ export function layout(prefs) {
   // ---- Rules by place. The first match wins, so inner places come first ----
   const noYisrael = 'Only kohanim, for their avodah, go in here.';
   p.zones.push(
+    { id: 'kodesh', name: 'Kodesh HaKodashim', x0: KW, x1: HW - .9, z0: h0, z1: h1, src: ['s3kodesh', 's3panel'], needs: 'kodesh', say: 'Nobody goes in here, except the Kohen Gadol on Yom Kippur.', saySrc: 's3kodesh' },
     { id: 'heichal', name: 'Heichal', x0: back, x1: UW, z0: b0, z1: b1, src: ['s3heichal', 's3panel', 's3keilim', 's3kodesh', 's3height'], needs: 'heichal', say: noYisrael, saySrc: 's3who' },
     { id: 'ulam', name: 'Ulam', x0: UW, x1: W, z0: 0, z1: S, src: ['s3ulam', 's3height'], needs: 'never', say: noYisrael, saySrc: 's3who' },
     { id: 'between', name: 'Between the Ulam and the Mizbeach', x0: W, x1: ax0 - .5, z0: 0, z1: S, src: ['s3inner', 's3borrowed'], needs: 'never', say: 'A Yisrael does not go between the Ulam and the Mizbeach.', saySrc: 's3who' },
@@ -188,7 +192,7 @@ export function layout(prefs) {
     { id: 'nashim', name: 'The outer court', x0: ox0 - T, x1: ox1 + T, z0: oz0 - T, z1: oz1 + T, src: ['s3outer', 's3wall', 's3gate', 's3cells', 's3steps', 's3chambers', 's3corners', 's3tables', 's3shut', 's3moed'] },
     { id: 'har', name: 'Har Habayis', x0: hx0, x1: hx1, z0: hz0, z1: hz1, src: ['s3har', 's3unclear'] },
     { id: 'out', name: 'Outside Har Habayis', x0: hx0 - 60, x1: hx1 + 60, z0: hz0 - 60, z1: hz1 + 60, src: ['s3har'] });
-  p.holy = ['heichal', 'ulam', 'between', 'south', 'kohanim'];
+  p.holy = ['kodesh', 'heichal', 'ulam', 'between', 'south', 'kohanim'];
   // People: [x, z, dress, facing in degrees from east]
   p.people.push([-27, AZ - 9, 'kohen', 90], [CX + 5, AZ - 22, 'kohen', 20], [CX - 19, AZ + 40, 'kohen', 0], [CX + 12, AZ + 58, 'kohen', 90], [CX - 4, 8, 'kohen', 270], [-30, 90, 'kohen', 180],
     [-8, 30, 'man', 180], [-9, 38, 'man', 180], [-7, 72, 'man', 180], [-10, 80, 'man', 180], [-8, 62, 'man', 170], [40, MID + 14, 'levi', 0], [CX + 16, -60, 'levi', 270],

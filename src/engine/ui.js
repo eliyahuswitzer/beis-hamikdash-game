@@ -6,7 +6,7 @@ import { BUILDINGS, ROLES, DAYS, SOON, SCREENS } from '../data/catalog.js';
 const $ = id => document.getElementById(id), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = T(x); return e; };
 const MEDAL = { gold: 'Gold', silver: 'Silver', bronze: 'Bronze' };
 const STATUS = { read: 'Checked in a translation or digest', recall: 'Cited from memory, still to be checked', guess: 'A guess', rav: 'An open question' };
-const cite = id => { const s = SOURCES[id], d = el('div', 'cite'); d.append(el('p', '', s.say), el('small', s.status, `${s.ref}. ${STATUS[s.status]}.`)); return d; };
+const cite = id => { const s = SOURCES[id], d = el('div', 'cite'); if (!s) return d; d.append(el('p', '', s.say), el('small', s.status, `${s.ref}. ${STATUS[s.status]}.`)); return d; };
 // A source is an id in sources.js, or a list of [text, address] pairs.
 const refs = src => Array.isArray(src) ? src.map(s => s[0]).slice(0, 3).join('; ') : SOURCES[src].ref + (SOURCES[src].status === 'read' ? '' : `. ${STATUS[SOURCES[src].status]}.`);
 const links = src => { const p = el('p', 'refs'); src.forEach(([t, u], i) => { if (i) p.append('; '); const a = el('a', '', t); a.href = u; a.target = '_blank'; a.rel = 'noopener'; p.append(a); }); return p; };

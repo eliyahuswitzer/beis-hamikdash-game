@@ -1,0 +1,2 @@
+// The masechtos of the Mishnayos view, for tests outside the browser: index.js itself needs a page.
+export const MASECHTOS = await Promise.all(['yoma', 'sukkah'].map(async n => (await import(`../../src/packs/mishnah/${n}.js`)).default));

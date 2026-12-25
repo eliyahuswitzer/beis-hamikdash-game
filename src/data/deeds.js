@@ -25,7 +25,8 @@ export const DEEDS = [
 ];
 // Walking into a place that is closed to this role. `from` is the zone being entered.
 export const CROSSINGS = {
-  yisrael: { kohanim: 'yisrael-20', south: 'yisrael-20', between: 'yisrael-21', ulam: 'yisrael-21', heichal: 'yisrael-22' },
-  kohen: { heichal: 'kohen-10' },
+  yisrael: { kohanim: 'yisrael-20', south: 'yisrael-20', between: 'yisrael-21', ulam: 'yisrael-21', heichal: 'yisrael-22', traksin: 'yisrael-22', kodesh: 'yisrael-23', 'mishkan-kodesh': 'yisrael-23' },
+  kohen: { heichal: 'kohen-10', traksin: 'kohen-10', kodesh: 'kohen-11', 'mishkan-kodesh': 'kohen-11' },
+  gadol: { heichal: 'kohen-10', traksin: 'kohen-10', kodesh: 'kohen-11', 'mishkan-kodesh': 'kohen-11' },
 };
 export const HANDS_FULL = 'yisrael-01'; // going up with a staff, shoes, money or dusty feet

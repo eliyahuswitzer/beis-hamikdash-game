@@ -6,6 +6,7 @@ import { beast } from '../yk/beasts.js';
 import { PROPS } from '../../engine/acts.js';
 import { gesture } from '../../engine/actors.js';
 import { home, HOME } from './home.js';
+import { festival, FESTIVAL, booth, BOOTH } from './festival.js';
 const PI = Math.PI, EAST = 0, NORTH = PI / 2, SOUTH = -PI / 2, WEST = PI, PACK = 'mishnah';
 // What the kohanim carry up to the Mizbeach. `n` is how many carry it, and the names of the things are those of engine/acts.js.
 export const LINES = {
@@ -23,7 +24,7 @@ const THINGS = {
 };
 const thing = kind => (THINGS[kind] || PROPS[kind])();
 const tags = new Map();
-function tag(n, gold) { // a number above a head
+export function tag(n, gold) { // a number above a head
   const key = n + (gold ? '!' : ''); if (!tags.has(key)) { const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = c.height = 96; q.beginPath(); q.arc(48, 48, 42, 0, 7); q.fillStyle = gold ? '#ffb52e' : '#1d4a9e'; q.fill(); q.lineWidth = 5; q.strokeStyle = '#fff'; q.stroke(); q.font = '800 50px Assistant, sans-serif'; q.fillStyle = gold ? '#1a2233' : '#fff'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(String(n), 48, 52); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; tags.set(key, new T.SpriteMaterial({ map: t, toneMapped: false, transparent: true })); }
   const s = new T.Sprite(tags.get(key)); s.scale.setScalar(.85); return s;
 }
@@ -84,9 +85,9 @@ const PICTURES = {
     k.man('gadol', 0, x - 1.6, z, WEST); const m = k.man('man', 33, x + 2.2, z, WEST); k.every(6, () => gesture(m.g, 'ask'), .5);
   },
   four(k) { k.hour(2); },
-  ...HOME,
+  ...HOME, ...FESTIVAL, ...BOOTH,
 };
-const span = a => { const [p, q] = (a || '0-99').split('-').map(Number); return [p, q ?? p]; };
+export const span = a => { const [p, q] = (a || '0-99').split('-').map(Number); return [p, q ?? p]; };
 
 export function stage(w, c) {
   let want = null, have = null, k = null; const clear = () => { if (!k) return; for (const f of k.people) { c.group.remove(f.g); f.g.traverse(q => q.skeleton?.dispose()); c.all.splice(c.all.indexOf(f), 1); } for (const o of k.things) c.group.remove(o); k = null; };
@@ -94,10 +95,12 @@ export function stage(w, c) {
   return { run: { show(id) { want = id; if (!c.jump) open(id); } }, end: clear, tick(dt) { if (w.film?.seeking) return; if (want && want !== have) open(want); if (!k) return; k.t += dt; for (const f of k.ticks) f(k.t, dt); } }; // while the film looks for its place only the last picture is built
 }
 const film = (id, start, pictures, o, at = {}) => ({ id, menu: false, building: 'sheini', role: 'kohen', day: 'chol', name: 'Mishnayos', text: 'For the film', make: () => ({ id, day: PACK, title: 'Mishnayos', start, sheep: 'away', crowd: false, stage, ...o, steps: pictures.map(p => ({ id: p, type: 'watch', quiet: true, points: 0, seconds: 9, title: 'Mishnayos', during: '', at: at[p] || start, effect0: `${PACK}-show:${p}` })) }) });
-export const LOTS = 'mishnah-lots', TOWN = 'mishnah-home', FIRES = 'mishnah-fires';
+export const LOTS = 'mishnah-lots', TOWN = 'mishnah-home', FIRES = 'mishnah-fires', FEST = 'mishnah-festival', BOOTHS = 'mishnah-booth';
 export const missions = [
   film(LOTS, 'kohenStart', ['full', 'race/tie', 'race/win', 'fingers', 'lot/still', 'fall', 'court', 'lot/first', 'lot/second', 'tamid/0-1', 'tamid/2-3', 'tamid/4-4', 'tamid/5-6', 'tamid/7-9', 'tamid/10-12', 'tamid/0-12', 'lot/third', 'nine', 'nine/water', 'nine/wood', 'nine/levonah', 'nine/both', 'ram/0-10', 'ram/0-4', 'ram/5-7', 'bull/0-10', 'bull/0-1', 'bull/2-3', 'bull/4-5', 'bull/6-7', 'bull/8-10', 'pans/two', 'pans/today', 'pans/both', 'pans/incense', 'sides/every', 'sides/today', 'goats/two', 'goats/one', 'goats/three', 'goats/graze', 'garments/both', 'garments/four', 'garments/ask'], { place(p) { const { EK, EY, AZ } = p.levels; Object.assign(p.spots, { 'mishnah-yard': { ...YARD, y: EK }, 'mishnah-full': { x: -6, z: 62, y: EY }, 'mishnah-top': { x: -38, z: AZ + 34.6, y: EK + 8 }, 'mishnah-ramp': { x: -38, z: AZ + 60, y: EK } }); } }, { court: 'court' }),
   film(FIRES, 'kohenStart', ['four'], { place(p) { const [a, b] = p.fires; p.fires.push({ x: a.x + (-38 - a.x) * 2 - 1.6, y: b.y, z: b.z }); } }), // on Yom Kippur there is one fire more on the Mizbeach
   film(TOWN, 'mishnah-off', Object.keys(HOME), { place: home }),
+  film(FEST, 'kohenStart', ['stoa/bring', 'stoa/lay', 'stoa/elders', 'stoa/say', 'stoa/wait', 'stoa/throw', 'stoa/grab', 'stoa/hit', 'basins', 'palms', 'children', 'barrel', 'spilled', ...[1, 2, 3, 4, 5, 6, 7].flatMap(d => [`mishmaros/${d}`, `mishmaros/${d}.left`, `mishmaros/${d}.two`, `mishmaros/${d}.one`]), 'mishmaros/8', 'mishmaros/next', 'tekios/3.0-0', 'tekios/21.0-2', 'tekios/21.0-0', 'tekios/21.1-1', 'tekios/21.2-2', 'tekios/30.3-3', 'tekios/48.0-9', ...Array.from({ length: 10 }, (_, i) => `tekios/48.${i}-${i}`), 'tekios/27.3-3', 'tekios/27.4-4', 'loaves/all', 'loaves/ten', 'loaves/two', 'loaves/six', 'loaves/seven', 'loaves/five', 'loaves/chametz', 'share/all', 'share/north', 'share/south', 'share/bilgah', 'rings', 'windows'], { place: festival }),
+  film(BOOTHS, 'mishnah-off', Object.keys(BOOTH), { place: booth }),
 ];
 export const stageEffects = effects(PACK, ['show']), stageSystem = system(PACK);

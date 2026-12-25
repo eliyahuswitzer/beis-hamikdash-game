@@ -60,6 +60,9 @@ The building also reads four settings of Bayis Sheini: `amah`, `size` (the amos 
 - The Mizbeach stands in the middle here, which is not where the Rambam places it in Bayis Sheini, and its place never moves (Beis HaBechirah 2:1). Tzuras HaBayis 43 writes that the Mizbeach stays where it is and the building around it changes, and discusses that the Kesef Mishneh takes the Rambam as Rabbi Eliezer ben Yaakov.
 - The keruvim and palm trees carved on the walls (41:18-20) are left out. Should they stay out?
 
+## The Kodesh HaKodashim
+The room can be walked into: its zone is `kodesh` with `needs: 'kodesh'`, so that going in without leave has its result, as everywhere else in the game. Inside it is bare, with the wood panelling of 41:16-17. Nothing is drawn in it on purpose: the vision names nothing there, and Tzuras HaBayis 60 writes that the Aron will return. Its height inside (40) is a guess. RAV: whether it should be shown at all.
+
 ## Not built yet
 - At the gates: the palm capitals on the eilim (40:16), the narrowing windows of the cells and the ulam (40:16; small dark openings stand for them on the cells), the "eilamos" all around of 40:30, and the doors at the head of the ulam.
 - The chamber where the olah is washed (40:38), the four tables of hewn stone (40:42), the second chamber beside the eastern gate (40:44), and the kitchens of the kohanim west of the holy chambers (46:19-20).

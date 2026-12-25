@@ -1,11 +1,11 @@
 // The voice of the Mishnayos view: what it says for a line, and the one who reads it.
 // A recording is found by exactly these words, so tools that record the lines take them from here.
-// What is in brackets is not read: sources, such as (ויקרא טז, ל), and words that the edition itself doubts (7:1); and short forms are read in full. The Name is said as Hashem.
-export const spoken = he => he.replace(/\s*\([^)]*\)/g, '').replace(/(^|[\s])ר['׳](?=\s)/g, '$1רבי').replace(/וכו['׳]/g, 'וכולי').replace(/וגו['׳]/g, 'וגומר').replace(/ה['׳](?=[\s.,:]|$)/g, 'השם').replace(/:\s*$/, '.').trim();
+// What is in brackets is not read: sources, such as (ויקרא טז, ל), and words that the edition itself doubts (7:1); and short forms are read in full. The Name is said as Hashem, and the short one, printed here with a dash, as Kah.
+export const spoken = he => he.replace(/\s*\([^)]*\)/g, '').replace(/(^|[\s])ר['׳](?=\s)/g, '$1רבי').replace(/וכו['׳]/g, 'וכולי').replace(/וגו['׳]/g, 'וגומר').replace(/ה['׳](?=[\s.,:]|$)/g, 'השם').replace(/לי-ה/g, 'לקה').replace(/:\s*$/, '.').trim();
 export const plain = en => en.replace(/\s*\([^)]*\)/g, '').replace(/[“”]/g, '').trim();
 export const WHO = 'Tuvyah';
 // Every line of a book, for the recordings: { id, kind, who, he, en }
-export const lines = book => Object.entries(book.chapters).flatMap(([c, ms]) => Object.entries(ms).flatMap(([m, ls]) => ls.map((l, i) => ({ id: `yoma-${c}-${m}-${i}`, kind: 'say', who: WHO, he: spoken(l.he), en: plain(l.en) }))));
+export const lines = book => Object.entries(book.chapters).flatMap(([c, ms]) => Object.entries(ms).flatMap(([m, ls]) => ls.map((l, i) => ({ id: `${book.id}-${c}-${m}-${i}`, kind: 'say', who: WHO, he: spoken(l.he), en: plain(l.en) }))));
 // Speech in less or more time, at the same height. Short pieces are laid over each other, each moved a little to where it fits best on the one before it.
 export function stretch(ctx, buffer, rate) {
   if (Math.abs(rate - 1) < .01) return buffer; const hz = buffer.sampleRate, x = buffer.getChannelData(0), size = Math.round(hz * .04) & ~1, half = size / 2, seek = Math.round(hz * .012), long = Math.max(size, Math.ceil(x.length / rate)), out = ctx.createBuffer(1, long + size, hz), y = out.getChannelData(0), win = new Float32Array(size);
@@ -21,8 +21,8 @@ const PAUSE = { part: .16, tongue: .5 }; // seconds between two recordings of on
 // Reads a line aloud: the Hebrew, and then the translation when it is wanted. It can stop in the middle and go on from there, and change its speed.
 export class Reader {
   constructor(sound) { Object.assign(this, { sound, rate: 1, job: null, all: null }); }
-  // True when any line of the book has a recording.
-  async ready(book) { try { const [i, t] = await Promise.all([this.sound.index(), import('../../audio/text.js')]); this.all = i; this.t = t; return lines(book).some(l => this.find(l.he, 'he')); } catch { return false; } }
+  // True when any line of the books has a recording.
+  async ready(books) { try { const [i, t] = await Promise.all([this.sound.index(), import('../../audio/text.js')]); this.all = i; this.t = t; return books.flatMap(lines).some(l => this.find(l.he, 'he')); } catch { return false; } }
   find(text, lang) { return this.all && this.sound.recorded(this.all.clips[lang] || {}, this.t.sentences(text), this.sound.voiceOf(WHO), false); }
   has(line) { return !!this.find(spoken(line.he), 'he'); }
   // Fetches a line. Gives its pieces and how many seconds they take, or null when the Hebrew has no recording.

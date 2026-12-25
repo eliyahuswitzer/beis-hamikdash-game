@@ -17,7 +17,7 @@ export class Back {
   set data(d) { for (const id of ids(d).slice(0, Math.max(0, ids(d).length - MOST))) delete d.places[id]; try { localStorage.setItem(KEY + store.id, JSON.stringify(d)); } catch {} this.learn(d); }
   learn(d) { this.who = store.id; this.on = d.on; this.others = new Set(ids(d).filter(id => d.places[id].other)); } // what the buttons need to know, so that the large text isn't read for every picture
   put(id, place) { const d = this.data; delete d.places[id]; if (place) d.places[id] = place; d.on = id; this.data = d; } // the newest comes last
-  missions() { return new Set(this.view.book && Object.values(this.view.book.chapters).flatMap(c => Object.values(c).flat()).map(l => l.mission).filter(Boolean)); }
+  missions() { const v = this.view; return new Set(v.places().flatMap(at => v.lines(at)).map(l => l.mission).filter(Boolean)); }
   // Writes down where the running mission stands, when it is one that the film uses.
   keep() {
     const d = this.w.places.now(), id = d?.from.id; if (!d || !this.missions().has(id)) return null; const all = this.data, was = all.places[id]; delete all.places[id];
