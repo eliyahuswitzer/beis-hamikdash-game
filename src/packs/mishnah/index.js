@@ -4,10 +4,11 @@ import { el, View } from './view.js';
 import { Back } from './back.js';
 import yoma from './yoma.js';
 import sukkah from './sukkah.js';
+import tamid from './tamid.js';
 import { missions, stageEffects, stageSystem } from './stage.js';
-export const MASECHTOS = [yoma, sukkah];
+export const MASECHTOS = [yoma, sukkah, tamid];
 let view = null, back = null;
 export default { id: 'mishnah', missions, effects: stageEffects, systems: [stageSystem, { id: 'mishnah',
-  home: { text: 'Learn mishnayos', what: 'Read Yoma and Sukkah with a film beside them', go(w) { back.keep(); view.open(); } },
+  home: { text: 'Learn mishnayos', what: 'Read Yoma, Sukkah and Tamid with a film beside them', go(w) { back.keep(); view.open(); } },
   start(w) { const css = el('link'); css.rel = 'stylesheet'; css.href = new URL('./mishnah.css', import.meta.url).href; document.head.append(css); view = new View(w, MASECHTOS); back = view.back = new Back(w, view); },
   tick() { back?.show(); } }] };

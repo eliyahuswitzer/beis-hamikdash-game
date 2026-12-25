@@ -51,6 +51,11 @@ export class Chase {
   }
   draw(k, t) { const w = this.w; k.g.userData.near(w.cam.position.distanceTo(k.g.position)); move(k.g, k.k, w.calm ? 0 : t, null, 0); }
   face(g, p, dt) { const r = Math.atan2(-(p.z - g.position.z), p.x - g.position.x) - g.rotation.y; g.rotation.y += Math.atan2(Math.sin(r), Math.cos(r)) * Math.min(1, dt * 9); }
+  // Caught right in front of the paroches, he turns to it. Otherwise the camera behind him would be inside the cloth.
+  turn() {
+    const w = this.w, me = w.me, q = w.plan.zones.filter(q => SHUT.includes(q.id)).sort((a, b) => b.x1 - a.x1)[0];
+    if (q && me.x > q.x1 && me.x < q.x1 + 16 && me.z > q.z0 - 1 && me.z < q.z1 + 1 && w.cam.position.x < me.x) w.put(me.x, me.z, Math.PI / 2);
+  }
   // When he is caught, two of them stand at his sides, and the others come to a halt.
   hold(dt, t, eye) {
     const w = this.w, me = w.me, l = this.near ||= [...this.men].sort((a, b) => dist(a.g.position, me) - dist(b.g.position, me)); // who is nearest is settled once, or two of them would keep changing places

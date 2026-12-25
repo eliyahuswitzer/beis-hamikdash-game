@@ -13,6 +13,8 @@ const STONE = ['yk-even', [7.6, 4.6, 5.2], [6, 3.8, 4.2], [.6, 1.4, 0]];
 const ORDER = 'The order of the words is a machlokes. This mishnah says “avisi, pashati, chatasi”. The game follows the Rambam, who has “chatasi, avisi, pashati”.';
 // Stands above the mishnayos that somebody could act on. The last sentence belongs to it: “ask a rav” alone would say the opposite of 8:6.
 const CARE = 'This is learning, and not a ruling. For a question about fasting, illness or children, ask a rav before Yom Kippur. Where there is danger to life nobody waits to ask: help is given at once (Rambam, Shabbos 2:3).';
+// Where the film goes into the Kodesh Hakodashim.
+const IN = 'The film goes in with him, so that you can follow the mishnah. That is the game’s choice. Nobody but the Kohen Gadol ever saw this place, and how it looked is our guess.';
 export default { id: 'yoma', name: 'Yoma', he: 'יומא', sefaria: 'Mishnah_Yoma', heads: Object.fromEntries(['8:1', '8:4', '8:5', '8:6', '8:7'].map(at => [at, CARE])), chapters: {
   1: {
     1: [
@@ -264,8 +266,8 @@ export default { id: 'yoma', name: 'Yoma', he: 'יומא', sefaria: 'Mishnah_Yom
       { he: "ר' יוסי אומר לא היתה שם אלא פרוכת אחת בלבד. שנאמר (שמות כו, לג) והבדילה הפרוכת לכם בין הקדש ובין קדש הקדשים.", en: 'Rabbi Yose says: there was only one curtain there, because it says: “and the paroches will divide for you between the Kodesh and the Kodesh Hakodashim.”', game: 'There are two in the film, as the Rambam rules for Bayis Sheini (Beis Habechirah 4:2).' },
       { he: 'החיצונה היתה פרופה מן הדרום והפנימית מן הצפון', en: 'The outer one was folded open at the south, and the inner one at the north.', say: 'So nobody could see in, even where the curtains were open.', ...look('between', 'yk-south', [10, 3.6, -3], [6.4, 3, -1.4], [-2.6, 2.4, .2]) },
       { he: 'מהלך ביניהן עד שמגיע לצפון. הגיע לצפון. הופך פניו לדרום. מהלך לשמאלו עם הפרוכת עד שהוא מגיע לארון', en: 'He walks between them until he comes to the north. At the north he turns his face to the south, and walks with the curtain on his left until he comes to the Aron.', ...look('between', 'yk-south', [-2.9, 3, 1], [-2.95, 2.8, -3], [-3, 2, -14]) },
-      { he: 'הגיע לארון. נותן את המחתה בין שני הבדים', en: 'He came to the Aron, and puts the pan between the two poles.', say: 'In the second Beis Hamikdash there was no Aron, and he put it on the stone there, the even hashesiyah. The next mishnah tells about it.', ...scene('shesiyah', 0, 1) },
-      { he: 'צבר את הקטורת על גבי גחלים. ונתמלא כל הבית כולו עשן', en: 'He heaped the ketores on the coals, and the whole house filled with smoke.', ...scene('smoke', 0, .72) },
+      { he: 'הגיע לארון. נותן את המחתה בין שני הבדים', en: 'He came to the Aron, and puts the pan between the two poles.', say: 'In the second Beis Hamikdash there was no Aron, and he put it on the stone there, the even hashesiyah. The next mishnah tells about it.', game: IN, ...scene('shesiyah', 0, 1) },
+      { he: 'צבר את הקטורת על גבי גחלים. ונתמלא כל הבית כולו עשן', en: 'He heaped the ketores on the coals, and the whole house filled with smoke.', say: 'He heaps it on the far side of the pan, away from his face (Rambam 4:1). In the Gemara there is also another view (Yoma 52b).', ...scene('smoke', 0, .72) },
       { he: 'יצא ובא לו בדרך בית כניסתו', en: 'He went out, the same way that he had come in.', say: 'He walks backward, slowly, with his face to the holy (Rambam 4:1).', ...scene('smoke', .72, 1) },
       { he: 'ומתפלל תפלה קצרה בבית החיצון', en: 'He says a short tefillah in the outer house,', say: 'The outer house is the Heichal. The words that you see are from the tefillah as the Rambam has it.', ...scene('daven', 0, 1) },
       { he: 'ולא היה מאריך בתפלתו. שלא להבעית את ישראל:', en: 'and he did not make it long, so as not to frighten Yisrael.', say: 'If he stayed in, they would think that he had died there (Rambam 4:1).', ...look('leave', 'heichalOut', [48, 9, 16], [30, 5, 8], 3) },
@@ -277,8 +279,8 @@ export default { id: 'yoma', name: 'Yoma', he: 'יומא', sefaria: 'Mishnah_Yom
     ],
     3: [
       { he: 'נטל את הדם ממי שהיה ממרס בו.', en: 'He took the blood from the one who was stirring it.', say: 'This is the blood of his own bull, which has been stirred since before the ketores.', ...blood('take', 0, 1) },
-      { he: 'נכנס למקום שנכנס. ועמד במקום שעמד.', en: 'He went in to the place where he had gone in, and stood in the place where he had stood.', say: 'That is, in the Kodesh Hakodashim, where he offered the ketores.', ...blood.look('inside1', ...STONE) },
-      { he: 'והזה ממנו אחת למעלה ושבע למטה.', en: 'He sprinkled from it once upward and seven times downward.', ...blood('inside1', 0, .16) },
+      { he: 'נכנס למקום שנכנס. ועמד במקום שעמד.', en: 'He went in to the place where he had gone in, and stood in the place where he had stood.', say: 'That is, in the Kodesh Hakodashim, where he offered the ketores.', game: IN, ...blood.look('inside1', ...STONE) },
+      { he: 'והזה ממנו אחת למעלה ושבע למטה.', en: 'He sprinkled from it once upward and seven times downward.', say: 'Toward the place of the kapores, and not on it (Yoma 55a). In the second Beis Hamikdash, toward the place where the Aron had stood.', ...blood('inside1', 0, .16) },
       { he: 'ולא היה מתכוין להזות לא למעלה. ולא למטה. אלא כמצליף', en: 'He did not aim to sprinkle up or down, but moved like someone who whips.', say: 'Rav Yehuda showed how (Yoma 54b–55a).' },
       { he: 'וכך היה מונה. אחת. אחת ואחת. אחת ושתים. אחת ושלש. אחת וארבע. אחת וחמש. אחת ושש. אחת ושבע.', en: 'And this is how he counted: one; one and one; one and two; one and three; one and four; one and five; one and six; one and seven.', say: 'He says the first one again each time, so that he doesn’t count it as one of the seven by mistake (Rambam 3:5).', ...blood('inside1', .16, .93) },
       { he: 'יצא והניחו על כן הזהב שבהיכל:', en: 'He came out, and put it on the golden stand in the Heichal.', ...blood('stand1', 0, 1) },
@@ -397,7 +399,7 @@ export default { id: 'yoma', name: 'Yoma', he: 'יומא', sefaria: 'Mishnah_Yom
     ],
     4: [
       { he: 'קדש ידיו ורגליו. ופשט. וירד וטבל. ועלה ונסתפג. הביאו לו בגדי לבן ולבש. וקדש ידיו ורגליו.', en: 'He washed his hands and feet and undressed, went down and immersed, came up and dried himself. They brought him white garments, he put them on, and washed his hands and feet.', say: 'White again, because he is going into the Kodesh Hakodashim once more.', ...end('white', 0, 1) },
-      { he: 'נכנס להוציא את הכף. ואת המחתה.', en: 'He went in to bring out the kaf and the pan.', ...end('fetch', 0, 1) },
+      { he: 'נכנס להוציא את הכף. ואת המחתה.', en: 'He went in to bring out the kaf and the pan.', game: IN, ...end('fetch', 0, 1) },
       { he: 'קדש ידיו ורגליו. ופשט וירד וטבל. עלה ונסתפג הביאו לו בגדי זהב ולבש. וקדש ידיו ורגליו.', en: 'He washed his hands and feet and undressed, went down and immersed, came up and dried himself. They brought him the golden garments, he put them on, and washed his hands and feet.', say: 'This is his fifth immersion. For every one he washes twice, ten times in all (Yoma 3:3).', ...end('gold2', 0, 1) },
       { he: 'ונכנס להקטיר קטורת של בין הערבים.', en: 'He went in to offer the afternoon ketores,', ...end('ketores', 0, 1) },
       { he: 'ולהטיב את הנרות.', en: 'and to take care of the lamps.', ...end('lamps', 0, 1) },

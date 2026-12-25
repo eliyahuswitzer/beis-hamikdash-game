@@ -23,7 +23,9 @@ export const LAW = {
   'yisrael-23': { ask: 'Behind the paroches is the Kodesh Hakodashim.', seen: 'You are in the Kodesh Hakodashim. Nobody comes in after you. They wait at the paroches.', stop: 'Nobody goes in there, except the Kohen Gadol on Yom Kippur. Come away from here.',
     title: KK, lines: [ONLY, 'For a Kohen, the Rambam says that it is misah bidei shamayim. He does not spell it out for a Yisrael.', 'The game does not show what follows.'], src: [BIAH('2:1-3'), BEIS('7:22')] },
   'kohen-11': { ask: 'Behind the paroches is the Kodesh Hakodashim.', seen: 'You are in the Kodesh Hakodashim. Nobody comes in after you. They wait at the paroches.', stop: 'Nobody goes in there, except the Kohen Gadol on Yom Kippur. Come away from here.',
-    title: KK, lines: [ONLY, 'The Rambam says that a Kohen who goes in there is chayav misah bidei shamayim. He also counts him among those who get malkus from beis din, if two witnesses warned him. Nobody warned you of it here.', 'The game does not show what follows.'], src: [BIAH('2:1-3'), BEIS('7:22'), SAN('19:2')] } };
+    title: KK, lines: [ONLY, 'The Rambam says that a Kohen who goes in there is chayav misah bidei shamayim. He also counts him among those who get malkus from beis din, if two witnesses warned him.'], src: [BIAH('2:1-3'), BEIS('7:22'), SAN('19:2')],
+    unwarned: ['Nobody warned you of it here.', 'The game does not show what follows.'], other: ['The two who warned you spoke only of the room before it, and not of this one.'], // he was warned, but about going into the Heichal
+  } };
 // The Mishkan has no Ulam and no Heichal by that name, and King Uziyahu lived long after it.
 export const MISHKAN = {
   'yisrael-21': { ...LAW['yisrael-21'], ask: 'This is the place between the Ohel Moed and the Mizbeach, and your korban does not need you here.', stop: 'Please, not here. You have nothing to do in this place. Come out with me.', title: 'You went in between the Ohel Moed and the Mizbeach', lines: ['We found no punishment stated for it.'] },

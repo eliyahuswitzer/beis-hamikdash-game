@@ -12,7 +12,8 @@ export class Auto {
   }
   reset() { Object.assign(this, { wait: 0, still: 0, at: '', beat: 0, look: 0, best: 1e9, yaw: null, go: null }); }
   start() { const m = this.o.mission(); if (this.on || !m?.step) return; this.on = true; this.reset(); this.o.changed(true); }
-  stop() { if (!this.on) return; this.on = false; this.go = null; this.o.ctl.btn = false; this.o.changed(false); }
+  stop() { if (!this.on) return; const m = this.o.mission(); if (m && this.o.perf()) m.aided = m.step; this.on = false; this.go = null; this.o.ctl.btn = false; this.o.changed(false); }
+  // A scene that began while he watched counts as watched, also when he takes over before it ends.
   toggle() { this.on ? this.stop() : this.start(); }
   // How he moves now, in the terms of the controls: forward and sideways as the view stands.
   read() { return this.go || { f: 0, s: 0, run: false }; }

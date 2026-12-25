@@ -32,7 +32,7 @@ A warning counts only when he answers that he does it on that condition (Sanhedr
 - A Yisrael in the Heichal or the Kodesh Hakodashim: the game gives no more than the Rambam says in so many words.
 - Whether kohanim may go into the Heichal to bring a man out. In the game they do, as with Uziyahu, and because one goes in to take out what doesn't belong there. No source says it about a person.
 - Behind the paroches nobody goes after him, although workers are let down there in boxes for repairs (Beis Habechirah 7:23). Eruvin 105a, that all may go in to build, repair or take out tumah, speaks of the Heichal. No source says it about a person either.
-- A Kohen who was warned at the Heichal and runs on into the Kodesh Hakodashim is judged only for what he was warned about.
+- A Kohen who was warned at the Heichal and runs on into the Kodesh Hakodashim is judged only for what he was warned about, and the last page says so.
 - Makkas mardus for whoever was silent at the warning. The Rambam (18:5) writes it about kares and misas beis din, and the game says that the rest is how we understand him.
 - Where the rule itself is a guess, or depends on something the game does not know, no beis din pronounces malkus. Where the Rambam calls it his own view or the Raavad disagrees, the game says so.
 - Yom Tov: the game says only where the Sanhedrin sits.

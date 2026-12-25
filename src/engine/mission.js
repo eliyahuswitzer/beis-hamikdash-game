@@ -67,7 +67,7 @@ export class Mission {
     return pts.slice(this.leg);
   }
   finish(say, part = 1) {
-    const s = this.step, th = this.thought, p = s.mind && this.picks.at(-1), none = p?.none && p.step === s.id, watched = !!this.fx.watching?.(), got = this.lost || watched ? 0 : Math.round(s.points * part * (this.missed ? .5 : 1)) - (none ? 5 : 0), hidden = !watched && !!s.src && !!s.choices && s.mind; this.lost = false; this.results.push({ id: s.id, got, of: s.points, hidden, mind: s.mind, watched }); this.ui.score(this); this.fx.emit?.('step', { step: s, got, of: s.points, hidden, skipped: watched, watched });
+    const s = this.step, th = this.thought, p = s.mind && this.picks.at(-1), none = p?.none && p.step === s.id, watched = !!this.fx.watching?.() || this.aided === s, got = this.lost || watched ? 0 : Math.round(s.points * part * (this.missed ? .5 : 1)) - (none ? 5 : 0), hidden = !watched && !!s.src && !!s.choices && s.mind; this.lost = false; this.results.push({ id: s.id, got, of: s.points, hidden, mind: s.mind, watched }); this.ui.score(this); this.fx.emit?.('step', { step: s, got, of: s.points, hidden, skipped: watched, watched });
     const line = say || (this.missed && s.wrongSay) || (none ? (th ? 'You did it while thinking about something else.' : 'You did it with nothing in mind.') : s.done); if (line) this.fx.narrate?.(line);
     this.ui.say(line, say ? SPILT : s.src || s.source, hidden || watched || !s.points ? null : got); this.fx.run('chime'); if (s.effect) this.fx.run(s.effect);
     if (s.settle) { // the blood is on the Mizbeach, so the result is fixed
@@ -81,7 +81,8 @@ export class Mission {
     const s = this.step; if (!s.talk && !s.choices) return this.finish(); this.busy = true; const end = spilt => { this.busy = false; if (s.mind) this.mind(s); this.finish(this.spill(spilt)); }, done = skip => s.perform && !skip ? this.fx.perform(s, end, () => this.tooLate()) : end(); // the thought comes first, and then the player sees himself do it
     if (s.talk) return this.fx.speak(s.talk.who, s.talk.text), this.ui.ask(s.talk.who, s.talk.text, [{ text: 'I will remember', go: () => { this.fx.think('I will remember'); done(); } }, ...this.asks(s, done)], this.fx.easy() ? 'What he said will stay in the corner of your screen.' : s.talk.note);
     if (s.mind) return done(); // what he has in mind he picked at the side, before he began
-    const pick = c => { if (c.rule) { if (!this.fx.allowed()) { this.missed = true; this.ui.ask('Not like that', 'That would be assur, and it is turned off in your settings. Pick another.', s.choices.filter(o => !o.rule && !o.miss).map(o => ({ text: o.text, go: () => pick(o) }))); return; } }
+    const said = t => [...t.matchAll(/“([^”]+)”/g)].map(m => m[1]).join(' '), him = s.with && this.def.helpers?.find(h => h.id === s.with)?.name; if (him && s.ask.startsWith('“')) this.fx.speak(him, said(s.ask)); // what is in quotation marks is heard
+    const pick = c => { if (/^“[^”]+”$/.test(c.text)) this.fx.answer?.(said(c.text)); if (c.rule) { if (!this.fx.allowed()) { this.missed = true; this.ui.ask('Not like that', 'That would be assur, and it is turned off in your settings. Pick another.', s.choices.filter(o => !o.rule && !o.miss).map(o => ({ text: o.text, go: () => pick(o) }))); return; } }
       if (c.miss) { this.lost = true; return this.ui.ask('Not like that', c.miss, [{ text: 'Do it the right way', go: () => done() }]); }
       if (c.rule) { this.busy = false; this.fx.wrong(c.rule, c.text, () => { this.lost = true; done(true); }); return; } done(); };
     this.ui.ask(s.ask, /[?!.]$/.test(s.title) ? s.title : s.title + '.', s.choices.map(c => ({ text: c.text, mark: this.fx.easy() && c.mark, go: () => pick(c) })));

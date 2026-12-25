@@ -127,6 +127,7 @@ a.go{display:inline-flex;align-items:center;background:var(--tech);color:#fff;bo
 #tellbox{position:fixed;z-index:7;display:grid;gap:6px;padding:8px;background:var(--linen);border-radius:8px;box-shadow:0 4px 18px #1d243350}#tellbox[hidden],[data-mode=home] #tellbox,.sheeted #tellbox{display:none}#tellbox button{display:flex;align-items:center;gap:12px;min-width:210px;min-height:48px;text-align:start}#tellbox span{flex:1}#tellbox [aria-pressed=false] b{color:#a5281b}
 @media(pointer:coarse){#tellbox kbd{display:none}}
 @media(max-width:760px){#hud #tellers{position:fixed;left:12px;bottom:max(24px,env(safe-area-inset-bottom));height:44px;width:44px}}
+@media(max-width:760px){body:has(#pads .pick) #hud #tellers{display:none}}
 @media(min-width:761px){body:not([data-mode=home]) #hud{left:auto;max-width:calc(100% - var(--main,130px) - 402px)}#hud button{flex:none}#hud #info{flex:0 1 auto;min-width:60px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 /* The name of the place gets two lines of smaller letters before it is cut. On a middling window, Preferences and Feedback are only their signs. */
 @media(max-width:1150px){body:not([data-mode=home]) #hud #info{white-space:normal;font-size:13px;line-height:1.15;max-height:44px;padding-block:5px;text-align:start;text-overflow:clip;overflow:hidden;min-width:88px}}

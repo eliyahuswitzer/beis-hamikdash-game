@@ -9,6 +9,7 @@ const WORK = ['chol']; // days on which one buys, sells and carries loads
 for (const l of LINES) if (!SAID.some(q => q.id === l.id)) SAID.push(l);
 const SIDE = z => z.x < -280 ? 'west' : z.x > 200 ? 'east' : 'south';
 
+const quoted = t => [...t.matchAll(/“([^”]+)”/g)].map(m => m[1]).join(' '); // only what is said, without “says the man”. The voices are recorded in this form
 export const life = {
   found: new Set(), folk: [], did: new Set(),
   enter(w, root) { this.w = w; this.root = root; this.city = w.plan.city; this.nav = null; this.people(); this.awake = true; this.dress(); },
@@ -55,7 +56,7 @@ export const life = {
   },
   offer(title, text, src, list) {
     const { w } = this, open = list; const line = text.match(/^“([^”]+)”/); if (line) w.speak(title, line[1]);
-    w.ask(title, text, [...open.map(o => ({ text: o.text, mark: w.easy && o.points < 0 ? o.mark : null, go: () => { w.answer(o.text); if (!this.did.has(o.id) || o.points < 0) { this.did.add(o.id); if (o.points) w.score(o.points, o.points < 0 ? o.text : `${title}: ${o.text}`, o.src); } w.ask(title, o.reply, [{ text: 'Something else here', go: () => this.offer(title, text, src, list) }, { text: 'Walk on', esc: true, go: () => {} }], null, o.src); } })), { text: 'Walk on', esc: true, go: () => {} }], null, src);
+    w.ask(title, text, [...open.map(o => ({ text: o.text, mark: w.easy && o.points < 0 ? o.mark : null, go: () => { const back = o.reply.startsWith('“') && quoted(o.reply); if (back) w.speak(title, back); if (!this.did.has(o.id) || o.points < 0) { this.did.add(o.id); if (o.points) w.score(o.points, o.points < 0 ? o.text : `${title}: ${o.text}`, o.src); } w.ask(title, o.reply, [{ text: 'Something else here', go: () => this.offer(title, text, src, list) }, { text: 'Walk on', esc: true, go: () => {} }], null, o.src); } })), { text: 'Walk on', esc: true, go: () => {} }], null, src);
   },
 
   // ---- out through a gate, and back in

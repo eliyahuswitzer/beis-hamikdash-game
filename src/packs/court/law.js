@@ -15,11 +15,13 @@ export class Law {
     const w = this.w, q = this.law(id), r = ISSURIM[id]; if (!q) return false; if (this.now?.rules.includes(id)) { inside(); return true; }
     const at = { x: w.me.x, z: w.me.z, face: w.me.face }, enter = answer => { this.begin(id, at, answer); inside(); w.emit('wrong', { rule: id }); w.score(r.points, r.act, q.src); };
     if (this.now) { enter(null); return true; } // while they run after him nobody asks him anything
-    if (!q.warn) { w.ask('You may not go in here', q.ask, [{ text: 'Stop', esc: true, go() {} }, { text: 'Go in anyway', go: () => enter(null) }], null, q.src); return true; }
+    if (!q.warn) { w.ask('You may not go in here', zone === 'traksin' ? this.law('yisrael-23').ask : q.ask, [{ text: 'Stop', esc: true, go() {} }, { text: 'Go in anyway', go: () => enter(null) }], null, zone === 'traksin' ? this.law('yisrael-23').src : q.src); return true; }
     this.chase.pair(); w.ask('Two witnesses warn you', q.warn, [{ text: 'Stop', esc: true, go: () => { this.send(); w.ui.say('You listened. Nothing was done, and nothing is lost.'); } },
       { text: '“I know, and I am doing it on that condition”', go: () => { w.answer('I know, and I am doing it on that condition'); enter('yes'); } }, { text: 'Say nothing, and do it', go: () => enter('silent') }], zone === 'traksin' ? PAROCHES.near : q.ask, q.src); return true;
   }
   begin(id, at, answer) { const c = this.now ||= { at, rules: [], points: 0, t: 0, answer: null }; c.rules.push(id); c.points += ISSURIM[id].points; c.last = id; c.since = 0; c.told = false; if (answer) c.answer = answer; }
+  sources(law, also = []) { return [...law.flatMap(q => q.src), ...also].filter((s, i, a) => a.findIndex(z => z[0] === s[0]) === i); }
+  lines(c) { const q = this.worst(c); return [...q.lines, ...(c.answer ? q.other : q.unwarned) || []]; }
   worst(c) { return this.law(c.rules.reduce((a, b) => WORST.indexOf(b) > WORST.indexOf(a) ? b : a)); }
   save() { return this.now && structuredClone(this.now); }
   load(d) { this.cancel(); this.now = d ? { ...structuredClone(d), t: 0 } : null; }
@@ -41,12 +43,12 @@ export class Law {
   }
   // They have caught him, and one of them speaks quietly.
   stop() {
-    const w = this.w, c = this.now, q = this.worst(c); this.busy = true; this.chase.stop(); w.me.v = 0; w.sound.fx?.('cloth'); w.speak('kohen', q.stop); const him = [...this.chase.men].sort((a, b) => dist(a.g.position, w.me) - dist(b.g.position, w.me))[0]?.g; if (him) talk(him, 3); const next = () => c.answer ? this.judge(c) : this.end(OUT.walked);
+    const w = this.w, c = this.now, q = this.worst(c); this.chase.turn(); this.busy = true; this.chase.stop(); w.me.v = 0; w.sound.fx?.('cloth'); w.speak('kohen', q.stop); const him = [...this.chase.men].sort((a, b) => dist(a.g.position, w.me) - dist(b.g.position, w.me))[0]?.g; if (him) talk(him, 3); const next = () => c.answer ? this.judge(c) : this.end(OUT.walked);
     w.ask('They caught you', `“${q.stop}”`, c.answer ? [{ text: 'Go with them', go: next }] : ANSWERS.map(([text, back]) => ({ text, go: () => { w.answer(text); w.speak('kohen', back); w.ask('They caught you', `“${back}”`, [{ text: 'Walk out with him', go: next }]); } })), null, q.src);
   }
   async end(how, more = [], also = []) {
     const w = this.w, c = this.now, n = this.n; this.busy = true; this.chase.stop(); const law = c.rules.map(id => this.law(id)), last = this.worst(c), led = how !== OUT.alone && how !== OUT.away; if (led) { await this.hush(true); if (n !== this.n) return; this.back(c.at, c.at.face + Math.PI); } this.send(); if (led) { await this.hush(false); if (n !== this.n) return; }
-    const src = [...law.flatMap(q => q.src), ...also].filter((s, i, a) => a.findIndex(z => z[0] === s[0]) === i); this.show({ title: last.title, points: c.points, lines: [...(how ? [how] : []), ...last.lines, ...more], src });
+    const src = this.sources(law, also); this.show({ title: last.title, points: c.points, lines: [...(how ? [how] : []), ...this.lines(c), ...more], src });
   }
   show(o) { this.now = null; if (this.w.mission) this.w.mission.busy = false; this.busy = false; this.hold = null; this.w.ui.outcome(o, () => {}); }
   // ---- beis din
@@ -63,7 +65,7 @@ export class Law {
   // He is led out and faces outward. Until the outcome is read he stays there, even if the player still holds a key down.
   back(at, face) { this.w.put(at.x, at.z, face); this.hold = { x: at.x, z: at.z }; }
   async judge(c) {
-    const w = this.w, n = this.n, line = c.answer === 'yes' ? JUDGE.yesLine : JUDGE.silentLine; if (!this.seats.sits) { const day = w.choice.day.id, why = !w.plan.court ? 'elsewhere' : day === 'shabbos' ? 'shabbos' : WEEKDAYS.includes(day) ? 'late' : 'holy'; return this.end(null, [JUDGE[why]], JUDGE[`${why}Src`] ? [JUDGE[`${why}Src`]] : []); } if (!await this.trial(c.answer, true)) return; await this.hush(true); if (n !== this.n) return; this.leave(c.at); await this.hush(false); if (n !== this.n) return; const q = this.worst(c); this.show({ title: q.title, points: c.points, lines: [...q.lines, line], src: q.src });
+    const w = this.w, n = this.n, line = c.answer === 'yes' ? JUDGE.yesLine : JUDGE.silentLine; if (!this.seats.sits) { const day = w.choice.day.id, why = !w.plan.court ? 'elsewhere' : day === 'shabbos' ? 'shabbos' : WEEKDAYS.includes(day) ? 'late' : 'holy'; return this.end(null, [JUDGE[why]], JUDGE[`${why}Src`] ? [JUDGE[`${why}Src`]] : []); } if (!await this.trial(c.answer, true)) return; await this.hush(true); if (n !== this.n) return; this.leave(c.at); await this.hush(false); if (n !== this.n) return; const q = this.worst(c); this.show({ title: q.title, points: c.points, lines: [...this.lines(c), line], src: this.sources(c.rules.map(id => this.law(id))) });
   }
   // Another aveirah that two witnesses warned him about, from the list of things to do.
   deed(answer, rule, show) {

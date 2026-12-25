@@ -3,6 +3,7 @@
 //   await film.show({ mission, step, seed, part: [0, .5], view }, seconds)
 // `part` is how much of the step's scene is played, so that several lines of text can share one scene. With `view` instead, the camera looks at a place while the step waits.
 //   view: { at: an aim, a spot or [x, y, z], from: [x, y, z], to: [x, y, z] }     from and to are measured from `at`, in amos: east, up, south
+//   hour: the light of another hour than the scene has, only for this line (0 is sunrise, 23.6 about dawn)
 // `o` is what main.js gives it: the running game.
 import * as THREE from '../../vendor/three.module.min.js';
 const ease = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
@@ -15,7 +16,7 @@ export class Film {
   pause() { this.paused = true; } resume() { this.paused = false; }
   // Gives true when it was shown to its end, and false when something else was asked for meanwhile.
   show(q, seconds = 3, most = 1, from = 0) { // `most` is how much faster than usual a scene may go to fit into the seconds, and `from` how much of it was shown before (0 to 1)
-    const turn = ++this.turn; this.wait?.(false); this.wait = null; this.paused = false; const { step, part, view } = q; if (step) this.seek(q);
+    const turn = ++this.turn; this.wait?.(false); this.wait = null; this.paused = false; const { step, part, view, hour } = q; if (step && this.day != null) { this.o.hour(this.day); this.day = null; } if (step) this.seek(q); if (hour != null) { this.day = this.o.hour(); this.o.hour(hour); }
     return new Promise(ok => {
       this.wait = ok; this.left = seconds * (1 - from); this.long = seconds; this.stop = 1; this.shot = view ? this.look(view) : null;
       if (part) { const [a, b] = part, p = this.o.perf(), s = this.o.mission().step; if (!p || p.film !== s.id || p.t > b * p.len || p.t < a * p.len - .1) { this.o.clear(); this.o.perform({ ...s, rush: false }, () => {}); const n = this.o.perf(); n.film = s.id; n.t = a * n.len; }
