@@ -1,0 +1,9 @@
+/* The painted pictures on the buttons and at the top of a first screen. The colour behind them shows until they are loaded. */
+#sheet .cover{display:block;position:relative;aspect-ratio:16/9;border-radius:6px;background:#b9a583 0 0/400% 600% no-repeat}
+#sheet .covered .cover{margin:-3px -8px 6px;opacity:1}
+#sheet .cover.wide{width:calc(100% + 52px);margin:-26px -26px 0;border-radius:10px 10px 0 0}
+#sheet .cover video{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;object-fit:cover;opacity:0;transition:opacity .5s}#sheet .cover video.on{opacity:1}
+#sheet .tales .covered{grid-template-columns:minmax(110px,30%) 1fr;column-gap:14px;align-content:center}#sheet .tales .covered .cover{grid-row:1/span 4;margin:0 0 0 -6px;align-self:center}#sheet .tales .covered>:not(.cover){grid-column:2}
+@media(max-width:480px),(max-height:500px){#sheet .picks .covered{grid-template-columns:112px 1fr;column-gap:12px;align-content:center}#sheet .picks .covered .cover{grid-row:1/span 4;margin:0 0 0 -6px;align-self:center}#sheet .picks .covered>:not(.cover){grid-column:2}}
+/* A phone held sideways has no room for it above the Begin button. */
+@media(max-height:500px){#sheet .cover.wide{display:none}}

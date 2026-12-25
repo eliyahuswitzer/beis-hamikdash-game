@@ -1,0 +1,5 @@
+.ch-row{gap:7px}.ch-row legend{padding-bottom:4px;font-size:16px}.ch-row button{min-height:44px}
+.ch-dot{width:44px;height:44px;min-width:44px;padding:0;border-radius:50%!important}.ch-dot[aria-pressed=true]{outline:3px solid var(--tech);outline-offset:2px}
+.ch-why{display:grid;gap:6px;font-size:15px;line-height:1.35;color:var(--soft)}.ch-why p{margin:0}.ch-why a{color:var(--tech)}
+.ch-beard[hidden]{display:none}
+@media(max-width:760px){#sheet.side.character{max-height:52%;gap:9px}#sheet.side.character .ch-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:0 3px 4px;margin-inline-end:-16px}.ch-row button{flex:none}}
