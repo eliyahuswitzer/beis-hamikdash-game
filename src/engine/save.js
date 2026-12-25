@@ -9,6 +9,7 @@ const clean = d => { if (!d || typeof d !== 'object' || !(d.v <= VERSION)) retur
 export const save = {
   prefs: () => read('prefs') || {}, setPrefs: v => write('prefs', v),
   clock: () => { const v = read('clock'); return Number.isFinite(v) ? v : null; }, setClock: v => write('clock', v), // how fast the day goes
+  character: () => read('character') || {}, setCharacter: v => write('character', v), // how the player's figure looks and sounds
   adventure: () => clean(read('adventure')), setAdventure: v => write('adventure', v),
   games: () => read('games') || {}, setGame: (id, v) => write('games', { ...(read('games') || {}), [id]: v }),
   // The mission that is running, on this device only: too much to send, and of use only here. A save of another player waits for him.

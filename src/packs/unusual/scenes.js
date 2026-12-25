@@ -4,15 +4,17 @@ import { animal } from '../../engine/actors.js';
 import { scenes as yk, shows as ykShows } from '../yk/scenes.js';
 const BLOOD = '#8e1410', G9 = -26, rnd = a => (Math.random() - .5) * 2 * a, SEVEN = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'];
 // Seven times his finger goes into the bowl, and out toward what is in front of him. `at` is where the drops of each one fall.
-const flick = (color, at, bowl) => ({ run(a, c) {
-  const u = (c.k - .08) / .84 * 7; bowl(a, c); for (let i = 0; i < 7; i++) if (u > i + .55) a.at(.08, 'f' + i, () => { const p = a.R.clone(), j = at(a, c, i), D = .3; for (let q = 0; q < 9; q++) a.drop(p, V((j.x + rnd(.18) - p.x) / D, (j.y + rnd(.18) - p.y - G9 * D * D / 2) / D, (j.z + rnd(.18) - p.z) / D), color, .025, { life: D }); if (color === BLOOD) a.during(D, () => {}, () => a.mark('un-spot' + i, j, V(1, 0, 0), color, .07, { opacity: .85, stay: 90 })); a.sound.fx('tap'); }); } });
+const flick = (color, at, bowl, face = V(1, 0, 0)) => ({ run(a, c) {
+  const u = (c.k - .08) / .84 * 7; bowl(a, c); for (let i = 0; i < 7; i++) if (u > i + .55) a.at(.08, 'f' + i, () => { const p = a.R.clone(), j = at(a, c, i), D = .3; for (let q = 0; q < 9; q++) a.drop(p, V((j.x + rnd(.18) - p.x) / D, (j.y + rnd(.18) - p.y - G9 * D * D / 2) / D, (j.z + rnd(.18) - p.z) / D), color, .025, { life: D }); if (color === BLOOD) a.during(D, () => {}, () => a.mark('un-spot' + i, j, face, color, .07, { opacity: .85, stay: 90 })); a.sound.fx('tap'); }); } });
 const dip = (a, c, k) => { const u = Math.max(0, Math.min(7, (k - .08) / .84 * 7)), f = u % 1, up = ease((f - .3) / .25) * ease((1 - f) / .2), hit = bell(f, .45, .75); return { L: a.B(.85, 2.05, -.32), R: a.B(.85 + .7 * hit, 2.2 + 1.1 * up - .3 * hit, -.2 + .4 * up), k: on(k, .02, .98, .05) }; };
-const count = SEVEN.map((q, i) => [.1 + i * .12, q]), curtain = (a, c, i) => V(c.aim.x + .06, c.aim.y + .9 - i * .3, c.aim.z + (i % 2 ? .1 : -.1));
+const count = SEVEN.map((q, i) => [.1 + i * .12, q]), // They are sprinkled toward the paroches and do not touch it (Yoma 57a).
+  before = (a, c, i) => V(c.aim.x + .45 + i * .14, a.y + .03, c.aim.z + (i % 2 ? .14 : -.14));
 const silver = a => a.hold('bowl', a.L.clone().add(V(0, -.05, 0)), { size: 1.05 });
-export const shows = { 'un-seven': flick(BLOOD, curtain, silver), 'un-gold': ykShows['yk-corners'] };
+export const shows = { 'un-seven': flick(BLOOD, before, silver, V(0, 1, 0)), 'un-gold': ykShows['yk-corners'] };
 export const scenes = {
   'un-seven': { len: 11, pose: () => null, root: step(2.5, .06), shots: [[0, [-3.4, 3.6, 2.6], [1.6, 2.2, 0], { to: [-3, 3.4, 2.1] }], [.5, [-2.8, 3.8, -2.4], [1.8, 2.3, 0], { to: [-2.4, 3.6, -1.9] }]], beats: count, hands: dip },
-  'un-gold': { ...yk['yk-corners'], beats: [[.02, 'Northeast'], [.27, 'Northwest'], [.52, 'Southwest'], [.77, 'Southeast']] } };
+  // He stands between the Mizbeach and the menorah, and reaches all the corners from there (Ma'aseh Hakorbanos 5:14).
+  'un-gold': { ...yk['yk-corners'], root: step(1.3, .05), beats: [[.02, 'Northeast'], [.27, 'Northwest'], [.52, 'Southwest'], [.77, 'Southeast']] } };
 
 // ---- the metzora at Shaar Nikanor
 const oil = '#d9b23c';

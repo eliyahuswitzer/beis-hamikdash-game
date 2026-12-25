@@ -17,7 +17,7 @@ const system = {
   async come() {
     if (this.root) { if (!this.seen) this.show(true); if (!this.awake) { this.awake = true; this.life.enter(this.w, this.root); } return; }
     if (this.loading) return; const open = this.market();
-    this.loading = Promise.all([import('./streets.js'), import('./life.js')]).then(async ([s, l]) => { const root = await s.build(this.w, open); this.streets = s; this.life = l.life; this.open = open; this.root = root; root.visible = false; if (this.kept) l.life.load(this.kept); this.w.scene.add(root); }).catch(e => { console.warn('city:', e); this.failed = this.w.calm ? 1e9 : 20; }).finally(() => { this.loading = null; });
+    this.loading = Promise.all([import('./streets.js'), import('./life.js')]).then(async ([s, l]) => { if (!this.w.plan.city) return; const root = await s.build(this.w, open); this.streets = s; this.life = l.life; this.open = open; this.root = root; root.visible = false; if (this.kept) l.life.load(this.kept); this.w.scene.add(root); }).catch(e => { console.warn('city:', e); this.failed = this.w.calm ? 1e9 : 20; }).finally(() => { this.loading = null; });
   },
   // The city of the scenery is seen from afar, and this one from close by. Under this one the hills are lowered, because the streets have their own height.
   show(on) {

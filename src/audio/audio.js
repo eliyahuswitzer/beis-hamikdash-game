@@ -12,7 +12,7 @@ const SOFT = .5;
 export class Sound {
   constructor(o = {}) {
     this.base = new URL(o.clips || './clips/', import.meta.url); this.cast = o.cast || null;
-    this.volume = { voices: 1, effects: 1, world: 1, music: .5, narrator: 1 }; this.muted = false; this.deviceVoice = true; this.held = {}; this.air = {}; this.files = {}; this.ready = {}; this.turn = 0; this.line = null; this.scene = 'calm'; this.pace = 1; this.heard = new Map(); this.did = new Set(); this.tells = 'all'; this.hebrew = null;
+    this.volume = { voices: 1, effects: 1, world: 1, music: .5, narrator: 1 }; this.muted = false; this.deviceVoice = true; this.held = {}; this.air = {}; this.files = {}; this.ready = {}; this.turn = 0; this.line = null; this.scene = 'calm'; this.pace = 1; this.heard = new Map(); this.did = new Set(); this.tells = 'all'; this.hebrew = null; this.mine = 1; // how fast the player's own recordings play: a little over 1 is a younger and higher voice, a little under it an older and deeper one
     // Any click, tap or key wakes the sound, so it can't stay silent because one call to start() was missed or refused.
     if (o.wake !== false) for (const e of ['pointerdown', 'pointerup', 'keydown']) addEventListener(e, () => this.start(), true);
     document.addEventListener('visibilitychange', () => { const a = this.a; if (!a) return; this.seen = null; if (document.hidden) { a.suspend(); this.tune?.pause(); } else { a.resume(); this.playing(); } });
@@ -144,8 +144,8 @@ export class Sound {
       if (found) clips = await Promise.all(found.map(c => this.clip(i.packs[c[0]], c[1], c[2])));
     } catch {}
     if (turn !== this.turn) return; const soft = mind ? this.again(text) : 1; this.under(mind ? .35 : .5); if (mind) { this.veil(true); this.fx('thought', { vol: soft }); }
-    if (clips.length) {
-      let t = a.currentTime + (mind ? .32 : .04); this.line = clips.map(b => { const s = this.play(b, mind ? this.bus.mind : this.bus.speech, { when: t, vol: mind ? soft : 1 / (1 + far / 14), pan: mind ? 0 : pan }); t += b.duration + (mind ? .34 : .16); return s; });
+    if (clips.length) { const rate = mind || who === 'me' ? this.mine : 1;
+      let t = a.currentTime + (mind ? .32 : .04); this.line = clips.map(b => { const s = this.play(b, mind ? this.bus.mind : this.bus.speech, { when: t, rate, vol: mind ? soft : 1 / (1 + far / 14), pan: mind ? 0 : pan }); t += b.duration / rate + (mind ? .34 : .16); return s; });
       await wait(t - a.currentTime + (mind ? .9 : 0));
     } else await this.device(text, lang, mind, soft);
     if (turn === this.turn) { this.speaking = false; this.line = null; this.lift(); }

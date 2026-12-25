@@ -27,27 +27,27 @@ Eleven missions for the Kohen in Bayis Sheini. Each one is the avodah of a korba
 - Hillel: that he said "a female, for shelamim" is kept, with Rashi's reason, the sake of peace.
 
 ## Guesses
-- `par-helem`: that the elders say viduy aloud. The Rambam gives the viduy of a chatas in general.
+- `par-helem`: that the elders say viduy aloud. The Rambam gives the viduy of a chatas in general. The village and the challah: the Rambam's example is only that beis din permitted throwing. From one house to another across the street is exempt (Shabbos 13:16), so the challah lands in the road.
 - `choni-bull`: the farmer and his words are invented. That the talk with Choni was in the Azarah; the Gemara says only that the people had gone up to Har Habayis.
-- `shepherd-nazir`: that the talk was on the day of his korbanos, how he became tamei, and the scene of the meal.
+- `shepherd-nazir`: that the talk was on the day of his korbanos, how he became tamei, and the scene of the meal. That he shaved in the Lishkas HaNezirim: he may shave anywhere (Nezirus 6:14). Nobody is shown sitting, because nobody sits in the Azarah but the kings of the house of Dovid (Beis Habechirah 7:6).
 - `asham-taluy`: that Bava ben Buta said his words to this man.
-- `metzora`: the midrash tells about Rabbi Yannai and a peddler near Tzipori after the churban. Here it is moved to Yerushalayim and to the player. Reuel is invented. Where in the Azarah the kohen stands for the seven sprinklings.
-- `hidden-omer`: that it was the day before the harvest, and that the war was the reason that nobody knew. That the man showed it in the Ezras Nashim, on a small roof and a small hut.
-- `stubborn-ox`: the names, the town, the brother, and that it was an olah. That somebody asked the poor man; in the midrash he comes and holds out the bundle himself.
-- `handful-of-flour`: that she heard the kohen, that he asked her to forgive him, and what she answers.
-- `hillels-tail`: that it was a lamb, and that it was the olah that everyone brings for Yom Tov.
+- `metzora`: the midrash tells about Rabbi Yannai and a peddler near Tzipori after the churban. Here it is moved to Yerushalayim and to the player. Reuel is invented. That the kohen stands in the Azarah for the seven sprinklings, and that they fall on its floor, is in the Bartenura, Negaim 14:10.
+- `hidden-omer`: that it was the day before the harvest, and that the work took all night. That the war was the reason that nobody knew is Rashi's, Menachos 64b. That the pipe is of copper is also Rashi's, Menachos 66a. That the man showed it in the Ezras Nashim, on a small roof and a small hut.
+- `stubborn-ox`: the names, the town, the brother, and that it was an olah. That somebody asked the poor man; in the midrash he comes and holds out the bundle himself. That the dream was told the next morning.
+- `handful-of-flour`: that she heard the kohen, that he asked her to forgive him, and what she answers. That the dream was told the next morning.
+- `hillels-tail`: that it was a lamb, and that it was the olah that everyone brings for Yom Tov. The visitor with his two uncles, and the worried talmid. What the argument was about follows the Rambam (Chagigah 1:9); in Beitzah 20a two tannaim each say something else.
 - `ezras-goats`: the father and his daughter, and the order of the shevatim.
-- `nasis-goat`: which mistake it was. The king has no name, because no source tells of a certain one.
+- `nasis-goat`: which mistake it was. The king has no name, because no source tells of a certain one. The guard and the minister. That Rabban Yochanan ben Zakkai said his words on such a day; the Gemara gives them as an explanation of the pasuk.
 
 ## Questions for a rav
-- `par-helem`, `ezras-goats`: who does the avodah inside. The pasuk speaks of the anointed kohen. The Rambam says that the bull of a kohen mashiach is kosher when an ordinary kohen does it; nothing was found about these. And whether the drops reach the paroches or are only sprinkled toward it.
-- `ezras-goats`: they had sinned on purpose, and the chatas was a ruling for that time only (Horayos 6a). The avodah here follows the rule for goats that are brought for a mistake, and is a reconstruction.
+- `par-helem`, `ezras-goats`: who does the avodah inside. The pasuk speaks of the anointed kohen. The Rambam says that the bull of a kohen mashiach is kosher when an ordinary kohen does it; nothing was found about these. The drops are shown falling in front of the paroches: they did not touch it, and if they did, they did (Yoma 57a).
+- `ezras-goats`: whether these goats have semichah is a machlokes (Menachos 9:7); the game follows the Rambam. They had sinned on purpose, and the chatas was a ruling for that time only (Horayos 6a). The avodah here follows the rule for goats that are brought for a mistake, and is a reconstruction.
 - `choni-bull`: what a par hodaah is. Rashi says that it was for confessing over, and that he brought it as shelamim. The avodah after the semichah is added on that basis.
 - `asham-taluy`: the wording of the viduy when he does not know whether he sinned. Rabbi Eliezer lets a person offer one every day; the game does not offer that as a choice.
 - `stubborn-ox`: the midrash does not ask whether the needle made the ox a treifah. The mark on one side is added, for the rule of the Rambam (Shechitah 6:12), who speaks of a needle that is still found there. And when in the order of an olah it would be noticed.
 - `handful-of-flour`: the midrash says that she brought a kometz of flour, and the Rambam says that no minchah is less than an isaron. Here she brings an isaron, and the kometz is what goes on the fire.
-- `metzora`: how the shechitah follows the semichah at once, when the semichah is at the gate and an asham is slaughtered in the north. Whether the oil on the head is essential (4:2 against 5:5). Whether the chatas and the olah come before the oil.
-- `hidden-omer`: which Mordechai this was. Whether the Chachamim were pleased with the market (Menachos 10:5, Rabbi Meir and Rabbi Yehudah); the game does not mention that they disagree.
+- `metzora`: how the shechitah follows the semichah at once, when the semichah is at the gate and an asham is slaughtered in the north. Whether the oil on the head is essential (4:2 against 5:5; the Bartenura on Negaim 14:10 says that it is). Whether the chatas and the olah come before the oil.
+- `hidden-omer`: which Mordechai this was. Rashi says that he lived in the days of Achashverosh. Whether the Chachamim were pleased with the market (Menachos 10:5). The game tells both opinions, Rabbi Meir and Rabbi Yehudah.
 
 ## For whoever adds one
 `kit.js` has everything they share: `avodah()` gives the steps of a Kohen's korban with other thoughts and another owner, `flour()` the same for a minchah, `tale()` makes the mission, `hear()`, `act()`, `answer()` and `later()` the steps of the story. `place.js` has the spots. The scenes made here are in `scenes.js`.

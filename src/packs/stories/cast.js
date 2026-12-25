@@ -22,7 +22,7 @@ export const lamp = (c, x, y, z, power = 40, color = '#ffb060', far = 22) => { c
 export const flame = (c, x, y, z) => { const g = new T.Group(); g.add(lathe([[0, 0], [.14, 0], [.2, .07], [.12, .13], [0, .1]], std('#b5754a')), mesh(new T.SphereGeometry(.05, 10, 8).scale(1, 2, 1), new T.MeshBasicMaterial({ color: new T.Color('#ffc36a').multiplyScalar(2.4) }), .15, .2, 0)); return c.thing(g, x, y, z); };
 // Gives the player's own body the face, beard and colors of man number `n`, so that somebody looks the same in every story he is in.
 export function asPerson(g, n) {
-  const d = g.userData; if (d.like === n) return; if (d.looks.kind !== 'man') return; const c = character('man', n), x = d.mat.userData.u; d.like = n; x.pal.value = palette(c, 'man', n); x.shA.value.set(c.width, c.jaw, c.nose, c.long); x.shB.value.set(c.beard, c.full, c.belly, c.age);
+  const d = g.userData; if (d.like === n) return; if (d.looks.kind !== 'man') return; d.relook?.({}); const c = character('man', n), x = d.mat.userData.u; d.like = n; x.pal.value = palette(c, 'man', n); x.shA.value.set(c.width, c.jaw, c.nose, c.long); x.shB.value.set(c.beard, c.full, c.belly, c.age);
 }
 // Bends a standing figure onto a chair, `k` of the way. It is called after the figure was drawn standing, and with 0 it gives him his whole robe back.
 const whole = new WeakMap();

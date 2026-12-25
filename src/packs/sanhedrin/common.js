@@ -6,7 +6,7 @@ import { Seats } from '../court/seats.js';
 import { mesh, T, std } from '../days/kit.js';
 export const EAST = 0, NORTH = Math.PI / 2, WEST = Math.PI, SOUTH = -Math.PI / 2;
 const RM = 'Mishneh_Torah%2C_', book = (name, page) => at => ref(`Rambam, ${name} ${at}`, `${RM}${page}.${at.replace(':', '.')}`);
-export const SAN = book('Sanhedrin', 'The_Sanhedrin_and_the_Penalties_within_Their_Jurisdiction'), EDUS = book('Edus', 'Testimony'), TOEN = book('To’en Venit’an', 'Plaintiff_and_Defendant'), BIAS = book('Bias Hamikdash', 'Admission_into_the_Sanctuary'), PESACH = book('Korban Pesach', 'Paschal_Offering'), PEAH = book('Matnos Aniyim', 'Gifts_to_the_Poor'), THEFT = book('Geneivah', 'Theft');
+export const SAN = book('Sanhedrin', 'The_Sanhedrin_and_the_Penalties_within_Their_Jurisdiction'), EDUS = book('Edus', 'Testimony'), TOEN = book('To’en Venit’an', 'Plaintiff_and_Defendant'), BIAS = book('Bias Hamikdash', 'Admission_into_the_Sanctuary'), PESACH = book('Korban Pesach', 'Paschal_Offering'), PEAH = book('Matnos Aniyim', 'Gifts_to_the_Poor'), THEFT = book('Geneivah', 'Theft'), MAMRIM = book('Mamrim', 'Rebels'), ISSUREI = book('Issurei Biah', 'Forbidden_Intercourse');
 export const MS = at => ref(`Sanhedrin ${at}`, `Mishnah_Sanhedrin.${at.replace(':', '.')}`);
 
 // The chamber stands on the north or on the south side, by the settings. `o` is 1 when its outer door looks south, and -1 when it looks north.

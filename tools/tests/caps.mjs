@@ -1,0 +1,7 @@
+// node caps.mjs tag: the same views with the capitals as they are in GAME, and the triangles of each
+const {open}=await import('./play.mjs'),{b,p}=await open(1280,720,false),tag=process.argv[2];p.on('pageerror',e=>console.log('ERR',e.message));
+await p.evaluate(()=>{const G=__game;G.day.on.play(G.make('korban-olah',5),true)});await p.evaluate(()=>[...document.querySelectorAll('#sheet button')].find(q=>q.textContent.startsWith('Begin'))?.click());
+await p.evaluate(()=>{const G=__game;G.stop();for(let i=0;i<30;i++)G.step(1/30);for(const i of ['hud','goal','map','clock','mentor','extras','act','more','mark','note'])document.getElementById(i)?.style.setProperty('display','none','important')});
+const C=await p.evaluate(()=>{const c=__game.plan().columns;return[c.length,...c.filter((q,i)=>i%25===0).map(q=>[q.x,q.y,q.z,q.h,q.r].map(v=>+v.toFixed(1)))]});console.log(JSON.stringify(C).slice(0,900));
+for(const [n,x,z,yaw] of [['a',40,40,1],['b',-10,95,0],['c',100,100,.8],['d',150,-20,1.6],['e',60,67,1.57],['f',-30,150,2.5]]){const r=await p.evaluate(async([x,z,yaw])=>{const G=__game;Object.assign(G.me,{x,z,y:G.floor(x,z)});G.me.eyeY=G.me.y;G.ctl.yaw=yaw;for(let i=0;i<20;i++){G.step(1/60);G.camera()}G.render();return[G.info.render.calls,G.info.render.triangles]},[x,z,yaw]);console.log(n,JSON.stringify(r));await p.screenshot({path:`/tmp/cap-${tag}-${n}.jpg`,type:'jpeg',quality:92})}
+await b.close();process.exit()

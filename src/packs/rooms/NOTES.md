@@ -1,6 +1,6 @@
 # Rooms
 
-Rooms of the Beis Hamikdash that the player can walk into: Beis HaMoked with its four chambers, the tunnel under it and the place of immersion, Beis Avtinas, Lishkas Ha'etzim, the chamber of Pinchas the dresser, and Lishkas HaParvah and Lishkas HaMedichin with the mikveh on the roof, and Lishkas HaGolah.
+Rooms of the Beis Hamikdash that the player can walk into: Beis HaMoked with its four chambers, the tunnel under it and the place of immersion, Beis Avtinas, Lishkas Ha'etzim, the chamber of Pinchas the dresser, and Lishkas HaParvah and Lishkas HaMedichin with the mikveh on the roof, Lishkas HaGolah, the chambers of the nezirim, the metzoraim and the wine and oil in the Ezras Nashim, and Lishkas HaMelach.
 
 Sources read in Hebrew: Middos 1:6-9, Tamid 1:1-3, Rambam Beis Habechirah 5:9-11 and 8:5-11, Bias Hamikdash 5:4, Temidin 4:1, Tamid 26a-27a, with the Rambam's commentary and the Bartenura; Arachin 2:5 and 13b, Tamid 3:1-5, Menachos 11:1-7 and 94b, Yoma 38a, Avodah Zarah 52b, Rambam Temidin 1:9-11 and 5:1-12, Bias Hamikdash 7:1-3, Issurei Mizbeach 1:10.
 
@@ -35,6 +35,15 @@ Sources read in Hebrew: Middos 1:6-9, Tamid 1:1-3, Rambam Beis Habechirah 5:9-11
 - The old kohen who shows the roof, and that the linen sheet is kept where he can show it, are made up.
 - Lishkas HaGolah: its place and size, that the wheel is a pulley with two pails, the trough and the jars. The Mishnah has a well and a wheel over it.
 - That the kohen who won the innards rinses them himself, and draws the water for it. Tamid 4:2 says that they are given to him to rinse. The man at the wheel is made up.
+- Lishkas HaNezirim: the hearths, the stool and the stone, and that somebody else cuts the hair. The Rambam (Nezirus 8:2-3) doesn't say who does it. That the two hairs are found and taken off at once, while he still sits there. That the emurim wait with the chest and the thigh until the ram is cooked, so that all of it is waved together. The man with the razor and the friend are made up.
+- The hair of the nazir is about a month long by the story. It is drawn longer, so that it can be seen from behind.
+- Lishkas HaMetzoraim: the pool, its place, and the screen around it. That he goes from there straight to Shaar Nikanor. The people on the way and Naftali are made up, and so is the story that this tzaraas came from lashon hara, which the Rambam (Tumas Tzaraas 16:10) says of tzaraas in general.
+- The metzora puts in his head, his hand and his foot one after the other (Rambam, Mechusrei Kapparah 4:2; Negaim 14:9). The other opinion, that he puts them in all at once, is not shown.
+- Lishkas Beis Shmanya: where the barrels and the jars stand, the ledge of stone, that the hole has a plug, that the hin stands in this room, and that its marks look like this. That a Levi draws the wine: Divrei Hayamim I 9:29 has Leviim in charge of the wine and the oil, and the treasurer with the reed is from the Mishnah (Menachos 8:7). That Achiyah is a Levi, and that he sends somebody to this chamber.
+- That the wine is drawn from the middle barrel of three: the Rambam (Issurei Mizbeach 7:6). The Gemara (Menachos 87a) has another reading about how the barrels stand.
+- Lishkas HaMelach: its place along the wall, its size, the two bins, and that both kinds of salt are kept here. With thirteen gates its door is two amos to the west of the middle, so that no pillar stands in front of it.
+- That the salt of Sedom comes first is from the Gemara (Menachos 21a). It was not found in the Rambam.
+- That the salt on the ramp is brought in a bowl from this chamber, and that the dish there was empty, are made up. So are the kohen with the shovel and the young kohen.
 
 ## Disagreements
 - The ladders are told of the family of Salmai the Netofasi (Taanis 28a). The names are left out in the game.
@@ -55,6 +64,9 @@ Sources read in Hebrew: Middos 1:6-9, Tamid 1:1-3, Rambam Beis Habechirah 5:9-11
 - Lishkas HaParvah is on the north side in our text of Middos 5:3, and on the south side by the Rambam (5:17) and the Mishnah as the Gemara quotes it (Yoma 19a). It moves with the setting for the chambers.
 
 ## For a rav (RAV)
+- The nazir shaves in Lishkas HaNezirim only while the gate of the Azarah is open (Rambam, Nezirus 8:3). The game reads this also of whoever shaves inside the Ezras Nashim.
+- Whether a player should put his head, hand and foot in at Shaar Nikanor as the metzora himself, or only watch it.
+- Lishkas HaMelach: that a kohen may take this salt for his share of the korbanos and not for his own food (Meilah 8:6; Menachos 21b).
 - How the goral before dawn fits with the clothes: here he puts on the bigdei kehunah before it (after Temidin 4:1, which speaks of the goralos in Lishkas HaGazis).
 - Whether a visitor who is not a Kohen may walk through the half of the hall that is not holy, and through the tunnel. The game lets him.
 - All the work of the ketores is done in the Azarah (Rambam, Klei Hamikdash 2:6), and an upper room does not usually have its holiness. How that fits with grinding in Beis Avtinas is not said on the screen.
