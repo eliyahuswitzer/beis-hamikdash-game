@@ -29,7 +29,7 @@ export function law(role, building, age) {
   return { from: at(l.from), to: carried ? at('grown') : AGES.length - 1, notes: [l, ...(carried ? [CARRIED] : at(age) >= at('fifties') && OLD[role] ? [OLD[role]] : [])] };
 }
 
-export const SKINS = SKIN;
+export const SKINS = [...SKIN, ...['#7a5039', '#65402c'].map(c => new THREE.Color(c))]; // a choice is saved by its place, so add new ones at the end
 export const FACES = [{}, { width: -.06, jaw: -.05, nose: .3, full: -.1 }, { width: .055, jaw: .07, nose: -.25, full: .12 }, { width: .01, jaw: -.07, nose: .55, full: .03 }];
 export const HAIRS = [['Black', '#1d1510'], ['Dark brown', '#3b2718'], ['Brown', '#5e3f2a'], ['Reddish', '#7a4326']];
 export const BEARDS = [['Short', .1], ['Medium', .6], ['Long', 1.3]];

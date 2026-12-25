@@ -1,7 +1,7 @@
 import * as THREE from '../../../vendor/three.module.min.js';
 import { scene as shechitah, system as around, blade } from './shechitah.js';
 import { system as row } from './row.js';
-import { Hanging, piece, salt, turnOver } from '../../people/korban.js';
+import { Hanging, gift, piece, salt, turnOver } from '../../people/korban.js';
 // Between the blood and the fire: the animal is hung on the hooks north of the Mizbeach, its hide comes off, the emurim are taken out by hand, or an olah is cut into its pieces, and everything is salted on the ramp.
 // What has been done so far follows from the step the mission is at, so skipping a step and going back in time both work.
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = (y, x = 0) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, 0, 'YXZ')), { sin, PI, max, min } = Math;
@@ -67,7 +67,7 @@ function slope(g) { const f = (x, z) => W.phys.floor(g.position.x + x, g.positio
 const system = { id: 'korban',
   start(w) { W = w; w.on('home', drop); w.on('build', () => { drop(); if (dish) w.scene.remove(dish); dish = null; iron(w); }); },
   tick(dt, w) {
-    W = w; saltDish(w); const d = w.def, m = w.mission, at = d?.steps ? d.steps.findIndex(s => s.show === 'hang') : -1; if (at < 0 || !m || !w.plan.hooks) return K && drop(); const i = m.i, kind = d.type === 'olah' ? 'portion' : 'emurim'; if (i < at) { for (const g of w.acts.left) if (g.userData.kind === kind) g.visible = false; return K && drop(); }
+    W = w; saltDish(w); waved(w); const d = w.def, m = w.mission, at = d?.steps ? d.steps.findIndex(s => s.show === 'hang') : -1; if (at < 0 || !m || !w.plan.hooks) return K && drop(); const i = m.i, kind = d.type === 'olah' ? 'portion' : 'emurim'; if (i < at) { for (const g of w.acts.left) if (g.userData.kind === kind) g.visible = false; return K && drop(); }
     if (!K) make(w, d); if (!w.live && !w.acts.name && document.body.dataset.mode === 'home') return; K.t += dt; if (w.beastAt !== 'away') w.beastAt = 'away'; const show = w.acts.name, busy = MINE.has(show) && w.acts.key, state = i - at; // 0 lying, 1 hung, 2 without its hide, 3 its parts are out
     const gone = state > 2 && Math.hypot(w.me.x - K.at.x, w.me.z - K.at.z) > 14; for (const o of [K.h.group, K.pile, K.knife, K.hide, ...K.legs, ...Object.values(K.fly)]) if (!(busy && show !== 'salt')) o.visible = false; if (!(busy && show !== 'salt')) { for (const n of [3, 5, 9]) K.h.leg(n, 1); if (state === 0) { laid(); K.h.group.visible = true; } else if (state < 3) { still(state); K.h.group.visible = true; } else { if (K.kind === 'emurim' && !gone) { still(3); K.h.group.visible = true; } K.pile.visible = !gone; } } else if (show !== 'cutUp') K.h.group.visible = true;
     for (const g of w.acts.left) if (g.userData.kind === K.kind && !g.userData.mine) g.visible = gone || state > 3; const held = w.acts.props.get(K.kind); if (held && show !== 'takeOut') { held.userData.pieces.forEach(h => { h.visible = true; }); salt(held, d.steps.findIndex(s => s.id === 'salt') < i ? 1 : 0); }
@@ -81,6 +81,13 @@ function make(w, d) {
 // The iron hooks on the cedar blocks, in three rows.
 let hung = null; const HOOK = new THREE.TorusGeometry(.085, .017, 6, 14, 4.1).rotateZ(2.7).rotateY(-PI / 2).translate(0, .07, .12), IRON = new THREE.MeshStandardMaterial({ color: '#4a4744', metalness: .8, roughness: .45 }); HOOK.userData.keep = true;
 function iron(w) { if (hung) w.scene.remove(hung); hung = null; const l = w.plan.hooks || [], d = new THREE.Object3D(), s = w.scale; if (!l.length) return; hung = new THREE.InstancedMesh(HOOK, IRON, l.length * 9); let i = 0; for (const p of l) for (const row of [-1, 0, 1]) for (const x of row ? [-.55, 0, .55] : [-.14 * s, .14 * s, .6]) { d.position.set(p.x + x, p.y + row * .3, p.z); d.scale.setScalar(s); d.updateMatrix(); hung.setMatrixAt(i++, d.matrix); } hung.castShadow = true; hung.computeBoundingSphere(); w.scene.add(hung); }
+// In a shelamim the chest and the thigh are on the dish with the emurim until after the tenufah. While the emurim are salted, they wait for the kohanim on the marble table.
+let aside = null;
+function waved(w) {
+  const l = w.def?.steps, m = w.mission, last = l && m ? l.findIndex(s => s.id === 'tenufah') : -1, yes = last >= 0 && m.i > l.findIndex(s => s.id === 'open') && m.i <= last;
+  for (const g of [K?.pile, w.acts.props.get('emurim'), ...w.acts.left]) { if (!g || g.userData.kind !== 'emurim' && g !== K?.pile && g !== w.acts.props.get('emurim')) continue; let f = g.userData.gift; if (yes && !f) { f = g.userData.gift = gift(); f.visible = false; g.add(f); } if (f && f.visible !== yes) { f.visible = yes; for (const h of g.userData.pieces) if (/kidneys|lobe/.test(h.userData.kind)) h.position.y += yes ? .07 : -.07; } }
+  const wait = last >= 0 && m.i > last && w.plan.aims.limbs; if (!wait) { if (aside) w.scene.remove(aside); aside = null; } else if (!aside) { aside = gift(); aside.scale.setScalar(w.acts.size('emurim') * w.scale); aside.position.copy(slab(0, 0)); aside.position.y -= .24 * aside.scale.x; w.scene.add(aside); }
+}
 // A dish of salt stands on the ramp in every mission where something is salted there.
 let dish = null;
 function saltDish(w) { const want = w.mission && w.def?.steps?.some(s => s.show === 'salt') && w.plan.aims.rampLow; if (!want) { if (dish) w.scene.remove(dish); dish = null; return; } if (dish) return;

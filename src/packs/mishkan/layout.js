@@ -120,6 +120,7 @@ export function layout(prefs = {}) {
   p.aims.east = { x: a1 + 5.6, y: 0, z: MID };
   // The four horns, in the order of a chatas: southeast, northeast, northwest, southwest. The kohen walks between the horns and the fire (Zevachim 62a)
   { const c = (p.hearth.r + aw - 1) / 2, at = [[1, 1], [1, -1], [-1, -1], [-1, 1]];
+    p.exit = [[ax, MID + c, atop], [ax, n1 - .2, atop]]; p.loop = { c: [ax, MID], pts: at.map(([sx, sz]) => [ax + sx * c, MID + sz * c]) };
     p.corners = [[ax, m.rampFoot, 0], [ax, (m.rampFoot + n1) / 2, null], [ax, n1 - .2, atop], [ax, MID + c, atop], ...at.map(([sx, sz]) => [ax + sx * c, MID + sz * c, atop, 1])];
     at.forEach(([sx, sz], i) => { p.spots[`corner${i}`] = { x: ax + sx * c, z: MID + sz * c, y: atop, r: .8 }; p.aims[`horn${i}`] = { x: ax + sx * (aw - .5), y: atop + .7, z: MID + sz * (aw - .5) }; }); }
   p.ways = { ownerNorth: [[-10, north + 2], [ax + 5, north], [ax + 2.6, north - 2.6]], ownerBack: [[ax + 6, north], [-8, north + 2], [-5, MID + 5]] };

@@ -19,6 +19,8 @@ export { default as chodesh } from './chodesh/index.js';
 export { default as shavuos } from './shavuos/index.js';
 export { default as rosh } from './rosh/index.js';
 export { default as chanukah } from './chanukah/index.js';
+export { default as purim } from './purim/index.js';
+export { default as atzim } from './atzim/index.js';
 export { default as sukkos } from './sukkos/index.js';
 export { default as mishnah } from './mishnah/index.js';
 export { default as viduy } from './viduy/index.js';

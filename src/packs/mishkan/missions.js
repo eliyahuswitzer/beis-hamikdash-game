@@ -19,8 +19,9 @@ export const olah = {
 // A Kohen brings a Yisrael's olah on the Mizbeach of copper. The steps and the thoughts are those of the game's own korban, so the halachos stay in one place.
 // Changed for the midbar: the names of places, no talk about towns, and no nesachim, because it is a machlokes whether an individual brought nesachim in the midbar (Kiddushin 37b).
 import { kohenKorban } from '../../data/missions/kohen-korban.js';
+import { eatSpots } from '../../data/missions/eating.js';
 const WORDS = [['who is waiting in the Ezras Yisrael', 'who is waiting inside the entrance of the courtyard'], ['Take a mizrak from the silver table', 'Take a mizrak from the table'], ['The vessels for the avodah wait on the silver table, west of the ramp.', 'The vessels of the Mizbeach are bowls, shovels, forks and pans of copper.'],
-  ['from the marble table', 'from the table'], ['The marble table next to the ramp is for the pieces, and the silver one is for the vessels.', 'Now carry them up the ramp.'], ['outside the Azarah', 'outside the courtyard'], ['outside Yerushalayim', 'outside the camp'], ['the Azarah', 'the courtyard']];
+  ['from the marble table', 'from the table'], ['The marble table next to the ramp is for the pieces, and the silver one is for the vessels.', 'Now carry them up the ramp.'], ['outside the Azarah', 'outside the courtyard'], ['outside Yerushalayim', 'outside the camp'], ['the Azarah', 'the courtyard'], ['the marble table', 'the table'], ['anywhere in Yerushalayim', 'anywhere in the camp of Yisrael'], ['Anywhere in Yerushalayim', 'Anywhere in the camp of Yisrael']];
 const reword = v => typeof v === 'string' ? WORDS.reduce((t, [a, b]) => t.split(a).join(b), v) : Array.isArray(v) ? v.map(reword) : v && typeof v === 'object' && typeof v !== 'function' ? Object.fromEntries(Object.entries(v).map(([k, q]) => [k, typeof q === 'function' ? q : reword(q)])) : v;
 const WORDS2 = [['Go up the ramp, turn right onto the sovev, and put blood on the southeast corner', 'Go up the ramp, turn right, and put blood on the southeast horn'], ['Hang the animal on the iron hooks', 'Hang the animal'], ['Go into the Heichal', 'Go into the Ohel Moed'], ['Leave the Heichal', 'Leave the Ohel Moed'], ['the Heichal', 'the Ohel Moed']];
 const reword2 = v => reword(typeof v === 'string' ? WORDS2.reduce((t, [a, b]) => t.split(a).join(b), v) : Array.isArray(v) ? v.map(reword2) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, q]) => [k, typeof q === 'function' ? q : reword2(q)])) : v);
@@ -28,7 +29,7 @@ const reword2 = v => reword(typeof v === 'string' ? WORDS2.reduce((t, [a, b]) =>
 export function kohenHere(seed, type = 'olah', o = {}) {
   const d = kohenKorban(seed, type, o), steps = d.steps.filter(s => !['jug', 'nesachim'].includes(s.id)).map(s => { s = reword2(s); if (s.talk) { s.talk = { ...s.talk, geo: false }; delete s.talk.town; } if (s.id === 'mizrak' || s.id === 'emurim') s.src = [['Shemos 27:3', S + 'Exodus.27.3']]; return s; });
   if (type !== 'chatas') steps.splice(steps.findIndex(s => s.id === 'salt'), 0, { id: 'mishkan-ramp', type: 'reach', points: 5, title: 'Go around to the foot of the ramp, on the south', at: 'mishkan-rampOn', src: [['Rashi, Shemos 27:5', S + 'Rashi_on_Exodus.27.5']], done: 'The ramp is smooth, without steps, and its foot comes close to the southern hangings.' });
-  return { ...d, steps, place(plan) { if (!plan.hooks) for (const id of ['hang', 'flay', 'open']) { const i = steps.findIndex(s => s.id === id); if (i >= 0) steps.splice(i, 1); } }, intro: reword2(d.intro), settle: picks => reword2(d.settle(picks)) };
+  return { ...d, steps, place(plan) { eatSpots(plan); if (!plan.hooks) for (const id of ['hang', 'flay', 'open']) { const i = steps.findIndex(s => s.id === id); if (i >= 0) steps.splice(i, 1); } }, intro: reword2(d.intro), settle: picks => reword2(d.settle(picks)) };
 }
 export const kohenOlah = (seed, o) => kohenHere(seed, 'olah', o);
 

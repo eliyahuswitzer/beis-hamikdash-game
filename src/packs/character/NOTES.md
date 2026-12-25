@@ -14,3 +14,4 @@ The button "Your character" on the first screen: age, voice, skin, face, hair, b
 - Only the choices are saved, with the player's preferences. The panel says that the age is the figure's, so nobody is asked for his own.
 - `w.look(kind)` gives the look, `body.userData.relook(look)` puts it on the figure that is there, so clothes and what he holds stay. `w.show(true | 'face' | false)` is the close view.
 - Test: `node tools/tests/character.mjs [phone] [role] [building]`. Any other test runs with a look of its own with `CHARACTER='{"age":"old","beard":2}'`.
+- The skin colors are the same for every role.

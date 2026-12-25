@@ -51,9 +51,9 @@ export const SCENES = {
   lean: { len: 4.6, shots: [[0, [2.7, 1.9, 2.3], [.2, 1.7, 0], { of: 'beast', to: [2.3, 1.7, 1.9] }], [.55, [.2, 2.5, 2.8], [.2, 2, 0], { of: 'beast', to: [.4, 2.3, 2.4] }]], hands: (a, c, k) => ({ L: a.horn(-1), R: a.horn(1), k: ease(k / .14) }), beast(b, k) { const q = ease(k * 3); b[1].rotation.y = b[2].rotation.y = 0; b[1].rotation.z -= .14 * q; b[0].position.y -= .035 * q; }, limbs(b, k, t, q) { b.spine.rotation.z -= .16 * q * ease(k * 2); b.spine.rotation.x += sin(t * 19) * .006 * q; } },
   viduy: { len: 5.5, shots: [[0, [2.6, 2.3, 2.9], [.3, 2.3, 0], { to: [2.9, 2.1, 1.3] }]], hands: (a, c, k) => ({ L: a.horn(-1), R: a.horn(1), k: ease(k / .1) }), beast(b) { b[1].rotation.y = b[2].rotation.y = 0; } },
   wave: { len: 2.8, shots: [[0, [3.4, 3.1, 1.7], [0, 2.6, 0], { to: [3, 3, 1.4] }]] },
-  // The lamb lies on its side with its back to the view, so the wound is not seen. He crouches at its neck, with the bowl in his right hand.
+  // The lamb lies on its side with its back to the view, so the wound is not seen. He stands bent low at its neck, with the bowl in his right hand: every avodah is done standing, and whoever receives the blood bends (Rambam, Bias HaMikdash 5:16-17).
   // Until he brings the bowl under it, the blood runs onto the floor. `c.rush` is how long he has waited.
-  fill: { len: 3.8, pose: k => k < .86 ? 'wash' : null, neck: a => a.B(1.56, .46, -.04), bowl(a, k) { return a.B(.95, 1.35, .75).lerp(a.B(1.2, .24, -.02), ease(k / .09)).lerp(a.B(.95, 1.9, .3), ease((k - .84) / .14)); },
+  fill: { len: 3.8, pose: k => k < .86 ? 'catch' : null, neck: a => a.B(1.56, .46, -.04), bowl(a, k) { return a.B(.95, 1.35, .75).lerp(a.B(1.2, .24, -.02), ease(k / .09)).lerp(a.B(.95, 1.9, .3), ease((k - .84) / .14)); },
     shots: [[0, [4.6, 3.1, 1.5], [.95, 1.05, .1], { to: [4.2, 2.8, 1.1] }], [.42, [3.5, 2.7, -.5], [1.15, .85, .1], { to: [3.3, 2.5, -.2] }], [.84, [4.4, 3, 1.8], [.6, 1.7, .1]]],
     // The animal lies where it was held, so he comes to its neck, wherever he stood.
     root(a, c) { const p = c.spot || a.S; a.at(0, 'go', () => { a.go = a.t; }); const t = ease((a.t - (a.go ?? a.t)) / .5), w = facing(p, c.aim); return { x: a.S.x + (p.x - a.S.x) * t, z: a.S.z + (p.z - a.S.z) * t, face: a.S.face + Math.atan2(sin(w - a.S.face), Math.cos(w - a.S.face)) * t }; },

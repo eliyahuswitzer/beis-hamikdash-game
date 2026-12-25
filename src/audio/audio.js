@@ -5,7 +5,7 @@ import { DOING } from './doing.js';
 
 // Effects that come in several versions, so that they don't repeat, and how loud each one is beside the others.
 const SETS = { step: ['step1', 'step2', 'step3', 'step4', 'step5'], shoe: ['shoe1', 'shoe2'], coins: ['coins1', 'coins2', 'coins3'], baa: ['baa1', 'baa2'] };
-const LEVEL = { step: .34, shoe: .3, baa: .5, goat: .4, coins: .4, birds: .22, wind: .3, crowd: .45, fire: .5, water: .45, trumpets: .55, harp: .5, chime: .55, thought: .5, clap: .4, cheer: .5, swish: .5, cloth: .5, tap: .5 };
+const LEVEL = { step: .34, shoe: .3, baa: .5, goat: .4, coins: .4, birds: .22, wind: .3, crowd: .45, fire: .5, water: .45, trumpets: .55, harp: .5, chime: .55, thought: .5, clap: .4, cheer: .5, swish: .5, cloth: .5, tap: .5, magreifah: 1, flute: .35 };
 const wait = s => new Promise(r => setTimeout(r, s * 1000));
 
 const SOFT = .5;
@@ -100,10 +100,11 @@ export class Sound {
   async effect(name) { await this.effects(); const e = this.fxIndex[name]; return e && { buffer: await this.clip('effects.mp3', e[0], e[1]), loop: e[2] }; }
   play(buffer, to, { vol = 1, rate = 1, pan = 0, when = 0 } = {}) { const a = this.a, s = a.createBufferSource(), g = a.createGain(), p = a.createStereoPanner(); s.buffer = buffer; s.playbackRate.value = rate; g.gain.value = vol; p.pan.value = pan; s.connect(g).connect(p).connect(to); s.start(when || a.currentTime); s.gain = g; return s; }
 
+  // The flute is music too, so the music of the game steps back while it plays.
   // --- effects. `pan` is -1 for the left ear to 1 for the right; `far` is the distance in amos.
   async fx(name, { vol = 1, pan = 0, far = 0, rate = 1 } = {}) {
     if (!this.a || this.muted) return; const set = SETS[name], pick = set ? set[Math.random() * set.length | 0] : name;
-    try { const e = await this.effect(pick); if (e) return this.play(e.buffer, this.bus.effects, { vol: vol * (LEVEL[name] ?? .6) / (1 + far / 9), pan, rate: rate * (set ? .94 + Math.random() * .12 : 1) }); } catch {}
+    try { const e = await this.effect(pick); if (e && name === 'flute' && !this.speaking) { this.under(.35); setTimeout(() => this.speaking || this.under(1), e.buffer.duration * 1000); } if (e) return this.play(e.buffer, this.bus.effects, { vol: vol * (LEVEL[name] ?? .6) / (1 + far / 9), pan, rate: rate * (set ? .94 + Math.random() * .12 : 1) }); } catch {}
   }
   // A sound that lasts as long as it is asked for: call this on every frame while the water runs, and it fades by itself afterward.
   hold(name, vol = 1) {
@@ -121,6 +122,7 @@ export class Sound {
 
   // Set `hebrew` to a function that gives the Hebrew of an English line, and every line is said in Hebrew. Set it to null for English.
   // --- voices. Both answer with a promise that ends when the line does. A new line takes the place of the last one.
+  // `full` is the whole question when `text` is only its quoted words, for a question whose Hebrew exists only as a whole.
   say(l) { return this.voice(l, false); }
   think(l) { return this.voice(l, true); }
   // A thought that comes back is quieter: the second time clearly, from the third a little more, and never lower than that. fresh() starts over, for a new mission.
@@ -137,8 +139,8 @@ export class Sound {
   hush() { this.turn++; this.speaking = false; this.untell(false); const t = this.a?.currentTime; for (const s of this.line || []) { s.gain.gain.setTargetAtTime(0, t, .05); try { s.stop(t + .4); } catch {} } this.line = null; if (this.a) this.lift(); try { speechSynthesis.cancel(); } catch {} }
   veil(on) { const t = this.a.currentTime, v = this.bus; v.veil.frequency.setTargetAtTime(on ? 700 : 20000, t, on ? .18 : .5); v.world.gain.setTargetAtTime(this.volume.world * (on ? .4 : 1), t, .3); }
   lift() { this.veil(false); this.under(1); }
-  async voice({ text, lang = 'en', who, pan = 0, far = 0 }, mind) {
-    if (!this.a || !text) return; if (lang === 'en' && this.hebrew) { const h = this.hebrew(text); if (h && h !== text) { text = h; lang = 'he'; } } this.hush(); if (this.muted || !this.volume.voices) return; this.speaking = true; const turn = this.turn, a = this.a, parts = sentences(text); let clips = [];
+  async voice({ text, full, lang = 'en', who, pan = 0, far = 0 }, mind) {
+    if (!this.a || !text) return; if (lang === 'en' && this.hebrew) { let h = this.hebrew(text); if (full && h === text && (h = this.hebrew(full)) !== full) h = [...h.matchAll(/[“״]([^”״]+)[”״]/g)].map(m => m[1]).join(' '); if (h && h !== text && h !== full) { text = h; lang = 'he'; } } this.hush(); if (this.muted || !this.volume.voices) return; this.speaking = true; const turn = this.turn, a = this.a, parts = sentences(text); let clips = [];
     try {
       const i = await this.index(), v = this.voiceOf(who, mind), found = this.recorded(i.clips[lang] || {}, parts, v, mind);
       if (found) clips = await Promise.all(found.map(c => this.clip(i.packs[c[0]], c[1], c[2])));

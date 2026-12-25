@@ -22,6 +22,8 @@ function pile(list) {
 export function salt(g, k) { for (const h of g.userData.pieces || []) { const q = h.userData.salt; q.count = Math.floor(q.instanceMatrix.count * max(0, min(1, k))); } }
 export function turnOver(g, k) { const l = g.userData.pieces || []; l.forEach((h, i) => { const f = ease(k * 2 - i / l.length); h.rotation.order = 'YXZ'; h.rotation.x = f * PI; h.userData.up ??= h.position.y; h.position.y = h.userData.up + sin(f * PI) * .16; }); }
 export const eimurim = () => pile([['tail', .06, .08, -.06, .5, .85], ['fat', -.04, .17, .05, .3, .85], ['kidneys', .11, .29, .1, 1, .85], ['lobe', -.14, .29, -.08, 2.2, .85]]);
+// The chest and the right thigh, which are waved with the emurim of a shelamim. They lie on the fats, and the kidneys and the lobe on them (Rambam, Maaseh Hakorbanos 9:8).
+export const gift = () => { const g = pile([['chest', .04, .28, .2, .2, .7], ['leg', .03, .25, -.2, .1, .72]]); g.name = 'gift'; return g; };
 // What each of the kohanim carries, one piece on each hand: the first is in his right hand, the second in his left (Tamid 4:3). The fat covers the cut of the head.
 export const LIMBS = {
   headleg: () => pile([['head', 0, .16, .3, 0, .95], ['fat', .13, .56, .3, .4, .55], ['leg', .06, 0, -.3, .1, 1]]), arms: () => pile([['arm', .05, .02, .28, 0, 1.05], ['arm', .05, .02, -.28, 0, 1.05]]),

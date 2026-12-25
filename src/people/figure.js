@@ -5,13 +5,11 @@ import plainFig from '../figures/plain.js';
 import kohenFig from '../figures/kohen.js';
 import womanFig from '../figures/woman.js';
 import gadolFig from '../figures/gadol.js';
+import { unpack } from '../figures/unpack.js';
 // The people: which sculpted parts each wears, how the parts are put together, and the shader that colors them and moves their faces and clothes.
 // One unit is one amah when the scale is 1. The figures are sculpted 172 cm tall, which is 3.35 units. Everyone faces +x.
 export const CM = 1 / 51.3, C = (...l) => l.map(h => new THREE.Color(h));
-export function unpack(str) { // the inverse of pack() in tools/sculpt/sdf.mjs
-  const b = Uint8Array.from(atob(str), c => c.charCodeAt(0)), d = new DataView(b.buffer), n = d.getUint32(0, true), t = [4, 8, 12].map(o => d.getUint32(o, true)); let q = 16; const cut = l => b.slice(q, q += l);
-  const o = { n, pos: new Int16Array(cut(n * 6).buffer), nor: new Int8Array(cut(n * 4).buffer), look: cut(n * 2), bone: cut(n * 4), weight: cut(n * 4) }; q += q % 2; o.index = t.map(l => new Uint16Array(cut(l * 2).buffer)); return o;
-}
+export { unpack };
 const parts = new Map(), part = (src, k) => { const id = SRC.indexOf(src) + k; if (!parts.has(id)) parts.set(id, unpack(src.parts[k])); return parts.get(id); }, SRC = [heads, manFig, plainFig, kohenFig, womanFig, gadolFig];
 // Joins parts into three meshes (near, middle, far) that share one set of vertices.
 export function join(list, unit = CM) {

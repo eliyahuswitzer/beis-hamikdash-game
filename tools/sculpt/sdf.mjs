@@ -1,4 +1,5 @@
 // Small signed-distance toolkit and a surface-nets mesher. Lengths are centimetres.
+import { squeeze } from './squeeze.mjs';
 export const { abs, min, max, sqrt, sin, cos, atan2, hypot, PI, floor, exp } = Math;
 export const clamp = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t;
 export const ss = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
@@ -68,9 +69,9 @@ export function bake(parts, S) {
   }
   console.log('  total', sum.join(' ')); return out;
 }
-// Per vertex: int16 position (1/100 cm), int8 normal, uint8 shade, material, bones, weights. Then the three uint16 lists.
+// Per vertex: position (1/100 cm), normal, shade, material, bones, weights. Then the three lists. squeeze() makes the text.
 export function pack(o) {
-  const n = o.P.length / 3, t = o.I.map(l => l.length); if (n > 65535) throw Error('too many vertices'); const b = Buffer.alloc(16 + n * 20 + 4 + (t[0] + t[1] + t[2]) * 2); let q = 16; b.writeUInt32LE(n, 0); t.forEach((v, i) => b.writeUInt32LE(v, 4 + i * 4));
-  for (const v of o.P) { b.writeInt16LE(clamp(Math.round(v * 100), -32767, 32767), q); q += 2; } for (let i = 0; i < n; i++) { const l = hypot(o.N[i * 3], o.N[i * 3 + 1], o.N[i * 3 + 2]) || 1; for (let j = 0; j < 3; j++) b.writeInt8(Math.round(o.N[i * 3 + j] / l * 127), q++); q++; }
-  for (let i = 0; i < n; i++) { b[q++] = Math.round(o.A[i] * 255); b[q++] = o.M[i]; } for (const v of o.B) b[q++] = v; for (const v of o.W) b[q++] = Math.round(v * 255); q += q % 2; for (const l of o.I) for (const v of l) { b.writeUInt16LE(v, q); q += 2; } return b.subarray(0, q).toString('base64');
+  const n = o.P.length / 3; if (n > 65535) throw Error('too many vertices'); const nor = new Int8Array(n * 4), look = new Uint8Array(n * 2);
+  for (let i = 0; i < n; i++) { const l = hypot(o.N[i * 3], o.N[i * 3 + 1], o.N[i * 3 + 2]) || 1; for (let j = 0; j < 3; j++) nor[i * 4 + j] = Math.round(o.N[i * 3 + j] / l * 127); look[i * 2] = Math.round(o.A[i] * 255); look[i * 2 + 1] = o.M[i]; }
+  return squeeze({ n, pos: Int16Array.from(o.P, v => clamp(Math.round(v * 100), -32767, 32767)), nor, look, bone: Uint8Array.from(o.B), weight: Uint8Array.from(o.W, v => Math.round(v * 255)), index: o.I });
 }

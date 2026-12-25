@@ -6,7 +6,7 @@
 export const SOURCES = {
   sameday:    { ref: 'Rambam, Bias Hamikdash 5:3', status: 'read', say: 'A kohen who washed his hands and feet in the morning does not wash again all day and the night after it, as long as he does not leave the Mikdash, sleep, use the bathroom, or let his mind wander from it.' },
   clothes:    { ref: 'Rambam, Klei HaMikdash 8:1-2, 8:16', status: 'recall', say: 'An ordinary kohen wears a white woven kesones, michnasayim, migbaas and a colored avnet. The kesones is woven in a box pattern. How the cloth hangs, the shape of the wound migbaas and the faces are guesses.' },
-  smallramp:  { ref: 'Rambam, Beis HaBechirah 2:14; Zevachim 62b', status: 'recall', say: 'Two small ramps came off the ramp, one to the sovev and one to the yesod. Only the one to the sovev is drawn, and its shape is a guess.' },
+  smallramp:  { ref: 'Rambam, Beis HaBechirah 2:14; Zevachim 62b; Tosafos, Zevachim 64a', status: 'read', say: 'Two small ramps came off the ramp, one to the sovev and one to the yesod. Tosafos adds one on the west, for coming down from the sovev after going around. The one to the yesod is not drawn, and their shapes are a guess.' },
   carving:    { ref: 'No source used', status: 'guess', say: 'The leaves on the column tops, the mouldings around the gates and the size of the stones were chosen for looks. The city and the trees are scenery.' },
   mount:      { ref: 'Middos 2:1; Rambam, Beis HaBechirah 5:1, 5:6', status: 'read', say: 'Har Habayis is 500 by 500 amos. The largest open space is on the south, then the east, then the north, and the least on the west.' },
   placement:  { ref: 'Tosafos Yom Tov on Middos 2:1', status: 'read', say: 'From the Azarah to the walls: south 250 amos, east 213, north 115, west 100.' },

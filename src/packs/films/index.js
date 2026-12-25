@@ -2,10 +2,10 @@ import { T } from '../../engine/lang.js';
 // Short painted films of each building, one after the other. AI painted them over views of this game, and each was checked against the sources.
 // The files are in textures/films/. None is loaded before someone opens the films.
 const SETS = {
-  sheini: [['sunrise', 'The Beis Hamikdash at sunrise'], ['city', 'The Beis Hamikdash and Yerushalayim'], ['azarah', 'In the Azarah'], ['mizbeach', 'The Mizbeach in the afternoon'], ['ramp', 'The Mizbeach and its ramp'], ['heichal', 'The Heichal'], ['dusk', 'After sunset'], ['night', 'The Mizbeach at night']],
-  mishkan: [['mishkan', 'The Mishkan at dawn'], ['mishkan-inside', 'Inside the Mishkan']],
+  sheini: [['sunrise', 'The Beis Hamikdash at sunrise'], ['city', 'The Beis Hamikdash and Yerushalayim'], ['nashim', 'In the Ezras Nashim'], ['azarah', 'In the Azarah'], ['mizbeach', 'The Mizbeach in the afternoon'], ['ramp', 'The Mizbeach and its ramp'], ['heichal', 'The Heichal'], ['dusk', 'After sunset'], ['night', 'The Mizbeach at night'], ['altar-night', 'By the steps of the Duchan at night']],
+  mishkan: [['mishkan', 'The Mishkan at dawn'], ['mishkan-court', 'In the courtyard of the Mishkan'], ['mishkan-inside', 'Inside the Mishkan']],
   rishon: [['rishon', 'The first Beis Hamikdash'], ['rishon-yam', 'The Yam that Shlomo made'], ['rishon-heichal', 'The Heichal']],
-  shlishi: [['shlishi', 'The third Beis Hamikdash']],
+  shlishi: [['shlishi', 'The third Beis Hamikdash'], ['shlishi-gate', 'A gate of the inner court at night']],
 };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = T(text); return e; };
 const button = (text, go) => { const b = el('button', '', text); b.type = 'button'; b.onclick = go; return b; };

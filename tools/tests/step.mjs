@@ -3,7 +3,7 @@
 import { open } from './play.mjs';
 const [tag, id, opts, ...want] = process.argv.slice(2), E = process.env, { b, p } = await open(+E.W || 640, +E.H || 400, !!E.W), shots = [];
 if (E.B) await p.evaluate(async B => { const C = await import('/src/data/catalog.js'); __game.w.ui.on.pick('building', C.BUILDINGS.find(q => q.id === B)); }, E.B);
-await p.evaluate(([id, s, o]) => { const G = __game; G.day.on.play(G.make(id, s, o)); }, [id, +E.SEED || 5, JSON.parse(opts || '{}')]); await p.click('button:text-is("Begin")');
+await p.evaluate(([id, s, o, B]) => { const G = __game; G.day.on.play(G.make(id, s, o), B); }, [id, +E.SEED || 5, JSON.parse(opts || "{}"), !!E.B]); await p.click('button:text-is("Begin")');
 if (!E.UI) await p.addStyleTag({ content: 'body>*:not(#view):not(#hush),#hud>*{opacity:0!important}' });
 const snap = async name => { await p.evaluate(() => { __game.step(.001); for (let i = 0; i < 40; i++) __game.camera(); __game.render(); }); shots.push([name, (await p.screenshot({ type: 'jpeg', quality: 78 })).toString('base64')]); };
 for (const q of want) {

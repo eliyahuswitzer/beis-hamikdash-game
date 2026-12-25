@@ -22,7 +22,7 @@ function open(w) {
     rows.push(() => { const d = law(role, building, mine.age), a = ageFor(mine, role, building), beard = s.querySelector('.ch-beard'); say.replaceChildren(); if (a.id !== mine.age) say.append(el('p', '', `You picked ${AGES.find(q => q.id === mine.age).name}. As a ${who} here he is ${a.name}.`));
       for (const n of d.notes) { const p = el('p', '', n.why), k = el('a', '', n.src[0]); k.href = n.src[1]; k.target = '_blank'; k.rel = 'noopener'; p.append(' ', k); say.append(p); } if (beard) beard.hidden = !!a.young; });
     row('Voice', VOICES.map(([v, text]) => ({ v, text })), () => mine.voice, q => { change(w, { voice: q.v }); w.sound.start(); w.sound.say({ who: 'me', text: LINE }); });
-    row('Skin', SKINS.map((c, v) => ({ v, color: `#${c.getHexString()}`, text: `Skin color ${v + 1}` })), () => mine.skin, q => change(w, { skin: q.v }));
+    row('Skin', SKINS.map((c, v) => ({ v, c })).sort((a, b) => (b.c.r + b.c.g + b.c.b) - (a.c.r + a.c.g + a.c.b)).map(({ v, c }, i) => ({ v, color: `#${c.getHexString()}`, text: `Skin color ${i + 1}` })), () => mine.skin, q => change(w, { skin: q.v }));
     row('Face', FACES.map((_, v) => ({ v, text: String(v + 1) })), () => mine.face, q => change(w, { face: q.v }));
     row('Hair', HAIRS.map(([text, color], v) => ({ v, color, text })), () => mine.hair, q => change(w, { hair: q.v }));
     row('Beard', BEARDS.map(([text], v) => ({ v, text })), () => mine.beard, q => change(w, { beard: q.v })).classList.add('ch-beard');

@@ -46,4 +46,12 @@ Left out on purpose
 - The meat is his and is eaten in the Azarah by male kohanim. That it is his is written in Klei Hamikdash 4:7.
 - Flour: nothing is taken with a kometz, all of it is salted and thrown on the fire (Ma'aseh Hakorbanos 12:9, 13:12). The Gemara (Menachos 74a) also has an opinion that a kometz is taken and burned by itself. No thought is asked there: there is no pigul in a minchah that is burned whole (Pesulei Hamukdashin 18:8), and for a wrong name we found nothing written.
 
+## Who eats it, and where (`src/data/missions/eating.js`, and `eating.js` here)
+- The last two steps of shelamim, todah, chatas and asham, in every building: `share` at the marble table (what went up, what the kohanim get, what is left) and `give` (to the owner, or to a kohen in the Azarah). An olah has one sentence instead: nobody eats it, and the hide is for the kohanim. `eat: false` leaves all of it out, for a mission that has its own ending (`own.js`, the unusual korbanos).
+- Sources: Ma'aseh Hakorbanos 5:19, 9:6, 9:12, 9:21, 10:1-10, 11:5, Zevachim 5:3-7. In the Mishkan the words become the courtyard and the camp of Yisrael (Zevachim 14:4).
+- Until midnight, as the Chachamim said (10:8). From the Torah it is until dawn.
+- Guesses: that another kohen cuts up the meat while he is on the Mizbeach, that the owner waits for his meat in the Ezras Yisrael, and that a kohen asks him where it is eaten. The Rambam cuts up the meat before the tenufah (9:6); here the chest and the thigh are taken off then, and the rest is seen later.
+- The meat is drawn without the fat, because the fat was burned. The breads of the todah are told and not seen.
+
+Tests: `B=rishon` (or shlishi, mishkan) plays a mission in that building.
 Tests: `ID=minchah OPTS='{"kind":"soles"}' FAST=1 node tools/tests/k.mjs tag x right`, and `step.mjs` for single scenes.

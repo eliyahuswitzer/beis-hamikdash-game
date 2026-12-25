@@ -54,7 +54,7 @@ export default { id: 'sukkah', name: 'Sukkah', he: 'סוכה', sefaria: 'Mishnah
     ],
     7: [
       { he: 'מיד התינוקות שומטין את לולביהן.', en: 'Right away the children let go of their lulavim,', say: 'On the seventh day. So the Rambam explains, and the Bartenura as a second explanation. Rashi: the grown-ups pull the lulavim out of the children’s hands and eat the children’s esrogim, and nobody minds, because that was the custom in the simchah (45a).', game: 'Where this happened is our guess.', ...FEST('children', ...YARD) },
-      { he: 'ואוכלין אתרוגיהן:', en: 'and eat their esrogim.', say: 'A grown-up may not eat his that whole day, by Rabbi Yochanan and the Rambam (Lulav 7:27). Reish Lakish permits it (Sukkah 46b). Outside Eretz Yisrael it is forbidden today on the eighth day too.', say: 'Grown-ups don’t eat theirs that day. Another explanation: the grown-ups take the lulavim and esrogim from the children, as a game of Yom Tov, and nobody minds (Bartenura brings both).' },
+      { he: 'ואוכלין אתרוגיהן:', en: 'and eat their esrogim.', say: 'A grown-up may not eat his that whole day, by Rabbi Yochanan and the Rambam (Lulav 7:27). Reish Lakish permits it (Sukkah 46b). Outside Eretz Yisrael it is forbidden today on the eighth day too. Another explanation: the grown-ups take the lulavim and esrogim from the children, as a game of Yom Tov, and nobody minds (Bartenura brings both).' },
     ],
     8: [
       { he: 'ההלל והשמחה שמונה. כיצד', en: 'Hallel and simchah are eight. How?', ...lulav('hallel', 0, .5) },

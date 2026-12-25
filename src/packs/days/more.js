@@ -2,9 +2,10 @@
 import { T, V, std, metal, lathe, mesh, ease } from './kit.js';
 import { trumpet } from '../sukkos/things.js';
 import { sit } from '../stories/cast.js';
+import { DRESS } from '../../people/figure.js';
 import { animal, trot, gesture } from '../../engine/actors.js';
 const sef = (book, c, h) => `https://www.sefaria.org/${encodeURIComponent(book.replace(/ /g, '_')).replace(/'/g, '%27')}.${c}.${h}`;
-const from = (name, book) => (c, h) => [`${name} ${c}:${h}`, sef(book, c, String(h).replace('–', '-'))];
+export const from = (name, book) => (c, h) => [`${name} ${c}:${h}`, sef(book, c, String(h).replace('–', '-'))];
 export const kh = from('Rambam, Kiddush Hachodesh', 'Mishneh Torah, Sanctification of the New Month'), bik = from('Rambam, Bikkurim', 'Mishneh Torah, First Fruits and other Gifts to Priests Outside the Sanctuary'), chan = from('Rambam, Megillah Vachanukah', 'Mishneh Torah, Scroll of Esther and Hanukkah');
 export const rh = from('Mishnah Rosh Hashanah', 'Mishnah Rosh Hashanah'), men = from('Mishnah Menachos', 'Mishnah Menachot'), mbik = from('Mishnah Bikkurim', 'Mishnah Bikkurim'), mid = from('Mishnah Middos', 'Mishnah Middot'), bk = from('Mishnah Bava Kamma', 'Mishnah Bava Kamma'), taan = from('Mishnah Taanis', 'Mishnah Taanit');
 
@@ -13,6 +14,9 @@ export const gem = (name, book, daf) => [`${name} ${daf}`, `https://www.sefaria.
 // ---- people
 export const man = (id, at, name, face, o) => ({ id, kind: 'man', at, face, name, ...o });
 export const talk = (act, id, at, title, who, o) => act(id, at, title, 'Listen to him', 'shalom', `${at}At`, { with: who, hold: 1, ...o });
+// The avnet has wool and linen together, and is worn only for the avodah (Rambam, Klei Hamikdash 8:11-12). `on` false takes it off a kohen.
+export const avnet = (g, on) => { const u = g.userData; if (!u.dress || (u.avnet ?? true) === on) return g; u.avnet = on; u.dress(DRESS.kohen[0], DRESS.kohen[1].filter(k => on || k !== 'belt'));
+  if (!u.waist) { u.waist = mesh(new T.LatheGeometry([[.2, -.03], [.236, .05], [.243, .16], [.232, .28], [.19, .38]].map(q => new T.Vector2(...q)), 30).scale(.96, 1, 1.3), std('#bfbbb0', { roughness: 1 })); u.waist.position.y = .02; u.bones.spine.add(u.waist); } u.waist.visible = !on; return g; }; // the tunic has a gap under the avnet, and linen goes there
 export const seat = f => { f.each = (q, t) => sit(f.g, 1, t); return f; };
 export const chat = (c, f, every = 7, list = ['talk', 'nod', 'shrug', 'laugh']) => { let k = 0; const go = () => { gesture(f.g, list[(k++ + f.i) % list.length]); c.after(every + (f.i % 5) * .7, go); }; if (!c.jump) c.after((f.i * 1.7) % every, go); else setTimeout(() => { c.after((f.i * 1.7) % every, go); }, 0); return f; };
 export const table = (c, x, y, z, w = 6, d = 1.7, h = 1.5, color = '#7a5330') => { const m = std(color, { roughness: .75 }), g = new T.Group(); g.add(mesh(new T.BoxGeometry(w, .16, d), m, 0, h - .08, 0)); for (const a of [-1, 1]) for (const b of [-1, 1]) g.add(mesh(new T.BoxGeometry(.18, h - .16, .18), m, a * (w / 2 - .3), (h - .16) / 2, b * (d / 2 - .25))); g.traverse(q => { q.receiveShadow = true; }); return c.thing(g, x, y, z); };
