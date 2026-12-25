@@ -5,7 +5,7 @@ What it adds: the men who sit in Lishkas HaGazis, the talk with them, the activi
 - `texts.js`: every line and its source. `seats.js`: the men and how they sit. `law.js`: the course of a case. `chase.js`: the kohanim who run after him.
 - The points go at the moment he steps in, so going back in time leads to just before it. Going back, a new building and leaving all call `cancel()`, which puts everybody back.
 - With "Do not allow them" in the settings nothing here starts.
-- Lashes and death are told and never shown. The Kodesh Hakodashim can be run into where the building has a room for it. Elsewhere the screen goes light, as before.
+- Lashes and death are told and never shown. The Kodesh Hakodashim can be run into. Nothing is shown of what follows.
 - The chase: people notice, up to six kohanim run after him, and he is caught when they have held on to him for about a second. Until then he can run, turn, and get away by leaving the holy part and being far from everybody. Every further place he runs into takes its points at once, without a question.
 - Nobody follows him behind the paroches. They wait outside, and he has to come out by himself.
 - A building gets this by having a zone with the id `kodesh` (or `mishkan-kodesh`) behind its paroches, and `traksin` for the amah between two curtains. `CROSSINGS` in `src/data/deeds.js` knows these three.

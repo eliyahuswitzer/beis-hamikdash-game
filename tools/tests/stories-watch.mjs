@@ -1,0 +1,13 @@
+// node stories-watch.mjs id[,id...]: lets each story be watched to its end at full speed, then goes back to the middle, refreshes there, and skips the rest
+const [ids]=process.argv.slice(2),{open}=await import('./play.mjs'),{b,p}=await open(500,400);let bad=0;p.on('pageerror',()=>bad++);p.on('console',m=>{if(m.type()==='error'&&!/ERR_|404/.test(m.text()))bad++});
+const at=()=>p.evaluate(()=>{const G=__game,m=G.mission();return m?{i:m.i,of:G.def().steps.length,id:m.step?.id,wear:G.w.body.userData.looks.kind,carry:G.w.carry||'',hour:+G.w.hour.toFixed(1),me:[G.me.x,G.me.z].map(Math.round)}:null}),ok=(n,v,x='')=>{console.log(v?'  ok ':'  BAD',n,x);if(!v)bad++};
+const steps=async(until,most=900)=>{const seen={};for(let g=0;g<most;g++){const r=await p.evaluate(u=>{const G=__game,m=G.mission();for(let i=0;i<30&&m.step&&m.i<u;i++)G.run(1/30,200);return{i:m.i,id:m.step?.id,end:!m.step}},until);seen[r.id]=(seen[r.id]||0)+1;if(r.end||r.i>=until)return true;if(g%6===0)await p.waitForTimeout(1)}console.log('   stuck',JSON.stringify(seen));return false};
+for(const id of ids.split(',')){console.log(id);
+ await p.evaluate(()=>{if(document.body.dataset.mode!=='home')document.getElementById('main').click();[...document.querySelectorAll('#sheet button')].find(q=>/^Stories/.test(q.textContent)).click()});await p.click(`[data-story="story-${id}"]`);await p.click('button:text-is("Begin")');
+ await p.evaluate(()=>{__game.auto.start();__game.auto.speed=16});const n=(await at()).of,half=Math.ceil(n*.6);
+ const t=Date.now();ok('watched to step '+half,await steps(half),`${((Date.now()-t)/1000).toFixed(0)} s`);await p.evaluate(()=>{__game.auto.stop();__game.step(1/60)});const a=await at();
+ await p.evaluate(()=>dispatchEvent(new Event('pagehide')));await p.reload();await p.waitForFunction(()=>window.__game&&document.getElementById('load').hidden);await p.click('#sheet button:has-text("Continue")');await p.evaluate(()=>{for(let i=0;i<20;i++)__game.step(1/60)});const c=await at();ok('after a refresh it is the same',c&&c.i===a.i&&c.wear===a.wear&&c.carry===a.carry&&Math.abs(c.hour-a.hour)<.4&&Math.hypot(c.me[0]-a.me[0],c.me[1]-a.me[1])<4,JSON.stringify([a,c]));
+ await p.evaluate(()=>{__game.auto.start();__game.auto.speed=16});ok('watched to the end',await steps(99));
+ ok('and it ends',/The|All/.test(await p.innerText('#sheet')),(await p.innerText('#sheet')).replace(/\n+/g,' / ').slice(0,70));
+ const h=await p.evaluate(()=>[...document.querySelectorAll('#story,#storyday')].filter(e=>!e.hidden).length+document.getElementById('storyveil').className);ok('nothing of the story stays on the screen',h==='0',h)}
+console.log(bad?`${bad} errors`:'no errors');await b.close();process.exit(bad?1:0);

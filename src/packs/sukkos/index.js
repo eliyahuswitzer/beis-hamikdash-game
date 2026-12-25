@@ -1,7 +1,8 @@
 // Sukkos in Bayis Sheini: the water, the aravos, the lulav and the Simchas Beis Hashoevah. After the Rambam, Temidin Umusafin 10 and Lulav 7 and 8, with details from the Mishnah and Gemara.
 import { R, M, G, act, go, watch, wash, day } from '../days/kit.js';
-import { water, aravos, lulavs, night, outside } from './place.js';
+import { water, aravos, lulavs, night, visit, young, outside } from './place.js';
 import * as stage from './stage.js';
+import { hands } from './dance.js';
 import { props, shows, scenes, cues } from './scenes.js';
 const L = R.lulav, W = R.tem, HOUR = 13.4;
 const look = (id, at, title, show, aim, o) => ({ id, type: 'watch', quiet: true, points: 5, title, at, show, aim, ...o });
@@ -59,7 +60,7 @@ const taking = () => ({
   ] });
 
 const base = { place: night, crowd: outside, hour: HOUR };
-const simcha = () => ({ ...base,
+const simcha = () => ({ ...base, place: visit,
   title: 'Come to the Simchas Beis Hashoevah', finished: 'You never saw such a simchah in your life', start: 'sukkos-start', stage: (w, c) => stage.party(w, c), introSrc: [L(8, 12), L(8, 13), M.suk(5, 1)],
   intro: 'It is a night of Chol Hamoed. The afternoon tamid is finished, and nobody is going home. “Whoever didn’t see the Simchas Beis Hashoevah,” they say, “never saw a simchah in his life.”',
   helpers: [man('asks', 'sukkos-asksAt', 'A man with a good idea', 0), man('chossid', 'sukkos-chossidAt', 'An old chossid', 0, { look: 33 }), man('sleep', 'sukkos-sleepAt', 'Your friend', -90)],
@@ -75,7 +76,7 @@ const simcha = () => ({ ...base,
     act('west', 'sukkos-east', 'The sky is getting light in the east', 'Turn around', 'sukkos-turn', 'sukkos-back', { hold: 0, perform: 7, points: 20, src: [M.suk(5, 4)], ask: 'Here everybody stops. Which way do you face?', choices: [{ text: 'To the west, to the Heichal', id: null }, { text: 'To the east, to see the sun come up', mark: ['To the east'], miss: 'Exactly here they turn their faces around to the west, and say, “Our eyes are to Hashem.”' }], effect0: 'sukkos-west', done: 'And now to shacharis. Nobody asked if you were tired.' }),
   ] });
 
-const lamps = () => ({ ...base,
+const lamps = () => ({ ...base, place: young,
   title: 'Light the great menorahs', finished: 'All of Yerushalayim has light', start: 'sukkos-start', hour: 12.6, stage: (w, c) => stage.party(w, c, { dark: true, player: true }), introSrc: [M.suk(5, 2), M.suk(5, 3), G('Sukkah', '52b')],
   intro: 'You are one of the young kohanim, and tonight you were picked for the ladders. The golden menorahs in the Ezras Nashim are fifty amos high. Somebody has to bring up the oil.',
   helpers: [{ id: 'old', kind: 'kohen', at: 'sukkos-asksAt', face: 0, name: 'An older Kohen' }],
@@ -83,11 +84,11 @@ const lamps = () => ({ ...base,
     act('wicks', 'sukkos-basket', 'Take wicks from the basket', 'Take them', 'sukkos-wicks', 'sukkos-basket', { hold: 0, perform: 2.4, points: 15, src: [R.klei(8, 6), M.suk(5, 3)], ask: 'What are these wicks made of?', choices: [{ text: 'Worn-out pants and belts of the kohanim', id: null }, { text: 'Somebody’s new belt. He won’t notice', mark: ['new belt'], miss: 'He will notice. The wicks are made of the pants and belts that are worn out.' }], effect: 'sukkos-wicks', done: 'You think that you recognize your uncle’s belt.' }),
     act('jar', 'sukkos-jars', 'Take a jar of oil', 'Lift it', 'sukkos-jar', 'sukkos-jars', { points: 10, src: [M.suk(5, 2), G('Sukkah', '52b')], effect: 'sukkos-oil', done: 'Thirty lug. It is heavier than you told everybody it would be.' }),
     talk('old', 'sukkos-asks', 'An older Kohen has advice for you', 'old', { points: 10, src: [G('Sukkah', '52b')], ask: '“First time on the ladder? Then listen. Up there, don’t…”', choices: [{ text: '“Don’t look down. I know.”', id: null }, { text: '“Don’t worry, I’ll climb it with no hands.”', mark: ['with no hands'], miss: 'The Gemara praises these boys just for getting up: it is a ladder, it is straight up, and the jar is full. Hands are allowed.' }], done: '“I was going to say, don’t sneeze.”' }),
-    act('climb', 'sukkos-ladder', 'Climb the ladder', 'Climb', 'sukkos-climb', 'sukkos-ladder', { hold: 9, points: 20, src: [M.suk(5, 2), G('Sukkah', '52b')], effect: 'sukkos-top', done: 'You are higher than the walls.' }),
+    go('climb', 'sukkos-high', 'Climb the ladder, all the way up', { points: 20, src: [M.suk(5, 2), G('Sukkah', '52b')], done: 'You are higher than the walls.' }),
     act('oil', 'sukkos-high', 'Pour the oil into the golden bowl', 'Pour it', 'sukkos-oil', 'sukkos-bowl', { hold: 0, perform: 5.5, points: 15, src: [M.suk(5, 2)], effect: 'sukkos-noCarry', done: 'Four bowls on each menorah, and a ladder for each one.' }),
     act('kindle', 'sukkos-high', 'Light it', 'Light it', 'sukkos-kindle', 'sukkos-bowl', { hold: 0, perform: 6.5, points: 20, src: [M.suk(5, 3)], effect: 'sukkos-lit:1', done: 'One after another, all of them are burning.' }),
     look('city', 'sukkos-high', 'Look out over Yerushalayim', 'sukkos-city', 'sukkos-city', { points: 10, src: [M.suk(5, 3)], during: 'You can see your own street.', done: 'Your mother’s courtyard is lit too. You try to wave, and remember the ladder.' }),
-    act('down', 'sukkos-high', 'Climb down again', 'Climb down', null, 'sukkos-lamps', { hold: 1.4, points: 5, src: [M.suk(5, 2)], effect: 'sukkos-down', done: 'The floor. You never noticed how nice it is.' }),
+    go('down', 'sukkos-ladder', 'Climb down again', { points: 5, src: [M.suk(5, 2)], done: 'The floor. You never noticed how nice it is.' }),
     go('nikanor', 'sukkos-nikanor', 'Go up to Shaar Nikanor. You blow the trumpet with your friend', { points: 10, src: [M.suk(5, 4)], done: 'Two kohanim stand here with two trumpets, and wait for the call of the morning.' }),
     act('one', 'sukkos-nikanor', 'The call of the morning!', 'Blow', 'sukkos-blow', 'sukkos-eastward', { hold: 0, perform: 6, points: 15, effect0: 'sukkos-dawn', src: [M.suk(5, 4)], effect: 'sukkos-tenth', done: 'Tekiah, teruah, tekiah.' }),
     act('two', 'sukkos-tenth', 'Go down to the tenth step, and blow again', 'Blow', 'sukkos-blow', 'sukkos-eastward', { hold: 0, perform: 6, points: 10, src: [M.suk(5, 4)], effect: 'sukkos-floor', done: 'The Leviim have put down their instruments to listen.' }),
@@ -111,13 +112,20 @@ const levi = () => ({ ...base,
     watch('end', 'sukkos-mystep', 'Listen to the trumpets go away to the east', 10, 'Tekiah, teruah, tekiah, all the way to the gate.', { points: 10, src: [M.suk(5, 4)], done: 'It is morning. The Leviim who sing at the tamid look at you with pity. You are one of them.' }),
   ] });
 
-export default day('sukkos', { props, shows, scenes, cues, stageEffects: ['fill', 'follow', 'holdIt', 'back', 'done', 'cut', 'stand', 'take', 'rest', 'hallel', 'kohen', 'song', 'dawn', 'west', 'wicks', 'oil', 'top', 'down', 'lit', 'noCarry', 'tenth', 'floor', 'east', 'kinnor'],
+const pack = day('sukkos', { props, shows, scenes, cues, stageEffects: ['fill', 'follow', 'holdIt', 'back', 'done', 'cut', 'stand', 'take', 'rest', 'hallel', 'kohen', 'song', 'dawn', 'west', 'wicks', 'oil', 'lit', 'noCarry', 'tenth', 'floor', 'east', 'kinnor'],
   days: [{ id: 'sukkos', name: 'Sukkos', ready: true, hour: 1 }],
   missions: [
     { id: 'sukkos-water', role: 'kohen', name: 'Pour the water', what: 'From the Shiloach up to the Mizbeach, with half the city behind you', make: pour },
     { id: 'sukkos-aravos', role: 'kohen', name: 'Stand up the aravos', what: 'Eleven amos of branch, and seven times around', make: willow },
-    { id: 'sukkos-lights', role: 'kohen', name: 'Light the great menorahs', what: 'A ladder of fifty amos, a jar of oil, and a trumpet at dawn', make: lamps },
+    { id: 'sukkos-lights', group: 'Simchas Beis Hashoevah', role: 'kohen', name: 'Light the great menorahs', what: 'A ladder of fifty amos, a jar of oil, and a trumpet at dawn', make: lamps },
     { id: 'sukkos-lulav', role: 'yisrael', name: 'Take your lulav', what: 'A morning in the Azarah on the second day', make: taking },
-    { id: 'sukkos-simcha', role: 'yisrael', name: 'Come to the Simchas Beis Hashoevah', what: 'A night of dancing, torches and no sleep', make: simcha },
-    { id: 'sukkos-steps', role: 'levi', name: 'Play on the fifteen steps', what: 'A kinnor, a crowd, and a long night', make: levi },
+    { id: 'sukkos-simcha', group: 'Simchas Beis Hashoevah', role: 'yisrael', name: 'Come to the Simchas Beis Hashoevah', what: 'A night of dancing, torches and no sleep', make: simcha },
+    { id: 'sukkos-steps', group: 'Simchas Beis Hashoevah', role: 'levi', name: 'Play on the fifteen steps', what: 'A kinnor, a crowd, and a long night', make: levi },
   ] });
+// The night has a place of its own on the front page. Each role has its own part in it.
+const NIGHT = [['sukkos-simcha', 'Go to the dancing', 'You are a Yisrael. Torches, two circles, and a whole night with no sleep'], ['sukkos-lights', 'Light the great menorahs', 'You are a young Kohen, with a ladder of fifty amos and a jar of oil'], ['sukkos-steps', 'Play on the fifteen steps', 'You are a Levi, with a kinnor and half of Yerushalayim in front of you']];
+const evening = { id: 'sukkos-night', home: { text: 'Simchas Beis Hashoevah', what: 'Dancing, torches and no sleep', go(w) { const here = () => w.ui.menu({ title: 'Simchas Beis Hashoevah', note: 'Who do you want to be tonight?', top: [], groups: [{ name: '', items: NIGHT.map(([id, text, what]) => ({ text, what, go: () => w.pick.mission(id, 'sheini', here) })) }], back: () => w.pick.home() }); here(); } },
+  // Anybody may climb up and look around. The boys who work there have something to say about it.
+  start(w) { let seen = {}; const say = (k, text) => { if (seen[k]) return; seen[k] = 1; w.words([{ text: `“${text}”`, who: 'kohen', hold: 2.4 }]); }; w.on('mission', () => { seen = {}; }); w.on('climb', ({ id, k }) => { if (!/^sukkos-/.test(id || '') || w.mission?.step?.id === 'climb' || w.mission?.step?.id === 'down') return; if (k > .1 && k < .3) say('low', 'Hold on with both hands! The last visitor held on with his opinions.'); if (k === 1) say('top', 'You came up without a jar? Nu, then look around. From here you see every courtyard in Yerushalayim.'); }); } };
+pack.systems.push(hands, evening);
+export default pack;

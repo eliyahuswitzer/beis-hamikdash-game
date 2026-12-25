@@ -12,7 +12,7 @@ export class Guide {
   }
   draft(plan) { // the building seen from above, drawn once
     const c = this.sheet = document.createElement('canvas'), b = this.b = plan.bounds; c.width = (b.x1 - b.x0) * 2; c.height = (b.z1 - b.z0) * 2; const g = c.getContext('2d'); g.scale(2, 2); g.translate(-b.x0, -b.z0);
-    const tone = { har: '#d9cba9', cheil: '#e3d7bb', nashim: '#ecdfc2', yisrael: '#f3e8cf', kohanim: '#fbf3df', south: '#fbf3df', between: '#fbf3df', heichal: '#fbf3df', out: '#cbbc99' }; for (const z of [...plan.zones].reverse()) { g.fillStyle = tone[z.id] || '#ddd'; g.fillRect(z.x0, z.z0, z.x1 - z.x0, z.z1 - z.z0); }
+    const tone = { har: '#d9cba9', cheil: '#e3d7bb', nashim: '#ecdfc2', yisrael: '#f3e8cf', kohanim: '#fbf3df', south: '#fbf3df', between: '#fbf3df', heichal: '#fbf3df', out: '#cbbc99', city: '#c9c4b8' }; for (const z of [...plan.zones].reverse()) { g.fillStyle = tone[z.id] || '#ddd'; g.fillRect(z.x0, z.z0, z.x1 - z.x0, z.z1 - z.z0); }
     for (const s of plan.solid) { if (s.y1 > 500 || s.over) continue; g.fillStyle = s.round ? '#b39f78' : s.y1 - s.y0 > 90 ? '#fff' : '#8a7550'; g.fillRect(s.x0, s.z0, Math.max(1, s.x1 - s.x0), Math.max(1, s.z1 - s.z0)); }
   }
   update(t, me, yaw, face, route, phys, still) {

@@ -29,10 +29,13 @@ export const MISHKAN = {
   'yisrael-21': { ...LAW['yisrael-21'], ask: 'This is the place between the Ohel Moed and the Mizbeach, and your korban does not need you here.', stop: 'Please, not here. You have nothing to do in this place. Come out with me.', title: 'You went in between the Ohel Moed and the Mizbeach', lines: ['We found no punishment stated for it.'] },
   'yisrael-22': { ...LAW['yisrael-22'], ask: 'This is the Ohel Moed. Only kohanim go in, for their avodah.', seen: 'Gold on every side. The kohanim come in after you.', seenSrc: null, title: 'You went into the Ohel Moed', src: [BIAH('2:4')] },
   'kohen-10': { ...LAW['kohen-10'], ask: 'This is the Ohel Moed, and you have no avodah in it now.', seen: 'You are in the Ohel Moed, with nothing to do in it. The two who warned you come in after you.', seenSrc: null, title: 'You went into the Ohel Moed for nothing', lines: ['A Kohen goes in there for an avodah, or to bow. Whoever goes in for neither is chayav malkus, but not misah.'] } };
+// In Bayis Shlishi two doors close the Kodesh Hakodashim, and the vision names no paroches.
+const DOORS = { ask: 'Behind these doors is the Kodesh Hakodashim.', seen: 'You are in the Kodesh Hakodashim. Nobody comes in after you. They wait at the doors.' };
+export const SHLISHI = { 'yisrael-23': { ...LAW['yisrael-23'], ...DOORS }, 'kohen-11': { ...LAW['kohen-11'], ...DOORS } };
 // What stands on the screen while they run after him.
 export const CHASE = { seen: 'Somebody has seen you', run: 'Run! They are after you', held: 'They have hold of you. Pull away!', wait: 'Nobody follows you in here. They are waiting outside' };
 // In Bayis Sheini two curtains hung there, an amah apart.
-export const PAROCHES = { near: 'Behind this curtain is the way into the Kodesh Hakodashim, and you have no avodah there.', text: 'In Bayis Sheini two curtains hang here, an amah apart. Behind them is the Kodesh Hakodashim. Only the Kohen Gadol goes in there, on Yom Kippur, for the avodah.', src: [BEIS('4:2'), BIAH('2:1-3'), BEIS('7:22')] };
+export const PAROCHES = { near: 'Behind this curtain is the way into the Kodesh Hakodashim, and you have no avodah there.' };
 
 export const OUT = { alone: 'You went out again before anybody reached you.', walked: 'He walked out with you, back to where you had come in.', away: 'You got away from them. What you did is still done.' };
 export const ANSWERS = [['I will go out', 'Good. Go in peace, and go slowly.'], ['I only wanted to see it', 'I understand. Many people do. You can see it well from the other side of the line.']];

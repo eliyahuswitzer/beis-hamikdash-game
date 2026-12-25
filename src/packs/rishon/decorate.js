@@ -52,6 +52,19 @@ export function decorate(THREE, mats, plan) {
       const petals = Array.from({ length: 12 }, (_, i) => i / 12 * Math.PI * 2);
       many(new THREE.SphereGeometry(.5, 8, 6).scale(.9, 1.1, .22), bronze, petals, (d, a) => { d.position.set(c.x + Math.cos(a) * (r + 1.1), c.y + 22.75, c.z + Math.sin(a) * (r + 1.1)); d.rotation.y = -a + Math.PI / 2; d.rotation.x = 0; d.rotateX(.55); }); } }
 
+  // ---- The Dvir: the Aron with its poles, and the two keruvim of Shlomo. All keruvim are forms with wings and no faces, on purpose ----
+  if (R.dvir) { const { aron: A, y, n, s } = R.dvir, fine = new THREE.MeshStandardMaterial({ color: '#f4cf6a', roughness: .3, metalness: .75, emissive: '#6a4a10', emissiveIntensity: .22 }), two = new THREE.MeshStandardMaterial({ color: '#f4cf6a', roughness: .3, metalness: .75, emissive: '#6a4a10', emissiveIntensity: .22, side: THREE.DoubleSide });
+    const top = 1.5 + .17, parts = [box(1.5, 1.5, 2.5, 0, .75, 0), box(1.58, .12, 2.58, 0, .06, 0), box(1.5, .17, 2.5, 0, 1.585, 0)];                 // 2.5 by 1.5 by 1.5, and the kapores a tefach thick (Shemos 25:10-17)
+    for (const e of [-1, 1]) { parts.push(box(.05, .3, 2.66, e * .78, 1.58, 0), box(1.61, .3, .05, 0, 1.58, e * 1.305)); for (const x of [-.6, .6]) parts.push(new THREE.TorusGeometry(.1, .03, 6, 12).rotateY(Math.PI / 2).translate(x, 1.1, e * 1.3)); }
+    for (const e of [-1, 1]) { parts.push(cyl(.08, .2, .8, 0, .4, 0, 12).rotateX(-e * .1).translate(0, top, e * 1.02), ball(.115, 0, top + .87, e * .92)); }  // the two keruvim of the kapores (Shemos 25:18-20)
+    add(merge(parts), fine, A.x, y, A.z);
+    for (const e of [-1, 1]) { add(new THREE.CylinderGeometry(.06, .06, A.poles + .8, 10).rotateZ(Math.PI / 2), fine, A.x + A.poles / 2 - .4, y + 1.1, A.z + e * 1.3);                         // the poles, drawn out until they press on the paroches
+      for (const f of [-1, 1]) { const w = new THREE.Shape(); w.moveTo(0, .3); w.quadraticCurveTo(.05, 1.3, f * .9, 1.6); w.quadraticCurveTo(f * .6, 1.1, f * .3, .9); w.quadraticCurveTo(f * .15, .5, 0, .3); const g = new THREE.ShapeGeometry(w, 8).rotateY(Math.PI / 2); add(g, two, A.x + f * .16, y + top, A.z + e * 1.0); } }
+    // Shlomo's keruvim: of olive wood overlaid with gold, ten amos high, each wing five amos, from wall to wall and touching in the middle (Melachim I 6:23-28). They stand on their feet and face the Heichal (Divrei Hayamim II 3:13).
+    const body = merge([lathe([[.95, 0], [.9, .3], [.7, 1.2], [.6, 5.2], [.72, 6.6], [.8, 7.6], [.5, 8.3], [.34, 8.6], [0, 8.6]], 24), ball(.62, 0, 9.3, 0, 1, 1.12, 1)]);
+    const wing = (dir) => { const w = new THREE.Shape(); w.moveTo(0, 0); w.quadraticCurveTo(1.2, 1.5, 5, 1.7); w.quadraticCurveTo(4.3, .9, 3.6, .8); w.quadraticCurveTo(3.4, .1, 2.6, .1); w.quadraticCurveTo(2.3, -.6, 1.6, -.5); w.quadraticCurveTo(1.2, -1.2, .5, -1.1); w.quadraticCurveTo(.3, -.5, 0, 0); return new THREE.ExtrudeGeometry(w, { depth: .12, bevelEnabled: false, curveSegments: 10 }).translate(0, 0, -.06).rotateY(dir > 0 ? -Math.PI / 2 : Math.PI / 2); };
+    for (const e of [-1, 1]) { const z = A.z + e * 5; add(body, fine, A.x, y, z); for (const d of [-1, 1]) add(wing(d), two, A.x - .5, y + 7.6, z); } }
+
   // ---- Shlomo's tables when no bread is set on them ----
   if (R.tables.length) many(merge([box(2, .14, 1, 0, 1.43, 0), box(2.1, .16, .06, 0, 1.2, .5), box(2.1, .16, .06, 0, 1.2, -.5), ...[-.9, .9].flatMap(a => [-.4, .4].map(b => box(.12, 1.36, .12, a, .68, b)))]), gold, R.tables, (d, e) => d.position.set(e.x, e.y, e.z));
   return root;

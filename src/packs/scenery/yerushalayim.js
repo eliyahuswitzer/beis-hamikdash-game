@@ -48,7 +48,7 @@ const EXCL = 296;         // Mandatory exclusion square |x+37| < 296, |z-135| < 
 
 // Exact Second Temple Yerushalayim elevation function (in amos).
 // Platform seam glued at y=-0.98..-1.12 (zero gap / zero Z-fighting). Only Har HaZeisim rises above Heichal (y=116).
-function terrainHeight(x, z) {
+export function terrainHeight(x, z) {
   const dx = x - CX, dz = z - CZ;
   const adx = Math.abs(dx), adz = Math.abs(dz);
   const q = Math.max(adx, adz);
@@ -158,6 +158,21 @@ function isClearForStructure(x, z, pad = 10) {
   if (x > -125 - pad && x < 75 + pad && z > 375 - pad && z < 472 + pad) return false;
   return true;
 }
+
+// The line of the city walls. Inside it there are no trees: in Yerushalayim nobody planted, apart from the old rose gardens (Rambam, Beis Habechirah 7:14).
+const CITY_WALLS = [
+  [[238, 445], [212, 560], [160, 710], [85, 860], [10, 965], [-95, 1005], [-210, 985], [-340, 935], [-520, 865], [-740, 770], [-925, 650]],
+  [[-935, 645], [-965, 440], [-980, 210], [-975, -25], [-945, -255], [-850, -445]],
+  [[-845, -450], [-650, -560], [-420, -625], [-175, -620], [55, -565], [225, -430], [268, -265]],
+];
+function insideCity(x, z) {
+  const P = CITY_WALLS.flat(); let is = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) is = !is;
+  return is;
+}
+// The quarter between Har Habayis and the Shiloach. The pack `city` has streets for it that one can walk in, and hides this one while they are shown.
+const inQuarter = (x, z) => x > -365 && x < 168 && z > 452 && z < 1012;
+const atCityGate = (x, z) => Math.abs(x + 112) < 56 && z > 900;
 
 function createBucket(hasUV = false, hasColor = true) {
   return { p: [], n: [], u: [], c: [], i: [], hasUV, hasColor };
@@ -613,11 +628,11 @@ function emitHouse(rng, spec, buckets, lodLevel) {
       addJars(hw - 1.9, h, hd - 1.9, 2);
       break;
     }
-    case 5: { // Lane-front artisan workshop with wide shade awning
+    case 5: { // Workshop set back from the lane, with an awning over its own ground only: nothing sticks out over a street (Rambam, Beis HaBechirah 7:14)
       addBlock(-hw, hw, deep, h, -hd, hd - 1.8, tone, true, true);
       addDoor(-hw * 0.25, 0, hd - 1.8, 2.8, 4.4);
       addDoor(hw * 0.35, 0, hd - 1.8, 2.2, 4.2);
-      addAwning(-hw + 0.3, hw - 0.3, 2.2, hd - 1.7, hd + 1.4, awnCol);
+      addAwning(-hw + 0.3, hw - 0.3, 2.2, hd - 1.8, hd - 0.1, awnCol);
       addJars(-hw + 1.4, h, -hd + 1.5, 2);
       break;
     }
@@ -763,7 +778,7 @@ function generateCityPlacements(rng, quality) {
             const warm = 0.95 + rng() * 0.08;
             const tone = [lum * warm, lum * (0.91 + rng() * 0.04), lum * (0.77 + rng() * 0.06)];
             const yaw = side > 0 ? baseYaw + Math.PI : baseYaw;
-            houses.push({ x: hx, y: gy, z: hz, yaw: yaw + (rng() - 0.5) * 0.03, w, d, h, type, tone, sector });
+            houses.push({ x: hx, y: gy, z: hz, yaw: yaw + (rng() - 0.5) * 0.03, w, d, h, type, tone, sector: inQuarter(hx, hz) ? 3 : sector });
             occupied.push([hx, hz, rad, stId]);
             runCount++;
             if (runCount >= alleyEvery + ((rng() * 3) | 0)) {
@@ -852,7 +867,7 @@ function generateCityPlacements(rng, quality) {
 
 // Build Second Temple City Walls with square stone defensive towers (NO domes, NO arches, NO palace towers).
 function buildCityWalls(THREE, quality) {
-  const B = createBucket(true, true);
+  const main = createBucket(true, true), near = createBucket(true, true);
   const wallCol = [0.83, 0.77, 0.66];
   const towerCol = [0.86, 0.80, 0.69];
 
@@ -870,7 +885,7 @@ function buildCityWalls(THREE, quality) {
         const mx = x0 + ux * (i + 0.5) * segLen;
         const mz = z0 + uz * (i + 0.5) * segLen;
         if (!isClearForStructure(mx, mz, 8)) continue;
-        const my = terrainHeight(mx, mz);
+        const B = atCityGate(mx, mz) ? near : main, my = terrainHeight(mx, mz);
         const h = Math.min(wallH, Math.max(10, 86 - my));
         const tf = { ox: mx, oy: my, oz: mz, sin: Math.sin(yaw), cos: Math.cos(yaw) };
         addBoxToBucket(B, -wallT * 0.5, wallT * 0.5, -18, h, -segLen * 0.52, segLen * 0.52, wallCol, tf);
@@ -890,25 +905,16 @@ function buildCityWalls(THREE, quality) {
     }
   };
 
-  emitWallChain([
-    [238, 445], [212, 560], [160, 710], [85, 860], [10, 965],
-    [-95, 1005], [-210, 985], [-340, 935], [-520, 865], [-740, 770], [-925, 650],
-  ], 18, 4.6, 150);
+  emitWallChain(CITY_WALLS[0], 18, 4.6, 150);
+  emitWallChain(CITY_WALLS[1], 19, 4.8, 155);
+  emitWallChain(CITY_WALLS[2], 17, 4.5, 165);
 
-  emitWallChain([
-    [-935, 645], [-965, 440], [-980, 210], [-975, -25], [-945, -255], [-850, -445],
-  ], 19, 4.8, 155);
-
-  emitWallChain([
-    [-845, -450], [-650, -560], [-420, -625], [-175, -620], [55, -565], [225, -430], [268, -265],
-  ], 17, 4.5, 165);
-
-  return buildBucketGeometry(THREE, B);
+  return [buildBucketGeometry(THREE, main), buildBucketGeometry(THREE, near)];
 }
 
 // Continuous curved dry-stone terrace walls + smooth terrain-hugging Kidron pilgrim footpath + stepped city lanes.
 function buildTerracesAndStreets(THREE, streetSteps, quality) {
-  const B = createBucket(true, true);
+  const B = createBucket(true, true), near = createBucket(true, true);
   const dryStone = [0.68, 0.62, 0.51];
   const stepStone = [0.76, 0.71, 0.61];
   const tf0 = { ox: 0, oy: 0, oz: 0, sin: 0, cos: 1 };
@@ -959,7 +965,7 @@ function buildTerracesAndStreets(THREE, streetSteps, quality) {
   for (let i = 0; i < streetSteps.length; i += stride) {
     const s = streetSteps[i];
     const tf = { ox: s.x, oy: s.y, oz: s.z, sin: Math.sin(s.yaw), cos: Math.cos(s.yaw) };
-    addBoxToBucket(B, -s.w * 0.5, s.w * 0.5, -2.0, 0.32, -s.len * 0.5, s.len * 0.5, stepStone, tf);
+    addBoxToBucket(inQuarter(s.x, s.z) ? near : B, -s.w * 0.5, s.w * 0.5, -2.0, 0.32, -s.len * 0.5, s.len * 0.5, stepStone, tf);
   }
 
   // 2. Smooth terrain-hugging Eastern Pilgrim Path from outside Eastern Gate across Kidron up Har HaZeisim!
@@ -1010,7 +1016,7 @@ function buildTerracesAndStreets(THREE, streetSteps, quality) {
     emitRibbonWall(sPts, 1.6, 1.3, dryStone);
   }
 
-  return buildBucketGeometry(THREE, B);
+  return [buildBucketGeometry(THREE, B), buildBucketGeometry(THREE, near)];
 }
 
 // Warped high-res Jerusalem karst terrain with rich 5-biome coloring & multi-scale limestone strata shader.
@@ -1168,7 +1174,7 @@ function buildVegetationAndRocks(THREE, rng, quality, disposables) {
       x = CX + (rng() - 0.5) * 1550;
       z = CZ + 880 + rng() * 900;
     }
-    if (!isClearForStructure(x, z, 14) || nearZeisimCam(x, z)) continue;
+    if (!isClearForStructure(x, z, 14) || insideCity(x, z) || nearZeisimCam(x, z)) continue;
     if (terrainSlope(x, z) > 0.78) continue;
     if (x < -330 && x > -920 && z > -180 && z < 740) continue;
     olives.push([x, terrainHeight(x, z), z, 7.2 + rng() * 5.4, rng() * 6.283]);
@@ -1215,7 +1221,7 @@ function buildVegetationAndRocks(THREE, rng, quality, disposables) {
       x = CX + (rng() - 0.5) * 1250;
       z = CZ + 750 + rng() * 880;
     }
-    if (!isClearForStructure(x, z, 12) || nearZeisimCam(x, z)) continue;
+    if (!isClearForStructure(x, z, 12) || insideCity(x, z) || nearZeisimCam(x, z)) continue;
     const y = terrainHeight(x, z);
     const sc = 13 + rng() * 8.5;
     if (x - CX < 350 && y + sc * 2.1 > 94) continue;
@@ -1251,7 +1257,7 @@ function buildVegetationAndRocks(THREE, rng, quality, disposables) {
       x = CX + Math.cos(a) * dist;
       z = CZ + Math.sin(a) * dist;
     }
-    if (!isClearForStructure(x, z, 13) || nearZeisimCam(x, z)) continue;
+    if (!isClearForStructure(x, z, 13) || insideCity(x, z) || nearZeisimCam(x, z)) continue;
     const y = terrainHeight(x, z);
     if (x - CX < 350 && y + 14 > 92) continue;
     figs.push([x, y, z, 6.2 + rng() * 3.8, rng() * 6.283]);
@@ -1282,7 +1288,7 @@ function buildVegetationAndRocks(THREE, rng, quality, disposables) {
     for (let k = 0; k < rowLen && vines.length < vineCount; k++) {
       const vx = CX + (isEast ? baseDx + 18 * Math.sin(k * 0.25) : baseDx + k * 18);
       const vz = CZ + (isEast ? baseDz + k * 25 : baseDz + 14 * Math.sin(k * 0.3));
-      if (!isClearForStructure(vx, vz, 12) || nearZeisimCam(vx, vz)) continue;
+      if (!isClearForStructure(vx, vz, 12) || insideCity(vx, vz) || nearZeisimCam(vx, vz)) continue;
       vines.push([vx, terrainHeight(vx, vz), vz, 3.2 + rng() * 1.5, rng() * 6.283]);
     }
   }
@@ -1313,7 +1319,7 @@ function buildVegetationAndRocks(THREE, rng, quality, disposables) {
       x = CX + Math.cos(a) * dist;
       z = CZ + Math.sin(a) * dist;
     }
-    if (!isClearForStructure(x, z, 12) || nearZeisimCam(x, z)) continue;
+    if (!isClearForStructure(x, z, 12) || insideCity(x, z) || nearZeisimCam(x, z)) continue;
     if (x < -330 && x > -920 && z > -180 && z < 740) continue;
     const count = 2 + ((rng() * 2) | 0);
     for (let k = 0; k < count; k++) {
@@ -1420,15 +1426,17 @@ export function land(THREE, mats, plan, options = {}) {
     new THREE.Vector3(-640, 35, 220),
     new THREE.Vector3(-85, -22, 680),
     new THREE.Vector3(-190, 20, -340),
+    new THREE.Vector3(-85, -22, 680),
   ];
   const lodControllers = [];
 
-  const globalDark = createBucket(false, true);
-  const globalLit = createBucket(false, true);
-  const globalProp = createBucket(false, true);
-  const globalCloth = createBucket(false, true);
+  const small = () => ({ dark: createBucket(false, true), lit: createBucket(false, true), prop: createBucket(false, true), cloth: createBucket(false, true) });
+  const far = small(), near = small(), quarter = new THREE.Group();
+  quarter.name = 'a4-quarter';
+  root.add(quarter);
 
-  for (let sec = 0; sec < 3; sec++) {
+  for (let sec = 0; sec < 4; sec++) {
+    const g = sec === 3 ? near : far, holder = sec === 3 ? quarter : root;
     const secHouses = houses.filter(h => h.sector === sec);
     const lodMeshes = [];
     for (let lod = 0; lod < 3; lod++) {
@@ -1438,10 +1446,10 @@ export function land(THREE, mats, plan, options = {}) {
       const emitProps = quality === 0 ? lod === 1 : lod === 0;
       const buckets = {
         stone: stoneB,
-        dark: emitProps ? globalDark : dummyB,
-        lit: emitProps ? globalLit : dummyB,
-        prop: lod === 0 && quality > 0 ? globalProp : dummyB,
-        cloth: lod === 0 && quality > 0 ? globalCloth : dummyB,
+        dark: emitProps ? g.dark : dummyB,
+        lit: emitProps ? g.lit : dummyB,
+        prop: lod === 0 && quality > 0 ? g.prop : dummyB,
+        cloth: lod === 0 && quality > 0 ? g.cloth : dummyB,
       };
       for (let i = 0; i < secHouses.length; i++) {
         emitHouse(subRng, secHouses[i], buckets, lod);
@@ -1453,19 +1461,19 @@ export function land(THREE, mats, plan, options = {}) {
       m.castShadow = lod === 0 && quality >= 1;
       m.receiveShadow = true;
       m.visible = lod === (quality === 0 ? 1 : 0);
-      root.add(m);
+      holder.add(m);
       lodMeshes.push(m);
     }
     lodControllers.push({ center: sectorCenters[sec], meshes: lodMeshes, active: -1 });
   }
 
   const detailMeshes = [];
-  for (const [name, bucket, mat, maxDist] of [
-    ['a4-city-dark', globalDark, darkMat, 2400],
-    ['a4-city-lit-windows', globalLit, litWinMat, 2600],
-    ['a4-city-props', globalProp, propMat, 1250],
-    ['a4-city-cloth', globalCloth, clothMat, 1450],
-  ]) {
+  for (const [name, bucket, mat, maxDist, holder] of [[far, root], [near, quarter]].flatMap(([g, h]) => [
+    ['a4-city-dark', g.dark, darkMat, 2400, h],
+    ['a4-city-lit-windows', g.lit, litWinMat, 2600, h],
+    ['a4-city-props', g.prop, propMat, 1250, h],
+    ['a4-city-cloth', g.cloth, clothMat, 1450, h],
+  ])) {
     if (!bucket.p.length) continue;
     const geo = buildBucketGeometry(THREE, bucket);
     disposables.geometries.push(geo);
@@ -1473,14 +1481,19 @@ export function land(THREE, mats, plan, options = {}) {
     m.name = name;
     m.castShadow = false;
     m.receiveShadow = name !== 'a4-city-lit-windows';
-    root.add(m);
+    holder.add(m);
     detailMeshes.push({ mesh: m, maxDist });
   }
 
   // 4. Defensive City Walls & square stone towers + continuous fieldstone terraces & smooth pilgrim road
-  const wallsGeo = buildCityWalls(THREE, quality);
-  const terraceGeo = buildTerracesAndStreets(THREE, streetSteps, quality);
-  disposables.geometries.push(wallsGeo, terraceGeo);
+  const [wallsGeo, gateGeo] = buildCityWalls(THREE, quality);
+  const [terraceGeo, laneGeo] = buildTerracesAndStreets(THREE, streetSteps, quality);
+  disposables.geometries.push(wallsGeo, terraceGeo, gateGeo, laneGeo);
+  for (const g of [gateGeo, laneGeo]) {
+    const m = new THREE.Mesh(g, stoneMat);
+    m.receiveShadow = true;
+    quarter.add(m);
+  }
 
   const wallsMesh = new THREE.Mesh(wallsGeo, stoneMat);
   wallsMesh.name = 'a4-city-walls';
@@ -1495,7 +1508,7 @@ export function land(THREE, mats, plan, options = {}) {
   root.add(terraceMesh);
 
   // 5. Shiloach Pool landmark
-  root.add(buildShiloachPool(THREE, disposables));
+  quarter.add(buildShiloachPool(THREE, disposables));
 
   // 6. Vegetation & karst boulders
   root.add(buildVegetationAndRocks(THREE, rng, quality, disposables));
@@ -1546,6 +1559,7 @@ export function land(THREE, mats, plan, options = {}) {
   root.userData.updateLOD = updateLOD;
   root.userData.dispose = dispose;
   root.userData.heightAt = terrainHeight;
+  root.userData.quarter = quarter;
 
   setHour(3);
   return root;

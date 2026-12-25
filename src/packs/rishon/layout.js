@@ -149,12 +149,23 @@ export function layout(prefs) {
   p.wall('z', xI, xH, c0, c1, UL, roofH, [{ c: MID, w: 10, h: 20, door: 'open', y: UL }], { mat: F, plain: 1, src: 'rishon-doors' });
   if (roofH < roofU) p.box(F, xH - 1, xH, roofH, roofU, u0, u1, { solid: 1 });
   // The Heichal: all cedar overlaid with gold, and a floor of cypress overlaid with gold (Melachim I 6:15-22, 6:30)
-  p.box(F, xC, xI, UL, roofH, c0, h0, { solid: 1, src: 'rishon-house' }); p.box(F, xC, xI, UL, roofH, h1, c1, { solid: 1 }); p.box(F, xC, xI, ceil, roofH, h0, h1, { solid: 1 }); p.box(F, xC, xD - .2, UL, ceil, h0, h1, { solid: 1 });
-  p.box('goldwall', xD - .2, xD, UL, ceil, h0, h1, { solid: 1, src: 'rishon-dvir' }); p.box('gold', xD, xD + .12, UL, UL + 21, MID - 5.6, MID + 5.6);
+  p.box(F, xC, xI, UL, roofH, c0, h0, { solid: 1, src: 'rishon-house' }); p.box(F, xC, xI, UL, roofH, h1, c1, { solid: 1 }); p.box(F, xC, xI, ceil, roofH, h0, h1, { solid: 1 }); p.box(F, xC, xB, UL, ceil, h0, h1, { solid: 1 });
+  // The Dvir, behind a wall of one amah (Rambam, Beis HaBechirah 4:2): 20 by 20 and 20 high (Melachim I 6:20), all gold. GUESS: a doorway of 8 by 14 for its doors of olive wood (6:31).
+  const dW = xD - 1, dTop = UL + 20, dw = 8, dh = 14;
+  p.wall('z', dW, xD, h0, h1, UL, ceil, [{ c: MID, w: dw, h: dh }], { mat: 'goldwall', plain: 1, src: 'rishon-dvir' });
+  for (const s of [-1, 1]) p.box('gold', xD, xD + .14, UL, UL + dh, MID + s * (dw / 2 + .1), MID + s * (dw / 2 + 3.9));      // the two doors, open against the wall
+  p.box('gold', dW - .1, xD + .2, UL + dh, UL + dh + .5, MID - dw / 2 - .4, MID + dw / 2 + .4);
+  p.box(F, xB, dW, dTop, ceil, h0, h1, { solid: 1 }); p.box('goldwall', xB, dW, dTop - .3, dTop, h0, h1, { over: 1 }); p.box('goldwall', xB, dW, UL, UL + .04, h0, h1, { walk: 1, src: 'rishon-dvir' });
+  p.box('goldwall', xB, dW, UL, dTop, h0, h0 + .15); p.box('goldwall', xB, dW, UL, dTop, h1 - .15, h1); p.box('goldwall', xB, xB + .15, UL, dTop, h0, h1);
+  for (const y of [0, 2.4, 18.2]) for (const [z, Z] of [[h0 + .15, h0 + .4], [h1 - .4, h1 - .15]]) p.box('gold', xB, dW, UL + y, UL + y + .6, z, Z);
+  // The Aron is in the west, on the stone (Rambam 4:1), under the inner wings of the two keruvim that Shlomo made (Melachim I 6:23-28, 8:6-7). Its poles reach the paroches (8:8; Yoma 54a).
+  const aron = { x: xB + 4.5, y: UL, z: MID, poles: dW - .2 - (xB + 4.5) };
+  p.guard({ x0: aron.x - .85, x1: aron.x + .85, z0: MID - 1.35, z1: MID + 1.35, y0: UL, y1: UL + 4 }); for (const s of [-1, 1]) p.guard({ x0: aron.x - .9, x1: aron.x + .9, z0: MID + s * 5 - .9, z1: MID + s * 5 + .9, y0: UL, y1: UL + 10 });
+  p.zones.push({ id: 'kodesh', name: 'Kodesh Hakodashim', x0: xB, x1: xD, z0: h0, z1: h1, src: ['rishon-dvir', 'rishon-aron', 'rishon-keruvim', 'rishon-length'], needs: 'kodesh', say: 'Only the Kohen Gadol goes in here, on Yom Kippur, for the avodah.', saySrc: 'rishon-dvir' });
   for (const [z, Z, w] of [[h0, h0 + .15, h0 + .4], [h1 - .15, h1, h1 - .4]]) { p.box('goldwall', xD, xI, UL, ceil, z, Z); for (let i = 0; i <= 5; i++) p.box('gold', xI - i * 8 - .45, xI - i * 8 + .45, UL, ceil, Math.min(z, w), Math.max(Z, w)); for (const y of [0, 2.4, 15, 28.6]) p.box('gold', xD, xI, UL + y, UL + y + .6, Math.min(z, w), Math.max(Z, w)); }
   p.box('goldwall', xI - .15, xI, UL, ceil, h0, MID - 5); p.box('goldwall', xI - .15, xI, UL, ceil, MID + 5, h1); p.box('goldwall', xI - .15, xI, UL + 20, ceil, MID - 5, MID + 5); p.box('goldwall', xD, xI, ceil - .4, ceil, h0, h1, { over: 1 });
   p.box('goldwall', xD, xI, UL, UL + .04, h0, h1, { walk: 1, src: 'rishon-house' });
-  p.extra('drape', xD + .5, UL, MID, { w: 10, h: 20 });                                   // the one paroches (Divrei Hayamim II 3:14; Rambam 4:2). The Dvir is not entered and not shown.
+  p.extra('drape', xD + .35, UL, MID, { w: dw, h: dh });                                   // the one paroches (Divrei Hayamim II 3:14; Rambam 4:2)
   // The vessels stand in the inner half (Menachos 98b). Shlomo's ten tables are in two rows in the north, and Moshe's is west of them, between the rows (Menachos 99a). The menoros are the same in the south.
   const moshe = { x: -132, tz: h0 + 4.75, mz: h1 - 4.75 }, bare = [];
   p.extra('shulchan', moshe.x, UL, moshe.tz); p.guard({ x0: moshe.x - 1, x1: moshe.x + 1, z0: moshe.tz - .5, z1: moshe.tz + .5, y0: UL, y1: UL + 3 });
@@ -167,7 +178,7 @@ export function layout(prefs) {
     if (allLit) for (let k = 0; k < 7; k++) p.lamps.push({ x, y: UL + 3.02, z: h1 - d + (k - 3) * .42 });
   }
   p.extra('goldaltar', -114.5, UL, MID); p.guard({ x0: -115, x1: -114, z0: MID - .5, z1: MID + .5, y0: UL, y1: UL + 2 });
-  p.glow = [{ zone: 'heichal', x: -122, y: UL + 12, z: MID, color: '#ffb866', power: allLit ? 150 : 100, dark: .6 }];
+  p.glow = [{ zone: 'kodesh', x: xB + 9, y: UL + 9, z: MID, color: '#ffc88a', power: 40, dark: .66 }, { zone: 'heichal', x: -122, y: UL + 12, z: MID, color: '#ffb866', power: allLit ? 150 : 100, dark: .6 }];
   // The yatzia: 5, 6 and 7 amos wide inside as the wall steps back, each floor 5 high (Melachim I 6:5-10). Its door is on the south (6:8). Not entered.
   const yt = UL + 16;
   p.box(F, xY, xH, UL, yt, y0, c0, { solid: 1, src: 'rishon-yatzia' }); p.box(F, xY, xH, UL, yt, c1, y1, { solid: 1 }); p.box(F, xY, xC, UL, yt, c0, c1, { solid: 1 });
@@ -188,7 +199,7 @@ export function layout(prefs) {
   if (front) for (const s of [-1, 1]) p.box('marble', -76, -71.2, EK, UL, MID + s * pz - 2.6, MID + s * pz + 2.6, { solid: 1, walk: 1 });
   const pillars = [{ x: px, y: py, z: MID + pz, name: 'Yachin' }, { x: px, y: py, z: MID - pz, name: 'Boaz' }];
   for (const c of pillars) p.guard({ x0: c.x - 1.9, x1: c.x + 1.9, z0: c.z - 1.9, z1: c.z + 1.9, y0: UL, y1: UL + 24, round: { x: c.x, z: c.z, r: 1.95 } });
-  p.rishon = { yam: { ...yam, y: EK }, mechonos: mech, kiyor: { x: KX, y: EK, z: KZ }, pillars, tables: bare };
+  p.rishon = { dvir: { aron, y: UL, n: h0, s: h1 }, yam: { ...yam, y: EK }, mechonos: mech, kiyor: { x: KX, y: EK, z: KZ }, pillars, tables: bare };
 
   // ---- Places that missions use. The names are those of Bayis Sheini, so its missions for a kohen can be played here. ----
   // Left out on purpose: the seals and their officers, the repaired breaches of the soreg and the rings, which all belong to Bayis Sheini.
@@ -220,7 +231,7 @@ export function layout(prefs) {
     { id: 'har', name: 'Har Habayis', x0: mx0, x1: mx1, z0: mz0, z1: mz1 + 1, src: ['rishon-mount', 'rishon-guards'] },
     { id: 'out', name: 'Outside the eastern gate', x0: mx1, x1: mx1 + 40, z0: mz0, z1: mz1, src: ['rishon-guards'] }, { id: 'out', name: 'Outside Shaar Shalleches', x0: mx0 - 40, x1: mx0, z0: mz0, z1: mz1, src: ['rishon-guards'] },
     { id: 'out', name: 'Outside the southern gates', x0: -110, x1: 60, z0: mz1, z1: mz1 + 70, src: ['rishon-mount', 'rishon-guards'] });
-  p.holy = ['kohanim', 'between', 'south', 'ulam', 'heichal'];
+  p.holy = ['kohanim', 'between', 'south', 'ulam', 'heichal', 'kodesh'];
   // People: [x, z, dress, facing in degrees from east]
   p.people.push([ax1 + 3, AZ - 9, 'kohen', 90], [cx + 5, AZ - 22, 'kohen', 20], [-55, AS + 6, 'kohen', 0], [cx + 10, AS + 26, 'kohen', 90], [cx - 4, AZ - 32, 'kohen', 270], [-20, 100, 'kohen', 180],
     [153.5, 59.5, 'levi', 320], [-5, 30, 'man', 180], [-6, 38, 'man', 180], [-4, 102, 'man', 180], [-7, 110, 'man', 180], [-5, 88, 'man', 170],

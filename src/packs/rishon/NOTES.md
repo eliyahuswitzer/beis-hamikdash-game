@@ -33,9 +33,13 @@ The pack adds one building, `rishon`. `layout.js` is the plan in amos, `decorate
 | `rishonWall` | `within`: the wall's amah is inside the 60 (Rambam, Beis HaBechirah 4:2) | `beside`: 61 in all (a reading raised in Yoma 52a) | the Rambam |
 
 Shared settings that this building reads: `altar`, `size`, `step`, `cheil`, `roof`, `treads`, `amah`.
-Not made into settings, because the Dvir is never shown: the height of its ceiling (20 or 30) and the way the keruvim face.
+Not made into settings yet: the height of the Dvir's ceiling (drawn at 20, as Rashi; Radak brings 30) and the way the large keruvim face (drawn toward the Heichal, as Divrei Hayamim II 3:13; Bava Basra 99a brings that they faced each other).
+
+## The Kodesh Hakodashim
+It was closed at first. It was opened and drawn because the owner of the project asked that a player be able to run in and be chased, and that the inside be seen. The zone is `kodesh` with `needs: 'kodesh'`, so nobody may go in without a mission that allows it. The Aron is in the west on the stone (Rambam, Beis HaBechirah 4:1), its poles reach the paroches (Melachim I 8:8; Yoma 54a), and Shlomo's two keruvim stand over it (Melachim I 6:23-28). All keruvim are forms with wings and no faces, on purpose, as in the Mishkan pack. The jar of mahn and the staff of Aharon are not drawn.
 
 ## GUESS: nothing was found, so it was chosen
+- The doorway of the Dvir, 8 wide and 14 high. How far the Aron stands from the west wall (4.5 amos to its middle). The shape of the large keruvim, and that their wings come from the shoulders.
 - **All the courtyards.** The pesukim name an inner court, a court of the kohanim and a great court (Melachim I 6:36, 7:12; Divrei Hayamim II 4:9) and give no sizes. The Azarah of 187 by 135, the outer court of 135 by 135, the steps of 12 and 15, the levels, the soreg, the Cheil and Har Habayis of 500 by 500 with its roof on columns are those of Bayis Sheini. The reason: Rambam, Beis HaBechirah 1:4, says Bayis Sheini was built like the building of Shlomo. Rashi on Melachim I 6:36 speaks of an Ezras Nashim in Bayis Rishon.
 - Where the Azarah stands on Har Habayis (as in Bayis Sheini, itself an example of the Tosafos Yom Tov).
 - The court walls are 27 amos high: three sets of three rows of stone and one of cedar.
@@ -64,7 +68,7 @@ Not made into settings, because the Dvir is never shown: the height of its ceili
 The seals and their officers (Shekalim 5), the breaches of the soreg and the bowing at them (Middos 2:3), the rings north of the Mizbeach (Sotah 48a), the balcony and the four chambers of the Ezras Nashim (Middos 2:5), the twelve spouts of the kiyor (Yoma 37a), the golden vine, a curtain in the entrance of the Heichal (the pesukim speak only of doors there), the names Nikanor, Kiponus, Tadi and Chuldah, and the spikes on the roof. So the spots `seals`, `achiyah` and `breach` do not exist here, and a mission that needs them is not offered.
 
 ## RAV: for a rav to decide
-- May the game show the Dvir, the Aron and the keruvim? For now the Dvir is closed, and nothing in it is drawn.
+- May the game show the Dvir, the Aron and the keruvim? It now does, at the owner's wish, with keruvim that have no faces. A rav has not been asked.
 - Carved keruvim on the walls and doors of the Heichal (Melachim I 6:29) are not drawn. Flowers and palms stand in for them.
 - The kohanim immersed in the Yam (Rashi, Melachim I 7:23; Radak, Divrei Hayamim II 4:6, with Yerushalmi Yoma 3:8). No mission uses it yet, and one should not without a rav.
 - May a mission of Bayis Sheini, such as the goral, be played in Bayis Rishon as it is?

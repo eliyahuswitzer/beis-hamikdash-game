@@ -1,0 +1,6 @@
+const sef = (book, at) => `https://www.sefaria.org/${encodeURIComponent(book.replace(/ /g, '_')).replace(/'/g, '%27')}.${at}`;
+const of = (name, book) => (c, h) => [`${name} ${c}:${h}`, sef(book, `${c}.${h}`)], daf = (name, book) => d => [`${name} ${d}`, sef(book, d)];
+export const bayis = of('Rambam, Beis Habechirah', 'Mishneh Torah, The Chosen Temple'), lost = of('Rambam, Gezelah vaAveidah', 'Mishneh Torah, Robbery and Lost Property'), torah = of('Rambam, Talmud Torah', 'Mishneh Torah, Torah Study');
+export const middos = of('Middos', 'Mishnah Middot'), berachos = of('Mishnah Berachos', 'Mishnah Berakhot'), bm = of('Mishnah Bava Metzia', 'Mishnah Bava Metzia'), shek = of('Mishnah Shekalim', 'Mishnah Shekalim'), suk = of('Mishnah Sukkah', 'Mishnah Sukkah'), avos = of('Avos', 'Pirkei Avot'), bik = of('Mishnah Bikkurim', 'Mishnah Bikkurim'), ms = of('Mishnah Maaser Sheni', 'Mishnah Maaser Sheni');
+export const metzia = daf('Bava Metzia', 'Bava Metzia'), basra = daf('Bava Basra', 'Bava Batra'), yoma = daf('Yoma', 'Yoma'), shabbos = daf('Shabbos', 'Shabbat'), pesachim = daf('Pesachim', 'Pesachim');
+export const natan = ["Avos deRabbi Nosson 35", "https://www.sefaria.org/Avot_D%27Rabbi_Natan.35"], yeru = ['Yerushalmi Megillah 3:1', 'https://www.sefaria.org/Jerusalem_Talmud_Megillah.3.1'];

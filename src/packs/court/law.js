@@ -1,14 +1,14 @@
 import { ISSURIM } from '../../data/rules.js';
 import { person, move, watch, talk } from '../../engine/actors.js';
-import { Chase, SHUT } from './chase.js';
-import { LAW, MISHKAN, OUT, ANSWERS, JUDGE, PAROCHES } from './texts.js';
+import { Chase } from './chase.js';
+import { LAW, MISHKAN, SHLISHI, OUT, ANSWERS, JUDGE, PAROCHES } from './texts.js';
 import { WEEKDAYS } from './seats.js';
 // What follows when the player goes in where he may not. Nobody stops him at the line: he runs in, people notice, kohanim run after him, and only when they catch him is he stopped.
 // If two witnesses warned him, the matter goes to beis din. The points go at the moment he steps in, so going back in time leads to just before it.
 const wait = s => new Promise(r => setTimeout(r, s * 1000)), dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), WORST = ['yisrael-20', 'yisrael-21', 'yisrael-22', 'kohen-10', 'yisrael-23', 'kohen-11'];
 export class Law {
-  constructor(w, seats) { Object.assign(this, { w, seats, now: null, chase: new Chase(w), n: 0, busy: false, armed: true, eye: new w.THREE.Vector3() }); }
-  law(id) { return (this.w.choice.building.id === 'mishkan' && MISHKAN[id]) || LAW[id]; }
+  constructor(w, seats) { Object.assign(this, { w, seats, now: null, chase: new Chase(w), n: 0, busy: false, eye: new w.THREE.Vector3() }); }
+  law(id) { const own = { mishkan: MISHKAN, shlishi: SHLISHI }[this.w.choice.building.id]; return own?.[id] || LAW[id]; } // some buildings have their own wording
   get allowed() { return this.w.ui.on.allowed(); }
   // ---- going in. Gives true when this pack takes care of it
   cross(deeds, zone, id, inside) {
@@ -32,7 +32,7 @@ export class Law {
     const me = this.w.me; this.turned ||= new Map(); for (const a of this.w.crowd.people) if (a.home && !a.group && dist(a, me) < 45) { if (!this.turned.has(a)) this.turned.set(a, a.home.face); a.home.face = Math.atan2(-(me.z - a.z), me.x - a.x); if (a.g) watch(a.g, this.eye); }
   }
   tick(dt, t) {
-    const w = this.w, h = this.hold; if (h) { w.me.x = h.x; w.me.z = h.z; w.me.v = 0; } this.eye.set(w.me.x, w.me.y + 2.9 * w.scale, w.me.z); for (const p of this.men || []) move(p, 0, w.calm ? 0 : t, null, 0); this.curtain(); const c = this.now; if (!c) return; if (this.busy) return this.chase.hold(dt, t, this.eye);
+    const w = this.w, h = this.hold; if (h) { w.me.x = h.x; w.me.z = h.z; w.me.v = 0; } this.eye.set(w.me.x, w.me.y + 2.9 * w.scale, w.me.z); for (const p of this.men || []) move(p, 0, w.calm ? 0 : t, null, 0); const c = this.now; if (!c) return; if (this.busy) return this.chase.hold(dt, t, this.eye);
     if (!w.live) return; const closed = !w.choice.role.enter.includes(w.zone); c.t += dt; c.since += dt;
     if (!c.entered) { if (closed) { c.entered = true; if (w.mission) w.mission.busy = true; this.chase.start(); } else { if (c.t > 6) this.cancel(); return; } } // the mission waits, and nothing is kept to go back to until this is over
     if (c.since > .8) this.watch(); if (!c.told && c.since > .9) { const q = this.law(c.last); c.told = true; w.sound.fx?.('gasp', { vol: .35 }); w.ui.say(q.seen, q.seenSrc || q.src); }
@@ -70,14 +70,5 @@ export class Law {
     // Where the punishment is a guess, or depends on something the game does not know, no beis din pronounces it.
     if (!rule.warn.includes('malkus') || rule.flags?.includes('GUESS') || /otherwise/i.test(rule.on) || !this.seats.sits) return false; const w = this.w, at = { x: w.me.x, z: w.me.z, face: w.me.face }, n = this.n;
     this.trial(answer, false, /own view|Raavad|according to the Rambam/i.test(rule.on)).then(async ok => { if (!ok) return; await this.hush(true); if (n !== this.n) return; this.leave(at, at.face); this.now = null; this.busy = false; await this.hush(false); if (n === this.n) { this.hold = null; show(() => {}); } }); return true;
-  }
-  // ---- the paroches. Where a building has no room behind it to walk into, the place is not shown.
-  curtain() {
-    const w = this.w, x = w.plan?.aims.west?.x; if (!w.plan?.court || w.plan.zones.some(z => SHUT.includes(z.id)) || x == null || !w.live || this.busy) return; const d = w.zone === 'heichal' ? w.me.x - x : 99; if (d > 6) { this.armed = true; return; } if (d > 1.7 || !this.armed || !this.allowed || (w.choice.role.id === 'gadol' && w.choice.day.id === 'yk')) return; this.armed = false;
-    w.ask('The paroches', PAROCHES.text, [{ text: 'Step back', esc: true, go() {} }, { text: 'Go in behind them', go: () => this.kodesh() }], null, PAROCHES.src);
-  }
-  async kodesh() {
-    const w = this.w, kohen = ['kohen', 'gadol'].includes(w.choice.role.id), r = ISSURIM[kohen ? 'kohen-11' : 'yisrael-23'], q = LAW[kohen ? 'kohen-11' : 'yisrael-23'], n = this.n, at = this.now?.at || w.plan.spots.heichalOut; this.busy = true; w.emit('wrong', { rule: kohen ? 'kohen-11' : 'yisrael-23' }); w.score(r.points, r.act, q.src);
-    await this.hush(true); await wait(2.2); if (n !== this.n) return; this.send(); this.back(at, (at.face ?? 0) + Math.PI); await this.hush(false); if (n === this.n) this.show({ title: q.title, points: r.points, lines: q.lines, src: q.src });
   }
 }
