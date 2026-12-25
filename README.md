@@ -2,7 +2,7 @@
 
 Walk through the Bayis Sheini in 3D and do the avodah yourself.
 
-**[Play it in your browser](https://eliyahuswitzer.github.io/beis-hamikdash-game/)**. It is free, and you don't need an account. Your progress stays in your browser, unless you choose to save it online with a family code ([privacy](https://eliyahuswitzer.github.io/beis-hamikdash-game/privacy.html)).
+**[Play it in your browser](https://beishamikdashgame.com/)**. It is free, and you don't need an account. Your progress stays in your browser, unless you choose to save it online with a family code ([privacy](https://beishamikdashgame.com/privacy)).
 
 > Many parts of this game were added by AI and are still pending review, so play at your own risk. If something is wrong or not appropriate, please let us know.
 >

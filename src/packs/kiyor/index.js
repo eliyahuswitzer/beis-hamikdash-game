@@ -1,7 +1,7 @@
 import * as THREE from '../../../vendor/three.module.min.js';
 // The Kiyor. Its water runs only while someone washes: he opens a spout, washes his hands and feet from it, and closes it.
-// In Bayis Sheini it has the twelve spouts of Ben Katin, and his muchni, as Abaye explains it in Yoma 37a: a wheel that lets the Kiyor down into its pit at night, so that its water doesn't become pasul by staying overnight, and brings it up in the morning.
-// The Rambam (Beis HaBechirah 3:18) describes the muchni as a vessel around the Kiyor in which there is always water. How a spout was opened, and how the wheel, the ropes and the pit looked, is a guess.
+// In Bayis Sheini it has the twelve spouts of Ben Katin, and his muchni, by Abaye in Yoma 37a, with Rashi there and Bias HaMikdash 5:14: a wheel that lets the Kiyor down into its pit at night, so that its water doesn't become pasul by staying overnight, and brings it up in the morning.
+// The Rambam (commentary on Yoma 3:10 and Tamid 1:4) describes the muchni as a vessel around the Kiyor in which there is always water. How a spout was opened, and how the wheel, the ropes and the pit looked, is a guess.
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), { sin, PI, max, min } = Math, G = -9.8 * 2.08, WATER = '#cfeaf2', DEPTH = 5.1;
 const ease = x => { x = max(0, min(1, x)); return x * x * (3 - 2 * x); }, part = (k, a, b) => ease((k - a) / (b - a)), on = (k, a, b, soft = .04) => ease((k - a) / soft) * ease((b - k) / soft);
 let K = null, W = null; // what is drawn here: the taps, and the wheel with its ropes

@@ -3,9 +3,10 @@
 import { el, View } from './view.js';
 import { Back } from './back.js';
 import yoma from './yoma.js';
+import { missions, stageEffects, stageSystem } from './stage.js';
 export const MASECHTOS = [yoma];
 let view = null, back = null;
-export default { id: 'mishnah', systems: [{ id: 'mishnah',
+export default { id: 'mishnah', missions, effects: stageEffects, systems: [stageSystem, { id: 'mishnah',
   home: { text: 'Learn mishnayos', what: 'Read Yoma with a film beside it', go(w) { back.keep(); view.open(); } },
   start(w) { const css = el('link'); css.rel = 'stylesheet'; css.href = new URL('./mishnah.css', import.meta.url).href; document.head.append(css); view = new View(w, MASECHTOS); back = view.back = new Back(w, view); },
   tick() { back?.show(); } }] };

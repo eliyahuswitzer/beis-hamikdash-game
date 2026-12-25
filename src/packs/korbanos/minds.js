@@ -9,7 +9,7 @@ export const dice = seed => { let s = Math.abs(seed | 0) % 2147483646 + 1; const
 // What each korban is called, the korban he could confuse it with, what is burned of it and what is eaten.
 const KIND = {
   olah: { name: 'olah', other: 'chatas', burn: 'this bird', steps: 'blood' }, chatas: { name: 'chatas', other: 'olah', eat: 'its meat', steps: 'blood', strict: true },
-  minchah: { name: 'minchah', other: 'minchas chotei', burn: 'the kometz', eat: 'the rest of it', steps: 'fire' }, choteh: { name: 'minchas chotei', other: 'minchas nedavah', burn: 'the kometz', eat: 'the rest of it', steps: 'fire', strict: true } };
+  minchah: { name: 'minchah', other: 'minchas chotei', burn: 'the kometz', eat: 'the rest of it', steps: 'fire', half: true }, choteh: { name: 'minchas chotei', other: 'minchas nedavah', burn: 'the kometz', eat: 'the rest of it', steps: 'fire', strict: true } };
 const SAYS = (k, first) => { const base = `“This is ${first}'s ${k.name}. `; return {
   other_korban: [`“This is ${first}'s ${k.other}. I do it for Hashem.”`, [k.other]],
   ...(k.steps === 'blood' && { time_blood: [base + 'I will squeeze out its blood after sunset.”', ['after sunset']], place_blood: [base + 'I will squeeze out its blood outside the Azarah.”', ['outside the Azarah']] }),
@@ -23,9 +23,11 @@ const LAV = 'Whoever has a wrong thought about a korban breaks a lav. There is n
 // `steps` are the avodos of this korban. In a pair of birds each of them is settled by itself.
 export function settle(kind, steps, picks, first, title = `The ${KIND[kind].name}`) {
   const k = KIND[kind], mine = picks.filter(p => p.id && steps.includes(p.step)), has = q => mine.some(p => p.id.startsWith(q)), time = has('time'), place = has('place'), other = has('other'), spoiled = place || k.strict && other;
-  const code = time ? spoiled ? 'pasul' : 'pigul' : spoiled ? 'pasul' : other ? 'valid_not_credited' : 'valid_credited', lines = [], src = [];
+  const half = k.half && time && !picks.some(p => p.id?.startsWith('time') && p.step !== 'kemitzah' && steps.includes(p.step)); // only for the kometz, and not for the levonah that permits it together with it
+  const code = time ? spoiled || half ? 'pasul' : 'pigul' : spoiled ? 'pasul' : other ? 'valid_not_credited' : 'valid_credited', lines = [], src = [];
   for (const p of mine) { const t = KORBAN.thoughts[p.id]; lines.push(`${WHERE[p.step]}: ${p.text} ${t.name}.`); }
-  if (code === 'pasul' && time) lines.push('One wrong thought was about time, but another one also spoiled it. So it is pasul, and not pigul.');
+  if (code === 'pasul' && time && !spoiled) { lines.push('The thought about time was only at the kometz, and not at the levonah. Both together permit the rest to be eaten. So it is pasul, and not pigul.'); src.push(PM(16, 7)); }
+  if (code === 'pasul' && time && spoiled) lines.push('One wrong thought was about time, but another one also spoiled it. So it is pasul, and not pigul.');
   const A = KORBAN.after, rule = i => { lines.push(A[i].rule); src.push(...A[i].src.slice(0, 1)); }, bad = code === 'pigul' || code === 'pasul'; if (bad) { lines.push(LAV); src.push(...A[3].src.slice(0, 1)); } if (code === 'pigul') rule(5); if (bad) rule(1);
   if (mine.length) src.unshift(...(k.steps === 'blood' ? [PM(13, 5), ZV(6, 7)] : [PM(13, 6), PM(15, 2)]));
   else src.push(...(k.steps === 'blood' ? [PM(13, 5)] : [PM(13, 6)]));

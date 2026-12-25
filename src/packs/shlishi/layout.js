@@ -1,6 +1,6 @@
 // Bayis Shlishi by Yechezkel 40-46, in amos. +x is east, +z is south, y is up.
 // x = 0 is the inside of the eastern wall of the inner court; z = 0 is the inside of its northern wall. y = 0 is the floor of Har Habayis.
-// The plan follows Tzuras HaBayis (the author of Tosafos Yom Tov) wherever the pasuk leaves a choice. NOTES.md lists what is a guess.
+// The plan follows Rashi, with Tzuras HaBayis (by the author of Tosafos Yom Tov). NOTES.md lists where it leaves them, and what is a guess.
 import { Plan } from '../../engine/plan.js';
 
 export const info = { name: 'Bayis Shlishi', source: 'Yechezkel 40-46' };
@@ -37,8 +37,8 @@ export function layout(prefs) {
     const alongX = dir[0] !== 0, sgn = alongX ? dir[0] : dir[1], c = alongX ? at[1] : at[0], o0 = alongX ? at[0] : at[1], U = u => o0 + sgn * u;
     const B = (m, u0, u1, y0, y1, v0, v1, k) => { const a = Math.min(U(u0), U(u1)), b = Math.max(U(u0), U(u1)), lo = Math.min(v0, v1), hi = Math.max(v0, v1); alongX ? p.box(m, a, b, y0, y1, c + lo, c + hi, k) : p.box(m, c + lo, c + hi, y0, y1, a, b, k); };
     const steps = (uTop, uLow, y0, y1, hw) => alongX ? p.stairsX('marble', c - hw, c + hw, U(uTop), U(uLow), y0, y1) : p.stairs('marble', c - hw, c + hw, U(uTop), U(uLow), y0, y1);
-    const base = o.inner ? OC : 0, rise = o.rise || 0, top = L + 50, a0 = o.inner ? -21 : 6, a1 = a0 + 8, e = o.inner ? -22 : 15; // the ulam and its eilim
-    if (o.inner) { B('court', -11, 0, base, L, -7.5, 7.5, { walk: 1, src: 's3gate' }); B('court', -23, -11, base, L, -12.5, 12.5, { walk: 1 }); steps(-23, -27, base, L, 6.5);
+    const base = o.inner ? OC : 0, rise = o.rise || 0, top = L + 50, a0 = o.inner ? -19 : 6, a1 = a0 + 8, e = o.inner ? -20 : 15; // the ulam and its eilim. At an inner gate its wall begins where the cell ends (Tzuras HaBayis 20)
+    if (o.inner) { B('court', -11, 0, base, L, -7.5, 7.5, { walk: 1, src: 's3gate' }); B('court', -21, -11, base, L, -12.5, 12.5, { walk: 1 }); steps(-21, -25, base, L, 6.5);
       if (rise) { for (let i = 0; i < rise * 2; i++) B('marble', -2.5 + i * .5, 0, L + i * .5, L + (i + 1) * .5, -5, 5, { walk: 1, noBottom: 1 }); for (const s of [-1, 1]) B('stone', -2.5, 0, L, L + rise + 1, s * 5, s * 7.5, { solid: 1 }); } }
     else steps(0, -3.5, base, L, 7.5);
     p.wall(alongX ? 'z' : 'x', Math.min(U(0), U(T)), Math.max(U(0), U(T)), c - 12.5, c + 12.5, base, top, [{ c, w: 10, h: 20, y: L + rise, door: o.door || 'open', shut: o.shut, say: o.say, src: o.src || 's3gate' }], { plain: 1, src: 's3gate' });
@@ -65,8 +65,8 @@ export function layout(prefs) {
   p.wall('x', oz1, oz1 + T, ox0, ox1, 0, WH, [hole(CX)], { plain: 1, src: 's3wall' });
   gate([ox1 + T, MID], [-1, 0], OC, east === 'malbim' ? { door: 'closed', shut: 1, say: shutSay, src: 's3shut' } : {});
   gate([CX, oz0 - T], [0, 1], OC); gate([CX, oz1 + T], [0, -1], OC);
-  // The pavement beside the gates, as wide as a gate is long (40:18), on the north, east and south
-  for (const [a, b, c, d] of [[ox1 - 50, ox1, oz0, oz1], [ox0, ox1 - 50, oz0, oz0 + 50], [ox0, ox1 - 50, oz1 - 50, oz1]]) p.box('marble', a, b, OC, OC + .05, c, d, { src: 's3chambers' });
+  // The pavement under the chambers (40:17-18), on the north, east and south. Its width here is a guess
+  for (const [a, b, c, d] of [[ox1 - 16, ox1, oz0, oz1], [ox0, ox1 - 16, oz0, oz0 + 16], [ox0, ox1 - 16, oz1 - 16, oz1]]) p.box('marble', a, b, OC, OC + .05, c, d, { src: 's3chambers' });
   // Thirty chambers on the pavement (40:17), five on each side of each gate (Malbim there). Their size is a guess. Rashi has them on a gallery above
   const room = (x0, x1, z0, z1, face) => { p.box('lime', x0, x1, OC, OC + 9, z0, z1, { solid: 1, src: 's3chambers' }); p.box('cedar', x0 - .4, x1 + .4, OC + 9, OC + 9.7, z0 - .4, z1 + .4);
     const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2; if (face[0]) p.box('dark', face[0] < 0 ? x0 - .06 : x1, face[0] < 0 ? x0 : x1 + .06, OC, OC + 6, mz - 1.6, mz + 1.6); else p.box('dark', mx - 1.6, mx + 1.6, OC, OC + 6, face[1] < 0 ? z0 - .06 : z1, face[1] < 0 ? z0 : z1 + .06); };
@@ -103,14 +103,14 @@ export function layout(prefs) {
     p.zones.push({ id: 'gazis', name: 'Chamber by the northern gate', x0: x0 - 1, x1: x1 + 1, z0: 0, z1: zf, src: ['s3watch'], needs: 'never', say: 'Those who keep the charge of the Bayis gather in here.', saySrc: 's3watch' }); }
   // Seventeen amos for Yisrael and seventeen for the kohanim, with the duchan between them (Tzuras HaBayis 26; Malbim 40:47)
   const DX = -17;
-  if (rise) { p.box('marble', W, DX, EY, EY + 1, 0, S, { walk: 1, src: 's3duchan' }); p.box('marble', W, DX - 2, EY + 1, EY + 1.5, 0, S, { walk: 1 }); p.box('marble', W, DX - 3, EY + 1.5, EY + 2, 0, S, { walk: 1 }); p.box('court', W, DX - 4, EY + 2, EK, 0, S, { walk: 1, src: 's3inner' }); }
+  if (rise) { p.box('marble', W, DX, EY, EY + 1, 0, S, { walk: 1, src: 's3duchan' }); p.box('marble', W, DX - 2, EY + 1, EY + 1.5, 0, S, { walk: 1 }); p.box('marble', W, DX - 2.5, EY + 1.5, EY + 2, 0, S, { walk: 1 }); p.box('court', W, DX - 3, EY + 2, EK, 0, S, { walk: 1, src: 's3inner' }); }
   else p.box('redstone', DX - .25, DX + .25, EY, EY + .04, 0, S, { src: 's3duchan' });
 
   // ---- Mizbeach: 34 amos from the east and 34 from the Ulam, in the middle from north to south (43:13-17) ----
   const ax0 = CX - 16, ax1 = CX + 16, A = 'plaster', q = prefs.size === 'six' ? 1 : 5 / 6, sv = q + 5, hearth = sv + 3;
   p.box(A, ax0, ax1, EK, EK + q, AZ, AZ + q, { solid: 1, walk: 1, src: 's3altar' }); p.box(A, ax0, ax0 + q, EK, EK + q, AZ + q, AZ + 32, { solid: 1, walk: 1 });
   p.box(A, ax0 + q, ax1 - q, EK, EK + sv, AZ + q, AZ + 32 - q, { solid: 1, walk: 1 });
-  p.box(A, ax0 + 2 * q, ax1 - 2 * q, EK + sv, EK + hearth, AZ + 2 * q, AZ + 32 - 2 * q, { solid: 1, walk: 1 }); p.guard({ x0: CX - 4.4, x1: CX + 4.4, z0: AZ + 11.6, z1: AZ + 20.4, y0: EK + hearth, y1: EK + hearth + 4 });
+  p.box(A, ax0 + 2 * q, ax1 - 2 * q, EK + sv, EK + hearth, AZ + 2 * q, AZ + 32 - 2 * q, { solid: 1, walk: 1 }); p.guard({ x0: CX + 1.6, x1: CX + 10.4, z0: AZ + 11.6, z1: AZ + 20.4, y0: EK + hearth, y1: EK + hearth + 4 });
   p.drain = { holes: [[ax0 + q / 2, AZ + 31.6], [ax0 + q / 2, AZ + 30.9]], y: EK + q, floor: EK, slab: [ax0 - .9, AZ + 32.6] };
   p.fires = [{ x: ax0 + 2 * q + 3.4, y: EK + hearth, z: AZ + 25 - 2 * q }, { x: ax0 + 2 * q + 5, y: EK + hearth, z: AZ + 7 }]; for (const f of p.fires) p.guard({ x0: f.x - 1.6, x1: f.x + 1.6, z0: f.z - 1.6, z1: f.z + 1.6, y0: f.y, y1: f.y + 3 });
   const line = EK + (q === 1 ? 5 : sv - 1);
@@ -118,7 +118,7 @@ export function layout(prefs) {
   for (const x of [ax0 + 2 * q, ax1 - 2 * q - 1]) for (const z of [AZ + 2 * q, AZ + 31 - 2 * q]) p.box(A, x, x + 1, EK + hearth, EK + hearth + q, z, z + 1);
   p.ramp(A, CX - 8, CX + 8, AZ + 62, AZ + 32 - 2 * q, EK, EK + hearth, { src: 's3ramp' });
   p.box(A, CX + 8, CX + 9.4, EK, EK + sv, AZ + 32 - q, AZ + 32 - 2 * q + 11.5, { solid: 1, src: 's3ramp' });
-  p.fire(CX, EK + hearth, AZ + 16);
+  p.fire(CX + 6, EK + hearth, AZ + 16);
   // North of it: rings, tables and pillars as in Middos, pressed into the 34 amos that are there
   for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) p.ring(CX - 14 + i * 4, EK, AZ - 29 + j * 6);
   const tz = 4.4, pz = 1.4;
@@ -135,7 +135,7 @@ export function layout(prefs) {
   const UE = W - 5, UW = UE - 11, HE = UW - 6, HW = HE - 40, KW = HW - 2 - 20, back = W - 100; // Ulam 11, wall 6, Heichal 40, wall 2, Kodesh HaKodashim 20
   p.box('marble', W - 10, W, EK, UL, 0, S, { walk: 1, solid: 1 }); p.box('marble', back, W - 10, EK, UL, b0, b1, { solid: 1, walk: 1 });
   p.wall('z', UE, W, 0, S, UL, top, [{ c: MID, w: 14, h: 40 }], { mat: F, plain: 1, src: 's3ulam' }); // 14 open of the 20: three closed on each side (40:48)
-  for (const [z0, z1] of [[0, b0], [b1, S]]) p.box(F, W - 10, UE, UL, top, z0, z1, { solid: 1 });      // the ten amos that stand out on each side
+  for (const [z0, z1] of [[0, b0], [b1, S]]) p.box(F, W - 10, UE, UL, top, z0, z1, { solid: 1 });      // the front part: fifteen stand out on each side, ten deep
   for (const [z0, z1] of [[b0, h0], [h1, b1]]) { p.box(F, UW, UE, UL, top, z0, z1, { solid: 1 }); p.box(F, back, HE, UL, top, z0, z1, { solid: 1 }); }
   p.box(F, UW, UE, UL + 44, top, h0, h1, { over: 1 });
   p.wall('z', HE, UW, b0, b1, UL, top, [{ c: MID, w: 10, h: 20, door: 'open', y: UL }], { mat: F, plain: 1, src: 's3heichal' });
@@ -165,12 +165,12 @@ export function layout(prefs) {
     start: { x: CX, z: oz0 - T - 40, yaw: Math.PI }, s3east: { x: ox1 + T + 30, z: MID, r: 7 }, s3north: { x: CX, z: oz0 - T - 8, r: 7 }, s3south: { x: CX, z: oz1 + T + 8, r: 7 },
     courtYisrael: { x: -8, z: MID, r: 5.2, y: EY, hw: 44 }, lamb: { x: CX, z: AZ - 14, y: EK }, lambSide: { x: CX + 1.8, z: AZ - 14, r: 1.9, y: EK }, westSide: { x: ox0 + 5, z: MID, r: 30 },
     kohenStart: { x: CX - 21, z: 88, yaw: .5 }, kiyor: { x: KX + 3.4, z: KZ, r: 2.4 }, meet: { x: -7.6, z: MID + 9, r: 2.6, y: EY }, owner: { x: -4.6, z: MID + 9 }, kohenSide: { x: CX - 1.5, z: AZ - 10.6, r: 2.4, y: EK }, neCorner: { x: ax1 + 2.2, z: AZ - 2.2, r: 2.4, y: EK }, swCorner: { x: ax0 - 2.2, z: AZ + 34.2, r: 2.4, y: EK }, rampFoot: { x: CX, z: AZ + 64, r: 2.6, y: EK }, yesod: { x: ax0 + .7, z: AZ + 34.4, r: 2.4, y: EK }, pan: { x: CX - 9.6, z: AZ + 34.2, r: 2, y: EK }, deshen: { x: CX + 10.8, z: AZ + 52, r: 2.2, y: EK }, tamidRing: { x: CX - 14, z: AZ - 15.8, r: 2.4, y: EK }, tamidEast: { x: CX - 14 + 2.6, z: AZ - 17.4, r: 2.4, y: EK }, tamidCatch: { x: CX - 14 - 1.6, z: AZ - 17, r: 2.4, y: EK }, limbs: { x: W + 36, z: tz + 2.6, r: 2.6, y: EK }, rampTable: { x: CX - 14.9, z: AZ + 46.5, r: 2, y: EK }, rampLow: { x: CX - 4, z: AZ + 52, r: 2.4 }, rampFire: { x: CX, z: AZ + 64, r: 2.6, y: EK },
-    innerAltar: { x: HE - 14.4, z: MID, r: 1.8, y: UL }, menorah: { x: HE - 20.9, z: h1 - 5, r: 1.7 }, tamidLamb: { x: CX - 14, z: AZ - 18.2, y: EK }, bowing: { x: HE - 9, z: MID, r: 2.6, y: UL }, heichalOut: { x: UE - 5, z: MID, r: 4, y: UL }, tenufah: { x: ax1 + 4.6, z: AZ + 16, r: 2.4, y: EK }, fireSide: { x: CX, z: AZ + 23.5, r: 2.4, y: EK + hearth }, limbTable: { x: CX - 14.9, z: AZ + 41, r: 2, y: EK }, wineTable: { x: CX - 14.9, z: AZ + 45.6, r: 2, y: EK }, wineCorner: { x: ax0 + 2 * q + 1.1, z: AZ + 29.1 - 2 * q, r: 1.8, y: EK + hearth },
-    altarFire: { x: CX, y: EK + hearth, z: AZ + 16 },
+    innerAltar: { x: HE - 14.4, z: MID, r: 1.8, y: UL }, menorah: { x: HE - 20.9, z: h1 - 5, r: 1.7 }, tamidLamb: { x: CX - 14, z: AZ - 18.2, y: EK }, bowing: { x: HE - 9, z: MID, r: 2.6, y: UL }, heichalOut: { x: UE - 5, z: MID, r: 4, y: UL }, tenufah: { x: ax1 + 4.6, z: AZ + 16, r: 2.4, y: EK }, fireSide: { x: CX + 6, z: AZ + 23.5, r: 2.4, y: EK + hearth }, limbTable: { x: CX - 14.9, z: AZ + 41, r: 2, y: EK }, wineTable: { x: CX - 14.9, z: AZ + 45.6, r: 2, y: EK }, wineCorner: { x: ax0 + 2 * q + 1.1, z: AZ + 29.1 - 2 * q, r: 1.8, y: EK + hearth },
+    altarFire: { x: CX + 6, y: EK + hearth, z: AZ + 16 },
   });
   p.aims = { pan: { x: CX - 9.2, y: EK + .3, z: AZ + 32 }, deshen: { x: CX + 8.7, y: EK, z: AZ + 52 }, tamid: { x: CX - 14, y: EK + 1.6, z: AZ - 17.8 }, tamidNeck: { x: CX - 14, y: EK + .6, z: AZ - 17 }, limbs: { x: W + 36, y: EK + 1.75, z: tz }, rampTable: { x: CX - 11.8, y: EK + 1.72, z: AZ + 46.5 }, rampLow: { x: CX - 5.6, y: EK + hearth * (62 - 51) / (30 + 2 * q), z: AZ + 51, close: 6 }, innerAltar: { x: HE - 16.5, y: UL + 2.05, z: MID, close: 6 }, menorah: { x: HE - 23, y: UL + 3, z: h1 - 5, from: 2.1, close: 5 }, menorah5: { x: HE - 23, y: UL + 3, z: h1 - 5, from: 2.1, close: 5, lamps: p.lamps.slice(0, 5) }, menorah2: { x: HE - 23, y: UL + 3, z: h1 - 5, from: 2.1, close: 5, lamps: p.lamps.slice(5) }, west: { x: HW, y: UL + 3, z: MID },
     kiyor: { x: KX + 2.54, y: EK + 2.62, z: KZ, from: 1.45, close: 5.2 }, owner: { x: -4.6, y: EY, z: MID + 9 }, lamb: { x: CX - 2.6, y: EK + 1.6, z: AZ - 14 },
-    neCorner: { x: ax1 - q, y: EK + 3.6, z: AZ + q, sx: 1, sz: -1 }, swCorner: { x: ax0 + q, y: EK + 3.6, z: AZ + 32 - q, sx: -1, sz: 1 }, yesod: { x: ax0 + q / 2, y: EK + q, z: AZ + 31.5 }, east: { x: ax1 + 7.2, y: EK, z: AZ + 16 }, fire: { x: CX, y: EK + hearth + 1.6, z: AZ + 17 }, wine: { x: ax0 + q / 2, y: EK + q, z: AZ + 29.1 - 2 * q }, limbTable: { x: CX - 11.8, y: EK + 1.72, z: AZ + 41 }, wineTable: { x: CX - 11.8, y: EK + 1.72, z: AZ + 45.6 }, bowlTable: { x: CX - 11.8, y: EK + 1.72, z: AZ + 47.4 } };
+    neCorner: { x: ax1 - q, y: EK + 3.6, z: AZ + q, sx: 1, sz: -1 }, swCorner: { x: ax0 + q, y: EK + 3.6, z: AZ + 32 - q, sx: -1, sz: 1 }, yesod: { x: ax0 + q / 2, y: EK + q, z: AZ + 31.5 }, east: { x: ax1 + 7.2, y: EK, z: AZ + 16 }, fire: { x: CX + 6, y: EK + hearth + 1.6, z: AZ + 17 }, wine: { x: ax0 + q / 2, y: EK + q, z: AZ + 29.1 - 2 * q }, limbTable: { x: CX - 11.8, y: EK + 1.72, z: AZ + 41 }, wineTable: { x: CX - 11.8, y: EK + 1.72, z: AZ + 45.6 }, bowlTable: { x: CX - 11.8, y: EK + 1.72, z: AZ + 47.4 } };
   p.horn = (x, z) => { const sx = Math.sign(x - CX), sz = Math.sign(z - AZ - 16); return { x: sx > 0 ? ax1 - 2 * q : ax0 + 2 * q, y: EK + hearth + q * .55, z: sz > 0 ? AZ + 32 - 2 * q : AZ + 2 * q, sx, sz }; };
   { const m = 1.5 * q, y = EK + sv, r = AZ + 62, e = ax1 - m, w = ax0 + m, n = AZ + m, s = AZ + 32 - m, side = AZ + 32 - 2 * q + 10.5;
     p.corners = [[CX, r + 1.5, EK], [CX, side, null], [CX + 7.4, side, null], [CX + 8.7, side, y], [CX + 8.7, s, y], [e, s, y, 1], [e, n, y, 1], [w, n, y, 1], [w, s, y, 1]]; }

@@ -3,6 +3,7 @@ import fs from 'fs'; import { open } from './play.mjs';
 const [tag, ph, only] = process.argv.slice(2), phone = ph === 'phone', { default: book } = await import('../../src/packs/mishnah/yoma.js'), dir = process.env.MISHNAH_TEXT;
 if (dir) for (const c in book.chapters) { const d = JSON.parse(fs.readFileSync(`${dir}/y${c}.json`)), v = d.versions.find(q => q.versionTitle.includes('Vilna 1913')); for (const m in book.chapters[c]) { const flat = t => t.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(), a = flat(book.chapters[c][m].map(l => l.he).join(' ')), b = flat(v.text[m - 1]); console.log(c + ':' + m, a === b ? 'text ok' : 'TEXT DIFFERS\n' + a + '\n' + b); } }
 const { b, p } = await open(phone ? 390 : 1280, phone ? 780 : 720, phone);
+await p.evaluate(() => localStorage.setItem('beis-hamikdash-mishnah', JSON.stringify({ at: '1:1', i: 0, voice: false }))); // with the voice, a line begins only when its recording is there
 await p.click('button:has-text("Learn mishnayos")');
 for (const at of (only || Object.entries(book.chapters).flatMap(([c, ms]) => Object.keys(ms).map(m => c + ':' + m)).join()).split(',')) {
   const [c, m] = at.split(':'); await p.selectOption('#mishnah select', at);

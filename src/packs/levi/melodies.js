@@ -4,7 +4,36 @@
 //   phrases  lists of [midi pitch, beats], with null for a rest; bpm counts the same beats
 //   audio    { file, at }: a recording in src/audio/ of one pass, and the second in it when the first note starts. Without one the notes are played in code.
 // The source and license of each are also in src/audio/SOUNDS.md.
-export const MELODIES = [];
+export const MELODIES = [
+  { id: 'ledavid', day: 'sunday', name: 'LeDavid Mizmor', bpm: 104, license: 'Public domain', audio: { file: 'clips/shir-ledavid.mp3', at: 0.15 },
+    origin: 'Israel Mombach, choirmaster of the Great Synagogue of London, printed 1881. He wrote it for this same perek.',
+    source: { text: 'I. L. Mombach, Ne’im Zemiros Yisrael (London, 1881), page 134, the opening', url: 'https://shulmusic.org/sheetmusic/index.html' },
+    phrases: [[[65, 0.75], [65, 0.25], [65, 1], [74, 1], [72, 1], [70, 0.5], [70, 0.5], [69, 1.5], [67, 0.5], [65, 1]], [[65, 1], [67, 1], [69, 0.5], [70, 0.5], [69, 1], [70, 0.5], [72, 0.5], [70, 1], [72, 0.5], [74, 0.5], [72, 2]], [[74, 0.5], [67, 0.5], [69, 0.5], [70, 0.5], [72, 0.5], [65, 0.5], [67, 0.5], [69, 0.5], [70, 0.5], [74, 0.5], [72, 0.5], [70, 0.5], [69, 0.5], [null, 0.25]], [[65, 0.25], [65, 0.5], [65, 0.5], [67, 1], [69, 0.5], [70, 0.5], [69, 0.75], [69, 0.25], [67, 1], [65, 2]]] },
+  { id: 'yigdal', day: 'monday', name: 'Yigdal', bpm: 108, license: 'Public domain', audio: { file: 'clips/shir-yigdal.mp3', at: 0.15 },
+    origin: 'A tune of the Great Synagogue of London, where the chazzan Meyer Lyon (“Leoni”) sang it about 1770.',
+    source: { text: 'Jewish Encyclopedia, “Yigdal”, the tune marked B', url: 'https://www.jewishencyclopedia.com/articles/15086-yigdal.html' }, // the notes were taken from a public domain file of the same tune, named in SOUNDS.md
+    phrases: [[[60, 1], [65, 1], [67, 1], [68, 1], [70, 1], [72, 3]], [[68, 1], [70, 1], [72, 1], [73, 1], [75, 1], [72, 3]], [[60, 1], [65, 1], [67, 1], [68, 1], [70, 1], [72, 1], [70, 0.5], [72, 0.5], [73, 1], [72, 0.5], [70, 0.5]], [[68, 2], [67, 2], [65, 3]]] },
+  { id: 'ein-kelokeinu', day: 'tuesday', name: 'Ein Keilokeinu', bpm: 116, license: 'Public domain', audio: { file: 'clips/shir-ein-kelokeinu.mp3', at: 0.15 },
+    origin: 'The tune still sung today, as it was printed in London in 1881.',
+    source: { text: 'I. L. Mombach, Ne’im Zemiros Yisrael (London, 1881), page 106, the second verse', url: 'https://shulmusic.org/sheetmusic/index.html' },
+    phrases: [[[64, 2], [66, 1], [68, 1], [69, 2], [68, 1], [69, 1]], [[71, 2], [73, 1], [74, 1], [73, 1.5], [71, 0.5], [69, 1], [null, 1]], [[76, 1], [71, 1], [73, 1], [74, 1], [74, 1], [73, 1], [71, 1], [69, 1]], [[73, 1], [71, 1], [69, 1], [68, 1], [68, 2], [69, 1]]] },
+  { id: 'glasgow', day: 'wednesday', name: 'A Hebrew melody', bpm: 84, license: 'Public domain', audio: { file: 'clips/shir-glasgow.mp3', at: 0.15 },
+    origin: 'Written down from somebody’s singing, and printed in Glasgow in 1844. The book calls it only “Hebrew melody”.',
+    source: { text: 'W. Hamilton, Universal Tune-Book, volume 1 (Glasgow, 1844), page 171, from the fifth bar', url: 'https://imslp.org/wiki/Hamilton\'s_Universal_Tune-Book_(Various)' },
+    phrases: [[[72, 1.5], [74, 0.5], [76, 1], [76, 1], [77, 0.5], [76, 0.5], [74, 0.5], [72, 0.5], [74, 0.5], [71, 0.5], [67, 1]], [[69, 1.5], [71, 0.5], [72, 1], [72, 1], [74, 0.5], [72, 0.5], [71, 0.5], [69, 0.5], [71, 0.5], [67, 0.5], [64, 1]], [[64, 1], [69, 0.5], [64, 0.5], [69, 1], [69, 1], [67, 0.5], [64, 0.5], [67, 0.5], [71, 0.5], [69, 2]]] },
+  { id: 'hodu', day: 'thursday', name: 'Hodu', bpm: 96, license: 'Public domain', audio: { file: 'clips/shir-hodu.mp3', at: 0.15 },
+    origin: 'The tune of Hallel on Rosh Chodesh in the Great Synagogue of London, printed 1881.',
+    source: { text: 'I. L. Mombach, Ne’im Zemiros Yisrael (London, 1881), page 114', url: 'https://shulmusic.org/sheetmusic/index.html' },
+    phrases: [[[69, 1], [71, 0.5], [69, 0.5], [69, 1], [67, 1], [66, 1], [69, 0.5], [67, 0.5], [64, 1], [null, 1]], [[66, 1], [67, 0.5], [67, 0.5], [69, 1], [71, 0.5], [67, 0.5], [66, 1], [64, 1], [62, 2]], [[71, 1], [74, 0.75], [72, 0.25], [71, 0.75], [69, 0.25], [67, 1], [67, 1], [69, 1], [71, 2]], [[71, 1], [74, 0.75], [72, 0.25], [71, 0.75], [69, 0.25], [67, 1], [67, 1], [66, 1], [67, 2]]] },
+  { id: 'hashem-malach', day: 'friday', name: 'Hashem Malach', bpm: 138, license: 'Public domain', audio: { file: 'clips/shir-hashem-malach.mp3', at: 0.15 },
+    origin: 'Israel Mombach, choirmaster of the Great Synagogue of London, printed 1881. He wrote it for this same perek.',
+    source: { text: 'I. L. Mombach, Ne’im Zemiros Yisrael (London, 1881), page 48, the opening', url: 'https://shulmusic.org/sheetmusic/index.html' },
+    phrases: [[[67, 0.75], [67, 0.25], [67, 1], [76, 1], [72, 1], [67, 2], [64, 0.5], [65, 0.5], [67, 1], [72, 1], [71, 1], [72, 2]], [[72, 0.5], [71, 0.5], [69, 1], [69, 1], [71, 1], [72, 2], [74, 1], [76, 1], [69, 1], [74, 1], [72, 1], [71, 0.5], [null, 0.5]], [[71, 1], [74, 1], [72, 1], [71, 1], [74, 1], [72, 1], [71, 1], [69, 0.5], [71, 0.5], [72, 1], [71, 1]], [[71, 1], [69, 1], [74, 1], [74, 0.5], [72, 0.5], [71, 0.75], [71, 0.25], [69, 0.5], [69, 0.5], [67, 2]], [[67, 1], [76, 0.5], [74, 0.5], [72, 1], [71, 1], [72, 3]]] },
+  { id: 'mizmor-shir', day: 'shabbos', name: 'Mizmor Shir', bpm: 96, license: 'Public domain', audio: { file: 'clips/shir-mizmor-shir.mp3', at: 0.15 },
+    origin: 'Israel Mombach, choirmaster of the Great Synagogue of London, printed 1881. He wrote it for this same perek.',
+    source: { text: 'I. L. Mombach, Ne’im Zemiros Yisrael (London, 1881), page 45, the first and last lines of the choir', url: 'https://shulmusic.org/sheetmusic/index.html' },
+    phrases: [[[67, 1], [71, 0.5], [71, 0.5], [72, 1], [71, 0.5], [71, 0.5], [71, 1], [69, 1], [67, 1]], [[67, 0.5], [66, 0.5], [64, 1], [67, 0.5], [67, 0.5], [72, 1], [71, 1], [71, 1], [69, 1], [null, 1]], [[62, 0.5], [62, 0.5], [72, 1], [71, 0.5], [71, 0.5], [69, 1], [71, 0.5], [72, 0.5]], [[74, 0.5], [74, 0.5], [72, 1], [71, 0.5], [67, 0.5], [67, 0.5], [67, 0.5], [64, 0.5], [64, 0.5], [72, 1], [71, 0.5], [71, 0.5], [69, 1], [67, 2]]] },
+];
 
 const REST = 3.4, LEAD = 2.2, SHORT = .7, BREATH = .3; // seconds: the break for the trumpets, before the first note, the shortest time to hold, and a rest that lets go
 export const melodyOf = (shir, days) => MELODIES.find(m => m.day === shir.id) || MELODIES[Math.max(0, days.indexOf(shir.id)) % (MELODIES.length || 1)];

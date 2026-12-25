@@ -14,11 +14,16 @@ Sources
 - Thoughts: Pesulei Hamukdashin 13 and 15. In a bird the avodos are melikah and mitzui. In a minchah they are the kemitzah, putting it into a kli, carrying it and burning it.
 
 Guesses, not from a source
-- Where the stove stands in the Azarah, and how it, the oven and the pans look. The Rambam gives only that a machavas has no rim and that a marcheshes is deep and has one.
+- Where exactly the stove stands, and how it, the oven and the pans look. The Rambam gives that menachos are baked in the Azarah where kodshei kodashim are cooked, that the oven is of metal (12:22-23), and that a machavas has no rim and a marcheshes has one (13:7).
 - Where the other kohanim stand, and that a second kohen holds the kli for the kometz and then the dish.
 - That a kohen eats the rest beside the Mizbeach. It may be eaten anywhere in the Azarah.
 - That the owner of the pair of birds has both in one basket.
 - The loaves are drawn round and small. Their shape isn't given.
+
+Not settled
+- For the chatas of a bird, the thought is asked at the melikah and at the squeezing of the rest of the blood, because the Rambam writes "mitzui" (Pesulei Hamukdashin 13:5). It may be that the sprinkling is meant, or both.
+- The kemitzah is an ordinary handful, as the Rambam writes (13:13). Menachos 11a has three fingers, evened out with the thumb and the little finger.
+- A thought about time only at the kemitzah makes a minchah with levonah pasul and not pigul (16:7), because here the levonah is gathered a step later.
 
 Left out on purpose
 - No close-up of the melikah. It is seen from behind.

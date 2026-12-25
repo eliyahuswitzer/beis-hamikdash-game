@@ -32,9 +32,9 @@ Each part's source is in `sources` in `index.js`, and is shown in the game's sou
 The building also reads four settings of Bayis Sheini: `amah`, `size` (the amos of the Mizbeach), `step` (the rise to the kohanim's part) and `treads` (the steps of the Ulam).
 
 ## Where it leaves Rashi and Tzuras HaBayis
-- The eastern outer gate has seven steps, as the Malbim (40:22). Rashi and Tzuras HaBayis 2, 9 give it twelve, from Middos 2:3. Twelve would put the ground east of the court 2.5 amos lower than on the north and south, which is not built.
-- The thirty chambers stand on a pavement on the ground, as the Radak and the Malbim (40:17-18) read. Rashi and Tzuras HaBayis 12 read a gallery as high as the gates, with the chambers on it. Nothing says what holds it up.
-- The heights of the Mizbeach are the Rambam's (Beis HaBechirah 2:3, 2:5), as in Bayis Sheini. Rashi on 43:14 and Tzuras HaBayis 38-39 have a yesod of two amos and a sovev four above it.
+- The eastern outer gate has seven steps, as the Malbim (40:22). Rashi and Tzuras HaBayis 2, 9 give it twelve, from Middos 2:3. Twelve would put the ground east of the court 2.5 amos lower than on the north and south, which is not built. Tzuras HaBayis 9 allows that the mountain was steeper on the east.
+- The thirty chambers stand on a pavement on the ground, as the Radak and the Malbim (40:17-18) read. Rashi and Tzuras HaBayis 12 read a gallery as high as the gates, with the chambers on it. Tzuras HaBayis says that it juts out from the wall. It is not built, because a ledge fifty amos up with chambers on it would be drawn mostly from guesses. The width of the pavement on the ground (16) is a guess too.
+- The heights of the Mizbeach are the Rambam's (Beis HaBechirah 2:3, 2:5-8), as in Bayis Sheini. Rashi on 43:14 and Tzuras HaBayis 38-39 have a yesod of two amos and a sovev four above it.
 - The Radak's plan as a whole is not shown: gate buildings 50 long with no height, 100 amos between the gates, the steps between the courts, the 100 by 100 for Yisrael alone, and steps to the Mizbeach that face east. An earlier version mixed his long gate with Rashi's height, which nobody holds, and that was taken out.
 
 ## GUESS: no source gives it
@@ -61,6 +61,7 @@ The building also reads four settings of Bayis Sheini: `amah`, `size` (the amos 
 - The keruvim and palm trees carved on the walls (41:18-20) are left out. Should they stay out?
 
 ## Not built yet
+- At the gates: the palm capitals on the eilim (40:16), the narrowing windows of the cells and the ulam (40:16; small dark openings stand for them on the cells), the "eilamos" all around of 40:30, and the doors at the head of the ulam.
 - The chamber where the olah is washed (40:38), the four tables of hewn stone (40:42), the second chamber beside the eastern gate (40:44), and the kitchens of the kohanim west of the holy chambers (46:19-20).
 - The side cells in three stories with their winding way up (41:5-11).
 - Rashi's reading that only the eastern outer wall is low (40:5). He gives no height for the other three.

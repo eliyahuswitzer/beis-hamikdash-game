@@ -138,8 +138,8 @@ export function layout(prefs) {
   // ---- Ezras Yisrael to Ezras Kohanim ----
   if (prefs.step === 'reby') {
     p.box('marble', W, -11, EY, EY + 1, N, S, { walk: 1, src: 'duchan' });
-    p.box('marble', W, -13, EY + 1, EY + 1.5, N, S, { walk: 1 }); p.box('marble', W, -14, EY + 1.5, EY + 2, N, S, { walk: 1 });
-    p.box('court', W, -15, EY + 2, EK, N, S, { walk: 1, src: 'kohanim' });
+    p.box('marble', W, -13, EY + 1, EY + 1.5, N, S, { walk: 1 }); p.box('marble', W, -13.5, EY + 1.5, EY + 2, N, S, { walk: 1 });
+    p.box('court', W, -14, EY + 2, EK, N, S, { walk: 1, src: 'kohanim' });
   } else {
     p.box('redstone', -11.25, -10.75, EY, EY + .04, N, S);
     for (const [z0, z1] of [[0, 3], [132, 135]]) for (let i = 0; i < 3; i++) p.box('cedar', -12.2 + i * 1.1, -11.6 + i * 1.1, EY + 9, EY + 9.8, z0, z1);
@@ -149,7 +149,7 @@ export function layout(prefs) {
   const ax0 = -54, ax1 = -22, A = 'plaster', q = prefs.size === 'rambam' ? 5 / 6 : 1, sv = q + 5, hearth = sv + 3; // q: the rise and insets
   p.box(A, ax0, ax1, EK, EK + q, AZ, AZ + q, { solid: 1, walk: 1, src: 'mizbeach' }); p.box(A, ax0, ax0 + q, EK, EK + q, AZ + q, AZ + 32, { solid: 1, walk: 1 });
   p.box(A, ax0 + q, ax1 - q, EK, EK + sv, AZ + q, AZ + 32 - q, { solid: 1, walk: 1 });
-  p.box(A, ax0 + 2 * q, ax1 - 2 * q, EK + sv, EK + hearth, AZ + 2 * q, AZ + 32 - 2 * q, { solid: 1, walk: 1 }); p.guard({ x0: -42.4, x1: -33.6, z0: AZ + 11.6, z1: AZ + 20.4, y0: EK + hearth, y1: EK + hearth + 4 }); // the fire
+  p.box(A, ax0 + 2 * q, ax1 - 2 * q, EK + sv, EK + hearth, AZ + 2 * q, AZ + 32 - 2 * q, { solid: 1, walk: 1 }); p.guard({ x0: -36.4, x1: -27.6, z0: AZ + 11.6, z1: AZ + 20.4, y0: EK + hearth, y1: EK + hearth + 4 }); // the fire
   p.drain = { holes: [[ax0 + q / 2, AZ + 31.6], [ax0 + q / 2, AZ + 30.9]], y: EK + q, floor: EK, slab: [ax0 - .9, AZ + 32.6] }; // two narrow holes at the southwest corner, and the slab over the way down
   // Three fires (Rambam, Temidin Umusafin 2:4-8): the second, for the ketores, is four amos north of the southwest corner. The third has no stated place, so its place here is a guess.
   p.fires = [{ x: ax0 + 2 * q + 3.4, y: EK + hearth, z: AZ + 25 - 2 * q }, { x: ax0 + 2 * q + 5, y: EK + hearth, z: AZ + 7 }]; for (const f of p.fires) p.guard({ x0: f.x - 1.6, x1: f.x + 1.6, z0: f.z - 1.6, z1: f.z + 1.6, y0: f.y, y1: f.y + 3 });
@@ -158,7 +158,7 @@ export function layout(prefs) {
   for (const x of [ax0 + 2 * q, ax1 - 2 * q - 1]) for (const z of [AZ + 2 * q, AZ + 31 - 2 * q]) p.box(A, x, x + 1, EK + hearth, EK + hearth + q, z, z + 1);
   p.ramp(A, -46, -30, AZ + 62, AZ + 32 - 2 * q, EK, EK + hearth, { src: 'ramp' });
   p.box(A, -30, -28.6, EK, EK + sv, AZ + 32 - q, AZ + 32 - 2 * q + 11.5, { solid: 1, src: 'smallramp' }); // way from the ramp to the sovev
-  p.fire(-38, EK + hearth, AZ + 16);
+  p.fire(-32, EK + hearth, AZ + 16); // on the east of the top (Rambam, Temidin Umusafin 2:7). How far to the east isn't stated
   // North of it: rings, tables, pillars
   for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) p.ring(-48 + i * 4, EK, AZ - 29 + j * 6);
   const tz = Math.max(AZ - 36, 4.4), pz = Math.max(AZ - 41, 1.4); // squeezed when the Mizbeach is in the north
@@ -214,13 +214,13 @@ export function layout(prefs) {
     breach: { x: 168.5, z: 96, r: 3.2 }, helper: { x: 156.5, z: 62, r: 3 }, bench: { x: -19, z: 426.5, r: 3, any: 1 }, basin: { x: -5, z: 416.5, r: 3, any: 1 }, seals: { x: 74, z: 42.5, r: 3, y: EN }, achiyah: { x: 88, z: 42.5, r: 3, y: EN }, courtYisrael: { x: -5, z: MID, r: 5.2, y: EY, hw: 60 },
     lamb: { x: -38, z: AZ - 14, y: EK }, lambSide: { x: -36.2, z: AZ - 14, r: 1.9, y: EK }, nikanorOut: { x: 11, z: MID, r: 7, y: EY }, westSide: { x: -250, z: 60, r: 40 },
     kohenStart: { x: -59, z: 108, yaw: .5 }, kiyor: { x: -61.6, z: 97, r: 2.4 }, muchni: { x: -63.05, z: 100.72, r: 2.4, y: EK }, meet: { x: -7.6, z: MID + 9, r: 2.6, y: EY }, owner: { x: -4.6, z: MID + 9 }, kohenSide: { x: -39.5, z: AZ - 10.6, r: 2.4, y: EK }, neCorner: { x: ax1 + 2.2, z: AZ - 2.2, r: 2.4, y: EK }, swCorner: { x: ax0 - 2.2, z: AZ + 34.2, r: 2.4, y: EK }, rampFoot: { x: -38, z: AZ + 64.5, r: 3, y: EK }, yesod: { x: ax0 + .7, z: AZ + 34.4, r: 2.4, y: EK }, pan: { x: -47.6, z: AZ + 34.2, r: 2, y: EK }, deshen: { x: -27.2, z: AZ + 52, r: 2.2, y: EK }, tamidRing: { x: -48, z: AZ - 15.8, r: 2.4, y: EK }, tamidEast: { x: -48 + 2.6, z: AZ - 17.4, r: 2.4, y: EK }, tamidCatch: { x: -48 - 1.6, z: AZ - 17, r: 2.4, y: EK }, limbs: { x: -44, z: tz + 2.6, r: 2.6, y: EK }, hooks: { x: -44, z: (pz + tz) / 2, r: 1.7, y: EK }, rampTable: { x: -52.9, z: AZ + 46.5, r: 2, y: EK }, rampLow: { x: -42, z: AZ + 52, r: 2.4 }, rampFire: { x: -38, z: AZ + 64.5, r: 3, y: EK },
-    innerAltar: { x: -112.4, z: MID, r: 1.8, y: UL }, menorah: { x: -118.9, z: h1 - 3.6, r: 1.7 }, tamidLamb: { x: -48, z: AZ - 18.2, y: EK }, bowing: { x: -107, z: MID, r: 2.6, y: UL }, heichalOut: { x: -84, z: MID, r: 4, y: UL }, tenufah: { x: -17.4, z: AZ + 16, r: 2.4, y: EK }, fireSide: { x: -38, z: AZ + 23.5, r: 2.4, y: EK + hearth }, limbTable: { x: -52.9, z: AZ + 41, r: 2, y: EK }, wineTable: { x: -52.9, z: AZ + 45.6, r: 2, y: EK }, wineCorner: { x: ax0 + 2 * q + 1.1, z: AZ + 29.1 - 2 * q, r: 1.8, y: EK + hearth },
-    altarFire: { x: -38, y: EK + hearth, z: AZ + 16 },
+    innerAltar: { x: -112.4, z: MID, r: 1.8, y: UL }, menorah: { x: -118.9, z: h1 - 3.6, r: 1.7 }, tamidLamb: { x: -48, z: AZ - 18.2, y: EK }, bowing: { x: -107, z: MID, r: 2.6, y: UL }, heichalOut: { x: -84, z: MID, r: 4, y: UL }, tenufah: { x: -17.4, z: AZ + 16, r: 2.4, y: EK }, fireSide: { x: -32, z: AZ + 23.5, r: 2.4, y: EK + hearth }, limbTable: { x: -52.9, z: AZ + 41, r: 2, y: EK }, wineTable: { x: -52.9, z: AZ + 45.6, r: 2, y: EK }, wineCorner: { x: ax0 + 2 * q + 1.1, z: AZ + 29.1 - 2 * q, r: 1.8, y: EK + hearth },
+    altarFire: { x: -32, y: EK + hearth, z: AZ + 16 },
   });
   // Where each action is aimed: the thing the hands work on. sx and sz say which way a corner of the Mizbeach faces.
   p.aims = { pan: { x: -47.2, y: EK + .3, z: AZ + 32 }, deshen: { x: -29.3, y: EK, z: AZ + 52 }, tamid: { x: -48, y: EK + 1.6, z: AZ - 17.8 }, tamidNeck: { x: -48, y: EK + .6, z: AZ - 17 }, limbs: { x: -44, y: EK + 1.75, z: tz }, hooks: { x: -44, y: EK + 3.9, z: pz + 1 }, rampTable: { x: -49.8, y: EK + 1.72, z: AZ + 46.5 }, rampLow: { x: -43.6, y: EK + hearth * (62 - 51) / (30 + 2 * q), z: AZ + 51, close: 6 }, innerAltar: { x: -114.5, y: UL + 2.05, z: MID, close: 6 }, menorah: { x: -121, y: UL + 3, z: h1 - 3.6, from: 2.1, close: 5 }, menorah5: { x: -121, y: UL + 3, z: h1 - 3.6, from: 2.1, close: 5, lamps: p.lamps.slice(0, 5) }, menorah2: { x: -121, y: UL + 3, z: h1 - 3.6, from: 2.1, close: 5, lamps: p.lamps.slice(5) }, west: { x: -138, y: UL + 3, z: MID },
     kiyor: { x: -62.46, y: EK + 2.62, z: 97, from: 1.45, close: 5.2 }, bench: { x: -19, y: 1.5, z: 424 }, basin: { x: -5, y: 1.2, z: 413.4 }, seals: { x: 74, y: EN + 1.8, z: 39.6 }, achiyah: { x: 88, y: EN + 1.8, z: 39.6 }, helper: { x: 153.5, y: EN, z: 59.5 }, owner: { x: -4.6, y: EY, z: MID + 9 }, lamb: { x: -40.6, y: EK + 1.6, z: AZ - 14 },
-    neCorner: { x: ax1 - q, y: EK + 3.6, z: AZ + q, sx: 1, sz: -1 }, swCorner: { x: ax0 + q, y: EK + 3.6, z: AZ + 32 - q, sx: -1, sz: 1 }, yesod: { x: ax0 + q / 2, y: EK + q, z: AZ + 31.5 }, east: { x: -14.8, y: EK, z: AZ + 16 }, fire: { x: -38, y: EK + hearth + 1.6, z: AZ + 17 }, wine: { x: ax0 + q / 2, y: EK + q, z: AZ + 29.1 - 2 * q }, limbTable: { x: -49.8, y: EK + 1.72, z: AZ + 41 }, wineTable: { x: -49.8, y: EK + 1.72, z: AZ + 45.6 }, bowlTable: { x: -49.8, y: EK + 1.72, z: AZ + 47.4 } };
+    neCorner: { x: ax1 - q, y: EK + 3.6, z: AZ + q, sx: 1, sz: -1 }, swCorner: { x: ax0 + q, y: EK + 3.6, z: AZ + 32 - q, sx: -1, sz: 1 }, yesod: { x: ax0 + q / 2, y: EK + q, z: AZ + 31.5 }, east: { x: -14.8, y: EK, z: AZ + 16 }, fire: { x: -32, y: EK + hearth + 1.6, z: AZ + 17 }, wine: { x: ax0 + q / 2, y: EK + q, z: AZ + 29.1 - 2 * q }, limbTable: { x: -49.8, y: EK + 1.72, z: AZ + 41 }, wineTable: { x: -49.8, y: EK + 1.72, z: AZ + 45.6 }, bowlTable: { x: -49.8, y: EK + 1.72, z: AZ + 47.4 } };
   p.horn = (x, z) => { const sx = Math.sign(x + 38), sz = Math.sign(z - AZ - 16); return { x: sx > 0 ? ax1 - 2 * q : ax0 + 2 * q, y: EK + hearth + q * .55, z: sz > 0 ? AZ + 32 - 2 * q : AZ + 2 * q, sx, sz }; };
   { // round the sovev: up the ramp, along the small ramp, then southeast, northeast, northwest, southwest
     const m = 1.5 * q, y = EK + sv, r = AZ + 62, e = ax1 - m, w = ax0 + m, n = AZ + m, s = AZ + 32 - m, side = AZ + 32 - 2 * q + 10.5;
