@@ -12,9 +12,9 @@ export default {
   id: 'court',
   missions: [entry('yisrael', 'courtStart'), entry('kohen', 'kohenStart')],
   systems: [{ id: 'court',
-    start(w) { seats = new Seats(w); law = new Law(w, seats); w.law = { cross: (...a) => law.cross(...a), trial: (answer, rule, show) => law.deed(answer, rule, show) }; w.on('build', () => { law.cancel(); law.nav = null; seats.clear(); }); for (const e of ['rewind', 'mission', 'home']) w.on(e, () => law.cancel()); },
+    start(w) { seats = new Seats(w); law = new Law(w, seats); w.law = { cross: (...a) => law.cross(...a), trial: (answer, rule, show) => law.deed(answer, rule, show), seats }; w.on('build', () => { law.cancel(); law.nav = null; seats.clear(); }); for (const e of ['rewind', 'mission', 'home']) w.on(e, () => law.cancel()); },
     tick(dt, w) {
-      t += dt; const goral = !!w.ui.on.aside?.(); law.tick(dt, t); seats.tick(dt, t, law.busy, goral); const c = w.plan?.court; if (!c || goral || law.busy || law.now) return;
+      t += dt; const goral = !!w.ui.on.aside?.(); law.tick(dt, t); seats.tick(dt, t, law.busy, goral); const c = w.plan?.court; if (!c || goral || law.busy || law.now || w.def?.day === 'story') return; // in a story they have something else to talk about
       // Whoever steps up before them is spoken to, once each time he comes.
       const d = Math.hypot(w.me.x - c.stand.x - .6, w.me.z - c.stand.z); if (d > 6) ready = true; else if (d < 2 && ready && w.live && seats.sits && w.me.y > c.y - 1) { ready = false; talk(w); }
     },

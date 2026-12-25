@@ -161,6 +161,7 @@ export const UP = {
     const y = stall(k, 7); for (let i = 0; i < 5; i++) lay(k, basket(i % 2 ? 'willow' : 'wicker', KINDS[i]), x - 2.6 + i * 1.3, y, z, i, 1.05); for (let i = 0; i < 7; i++) { const c = k.man('kohen', 20 + i * 2, x - 4.6 + i * 1.55, z - 2 - (i % 2) * .7, SOUTH); if (i % 2) k.every(6, () => gesture(c.g, 'talk'), i * .6); else k.each(t => { c.reach('R', V(x - 4.2 + i * 1.4, y + .55, z - .5), .5 + .5 * Math.sin(t * 1.3 + i)); }); } at(k, 'אנשי משמר', x, EK + 5, z - 1.8, .95, GOLD);
   },
 };
+export { ox, plays, shoulder }; // the mission of the bikkurim uses them too
 // Every picture that bikkurim.js shows
 export const firsts = ['field/walk', 'field/see', 'field/tie', 'field/pick', 'square/come', 'square/sleep', 'square/houses', 'square/call', 'way/fruit', 'way/ox', 'way/flute', 'way/send', 'way/crown', 'meet/many', 'meet/few'];
 export const ups = ['mount/flute', 'mount/all', 'mount/king', 'leviim', 'doves/hang', 'doves/hand', 'read/shoulder', 'read/yehudah', 'read/down', 'read/wave', 'read/put', 'read/bow', 'prompt/can', 'prompt/both', 'prompt/stay', 'prompt/all', 'baskets/rich', 'baskets/poor', 'baskets/give', 'baskets/other', 'baskets/seven', 'baskets/three', 'baskets/part1', 'baskets/part2', 'baskets/part3', 'baskets/land', 'owns/buy', 'owns/debt', 'owns/kesubah', 'share/one', 'share/all'], streets = ['street/walk', 'street/greet'];

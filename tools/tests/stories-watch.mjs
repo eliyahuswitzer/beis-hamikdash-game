@@ -8,6 +8,6 @@ for(const id of ids.split(',')){console.log(id);
  const t=Date.now();ok('watched to step '+half,await steps(half),`${((Date.now()-t)/1000).toFixed(0)} s`);await p.evaluate(()=>{__game.auto.stop();__game.step(1/60)});const a=await at();
  await p.evaluate(()=>dispatchEvent(new Event('pagehide')));await p.reload();await p.waitForFunction(()=>window.__game&&document.getElementById('load').hidden);await p.click('#sheet button:has-text("Continue")');await p.evaluate(()=>{for(let i=0;i<20;i++)__game.step(1/60)});const c=await at();ok('after a refresh it is the same',c&&c.i===a.i&&c.wear===a.wear&&c.carry===a.carry&&Math.abs(c.hour-a.hour)<.4&&Math.hypot(c.me[0]-a.me[0],c.me[1]-a.me[1])<4,JSON.stringify([a,c]));
  await p.evaluate(()=>{__game.auto.start();__game.auto.speed=16});ok('watched to the end',await steps(99));
- ok('and it ends',/The|All|Her/.test(await p.innerText('#sheet')),(await p.innerText('#sheet')).replace(/\n+/g,' / ').slice(0,70));
+ ok('and it ends',/ points/.test(await p.innerText('#sheet')),(await p.innerText('#sheet')).replace(/\n+/g,' / ').slice(0,70));
  const h=await p.evaluate(()=>[...document.querySelectorAll('#story,#storyday')].filter(e=>!e.hidden).length+document.getElementById('storyveil').className);ok('nothing of the story stays on the screen',h==='0',h)}
 console.log(bad?`${bad} errors`:'no errors');await b.close();process.exit(bad?1:0);

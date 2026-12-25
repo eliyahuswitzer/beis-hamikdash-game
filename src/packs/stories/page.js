@@ -1,8 +1,8 @@
 // The page that lists the stories, by the kind of source each comes from.
 import * as catalog from '../../data/catalog.js';
 import { T } from '../../engine/lang.js';
-const KINDS = [['Tanach', 'What is written in the pesukim'], ['Gemara', 'What Chazal tell in the Gemara'], ['Midrash', 'What Chazal tell in the Midrash. Not everything in a Midrash is meant as it sounds']];
-export const button = { text: 'Stories', what: 'Be one of the people in a story from Tanach, Gemara or Midrash', go: w => w.open('stories') };
+const KINDS = [['Tanach', 'What is written in the pesukim'], ['Gemara', 'What Chazal tell in the Gemara'], ['Midrash', 'What Chazal tell in the Midrash. Not everything in a Midrash is meant as it sounds'], ['Sanhedrin', 'Court cases and other days in Lishkas HaGazis. The people in the court cases are ours, and the din is from the Mishnah and the Rambam']];
+export const button = { text: 'Stories', what: 'Be one of the people in a story from Tanach, Gemara or Midrash, or come before the Sanhedrin', go: w => w.open('stories') };
 export function page(w, el, stories) {
   const again = () => w.open('stories'), box = el('div', 'tales');
   for (const [kind, what] of KINDS) {

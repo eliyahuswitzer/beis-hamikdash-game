@@ -2,10 +2,10 @@
 // Nothing here is walked on or bumped into. That comes from layout.js, which shares its numbers through plan.measures.
 import { makeFire } from '../../engine/fire.js';
 let live = null; // what tick() moves
-export const look = { frame: false }; // a game sets this to lift the covers for a moment and show the planks and their bars
+export const look = { frame: false, veil: true }; // a game sets this to lift the covers for a moment and show the planks and their bars
 
 export function decorate(THREE, mats, plan) {
-  look.frame = false;
+  look.frame = false; look.veil = true;
   const m = plan.measures, g = new THREE.Group(), { X0, X1, Z0, Z1, MID, hang, ox0, ox1, oz0, oz1, wall, veil, ax, aw, atop } = m;
   const plain = (color, rough = .9, metal = 0) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
   const M = (n, color, rough, metal) => mats[n] || (mats[n] = plain(color, rough, metal));
@@ -51,7 +51,7 @@ export function decorate(THREE, mats, plan) {
 
   // ---- Screens: two halves each, drawn aside when somebody comes near ----
   const screens = plan.screens.map(s => ({ ...s, k: 0, half: [-1, 1].map(e => cloth(s.x, s.z + e * s.w / 2, s.x, s.z, 0, s.h - .1, weave, { deep: .16, wave: 2.6, shift: e })) }));
-  const [v0, v1] = m.posts.veil.slice(1, 3); cloth(veil, oz0, veil, v0, 0, wall - .05, weave, { deep: .14, wave: 2.4 }); cloth(veil, v1, veil, oz1, 0, wall - .05, weave, { deep: .14, wave: 2.4, shift: 1 });
+  const [v0, v1] = m.posts.veil.slice(1, 3), hung = [cloth(veil, oz0, veil, v0, 0, wall - .05, weave, { deep: .14, wave: 2.4 }), cloth(veil, v1, veil, oz1, 0, wall - .05, weave, { deep: .14, wave: 2.4, shift: 1 })];
   const part = cloth(veil, v0, veil, v1, 0, wall - .05, weave, { deep: .14, wave: 2.4, shift: 2 }); // the middle of the paroches, which gives way to whoever pushes past it
                                     // the paroches
 
@@ -129,13 +129,14 @@ export function decorate(THREE, mats, plan) {
     for (let i = 0; i < 70; i++) { const k = i / 70, y = 22 + k * 150 + r() * 8, wide = 16 + k * 46 + r() * 14, p = new THREE.Sprite(mat); p.scale.set(wide, wide * (.55 + r() * .25), 1); p.position.set(-66 + (r() - .5) * (10 + k * 26) + k * 14, y, MID + (r() - .5) * (10 + k * 26)); p.userData.a = r() * 6; p.renderOrder = 5; c.add(p); }
     g.add(c); g.userData.cloud = c; }
 
-  live = { g, screens, t: 0, covers, bars, bare: m.bare, blaze, part: { q: part, k: 0, x: veil, z0: v0, z1: v1 } };
+  live = { g, screens, t: 0, covers, bars, bare: m.bare, blaze, part: { q: part, k: 0, x: veil, z0: v0, z1: v1 }, hung: [...hung, part] };
   return g;
 }
 
 export function tick(dt, w) {
   if (!live?.g.parent) return; const me = w.me, on = w.live !== false; live.t += dt;
   { const v = live.part, open = on && me && Math.abs(me.x - v.x) < 1.5 && me.z > v.z0 && me.z < v.z1 ? 1 : 0; v.k += (open - v.k) * Math.min(1, dt * 6); v.q.scale.x = 1 - .7 * v.k; } // the paroches is pushed aside only while someone is passing it
+  for (const q of live.hung) q.visible = look.veil; // a game takes the paroches down to cover the aron
   if (live.covers) live.covers.visible = !look.frame; if (live.bars) live.bars.visible = live.bare || look.frame;
   for (const s of live.screens) { const open = on && me && Math.abs(me.x - s.x) < 9 && Math.abs(me.z - s.z) < s.w / 2 + 3 ? 1 : 0; s.k += (open - s.k) * Math.min(1, dt * 3.5); for (const h of s.half) h.scale.x = 1 - .76 * s.k; }
   if (w.calm) return;
