@@ -24,7 +24,7 @@ Each recording below is CC0: its maker gave up all rights to it, so it may be us
 | logs, staff, tap, woodwheel | hit - wooden 09.wav | Anthousai | https://freesound.org/s/406278/ |
 | logs, staff, woodwheel | hit - wooden 07.wav | Anthousai | https://freesound.org/s/406275/ |
 | setdown | Setting Pan Down.wav | Kane53126 | https://freesound.org/s/257937/ |
-| clang, spout | lid08.wav | Necrosensual | https://freesound.org/s/33925/ |
+| clang, spout, magreifah | lid08.wav | Necrosensual | https://freesound.org/s/33925/ |
 | cloth | 38.wav | adcbicycle | https://freesound.org/s/14186/ |
 | rustle | paper - crumple 02.wav | Anthousai | https://freesound.org/s/398897/ |
 | tear | tearing canvas.wav | 13GPanska_Langerova_Lucie | https://freesound.org/s/378297/ |
@@ -49,6 +49,14 @@ Each recording below is CC0: its maker gave up all rights to it, so it may be us
 | coins | Natural Metal Coin Sound 1.wav | shnur_ | https://freesound.org/s/400115/ |
 | coins | Natural Metal Coin Sound 3.wav | shnur_ | https://freesound.org/s/400113/ |
 | coins | Silver Quarter 3 | greenvwbeetle | https://freesound.org/s/423339/ |
+| magreifah | Metallic_Smash.wav | mickyman5000 | https://freesound.org/s/340566/ |
+| magreifah | Steel_Disk_Bang_Multiple.wav | mickyman5000 | https://freesound.org/s/340583/ |
+| magreifah | Metal Boom | Johnnyfarmer | https://freesound.org/s/209772/ |
+| flute | Alto Recorder A4 | Samulis | https://freesound.org/s/242025/ |
+| flute | Alto Recorder B4 | Samulis | https://freesound.org/s/242023/ |
+| flute | Alto Recorder C5 | Samulis | https://freesound.org/s/242030/ |
+
+What the magreifah looked and sounded like isn't known. The Mishnah says only how loud it was (Tamid 5:6). The phrase of the flute is our own, put together from single tones.
 
 The crowd that calls "Yes!" and "Reap!" is made of shouts from the computer-made voices below, with a little of the cheer above.
 
