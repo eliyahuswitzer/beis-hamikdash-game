@@ -893,7 +893,6 @@ export const HE = {
   'Jumped from too high and broke a leg': 'קפצת מגובה רב מדי ושברת רגל',
   'You broke your leg': 'שברת את הרגל',
   'A broken leg that can be seen when he walks is a mum. As long as you have it, you may not do any avodah, and you may not come near the Mizbeach.': 'שבר רגל הניכר כשהוא מהלך הוא מום. כל זמן שהוא בך, אסור לך לעבוד שום עבודה, ואסור לך לגשת אל המזבח.',
-  'In real life this would take many weeks. Here it heals right away.': 'במציאות זה היה לוקח שבועות רבים. כאן זה נרפא מיד.',
   'In real life this would take many weeks. Here it heals right away, and you are back by the ramp.': 'במציאות זה היה לוקח שבועות רבים. כאן זה נרפא מיד, ואתה חוזר אל ליד הכֶּבֶשׁ.',
   'Your mother would like a word with you.': 'אמא שלך רוצה לומר לך משהו.',
   'your staff': 'המקל',
@@ -9715,6 +9714,23 @@ export const HE = {
   'The Rambam says that a Kohen who goes in there is chayav misah bidei shamayim. He also counts him among those who get malkus from beis din, if two witnesses warned him.': 'הרמב״ם אומר שכהן שנכנס לשם חייב מיתה בידי שמיים. הוא גם מונה אותו בין הלוקים בבית דין, אם התרו בו שני עדים.',
   'Nobody warned you of it here.': 'כאן לא התרו בך על כך.',
   'The two who warned you spoke only of the room before it, and not of this one.': 'השניים שהתרו בך דיברו רק על המקום שלפניו, ולא על המקום הזה.',
+  // ---- v37, Sukkah, the Mishnah itself
+  'And if it falls on any other day of the week, six.': 'ושאר כל הימים ששה:',
+  'This teaches that a person must say Hallel, have simchah, and honor the last Yom Tov of Sukkos just like all the other days of Sukkos.': 'מלמד שחייב אדם בהלל. ובשמחה. ובכבוד יום טוב האחרון של חג. כשאר כל ימות החג.',
+  'but from Minchah on he takes the vessels down, to honor the last Yom Tov of Sukkos.': 'אבל מוריד את הכלים. מן המנחה ולמעלה מפני כבוד יום טוב האחרון של חג:',
+  'How is the pouring of the water done? He fills a golden flask that holds three lugin from the Shiloach.': 'ניסוך המים כיצד. צלוחית של זהב. מחזקת שלשת לוגים. היה ממלא מן השילוח.',
+  'Two bowls of silver were there.': 'שני ספלים של כסף היו שם.',
+  'They had holes like two thin spouts, one wider and one thin, so that both would empty at the same time.': 'ומנוקבין כמין שני חוטמין דקין. אחד מעובה. ואחד דק. כדי שיהו שניהם כלין בבת אחת.',
+  'Rabbi Yehuda says: he poured one log, on all eight days.': 'רבי יהודה אומר בלוג היה מנסך כל שמונה.',
+  'except that on erev Shabbos he filled from the Shiloach a golden barrel that was not a holy vessel, and put it in a chamber.': 'אלא שהיה ממלא מערב שבת חבית של זהב. שאינה מקודשת. מן השילוח. ומניחה בלשכה.',
+  'Four youths of the young kohanim had jars of oil in their hands, of a hundred and twenty lugin, which they poured into each bowl.': 'וארבעה ילדים מפרחי כהונה. ובידיהם כדים של שמן של מאה ועשרים לוג. שהן מטילין לכל ספל וספל:',
+  'and the one that delays took two.': 'והמתעכב נוטל שתים',
+  'and its window is blocked up.': 'וחלונה סתומה:',
+  // ---- v37, answers said aloud
+  'Thank her. Today is {day}, and we are fasting.': 'תודה לה. היום {day}, ואנחנו צמים.',
+  'Thank her. Today is {day}, so we are eating.': 'תודה לה. היום {day}, ולכן אנחנו אוכלים.',
+  'In real life this would take many weeks. Here it heals right away.': 'במציאות זה היה לוקח שבועות רבים. כאן זה נרפא מיד.',
+  'A grown-up may not eat his that whole day, by Rabbi Yochanan and the Rambam (Lulav 7:27). Reish Lakish permits it (Sukkah 46b). Outside Eretz Yisrael it is forbidden today on the eighth day too.': 'לגדול אסור לאכול את אתרוגו כל אותו היום, לפי רבי יוחנן והרמב״ם (לולב ז, כז). ריש לקיש מתיר (סוכה מו ע״ב). בחוץ לארץ הוא אסור היום גם בשמיני.',
 };
 // The words that the default mode shows in Hebrew letters. Names of people stay in English letters, and so do words that are also plain English.
 export const WORDS = {
@@ -9891,7 +9907,7 @@ export const WORDS = {
   'Ahavah Rabbah': 'אהבה רבה', 'Ahavas Olam': 'אהבת עולם', 'our Elokim': 'אלקינו', 'Elokim': 'אלקים', 'Kel': 'קל', 'rosh hama’amad': 'ראש המעמד',
   'tanna': 'תנא', 'akeidah': 'עקידה', 'parsaos': 'פרסאות', 'nevuah': 'נבואה', 'rovim': 'רובים', 'gever': 'גבר',
   'holy garments': 'בגדי קודש', 'Ten Commandments': 'עשרת הדברות', 'erev Yom Tov': 'ערב יום טוב', 'Sinai': 'סיני', 'On one is written pants, on one tunic, on one hat, on one belt': 'On one is written מכנסיים, on one כתונת, on one מצנפת, on one אבנט', 'kohanim did (43b)': 'כהנים did (מג ע״ב)',
-  'simchah (45a)': 'שמחה (מה ע״א)', 'lugin (52b)': 'לוגין (נב ע״ב)', 'magreifah of 5:6': 'מגרפה of ה, ו', 'the flour offering': 'the מנחה',
+  'simchah (45a)': 'שמחה (מה ע״א)', 'lugin (52b)': 'לוגין (נב ע״ב)', 'magreifah of 5:6': 'מגרפה of ה, ו', 'the flour offering': 'the מנחה', 'Two bowls of silver': 'Two ספלים of silver', 'poured into each bowl': 'poured into each ספל',
 };
 // The names in citations.
 export const BOOKS = {

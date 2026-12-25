@@ -1,4 +1,5 @@
 import { person, move, gesture } from '../../engine/actors.js';
+import { bare } from './life.js';
 import { bayis, middos, klei, tamid, shekalim } from './refs.js';
 // The chamber of Pinchas the dresser, at the side of Shaar Nikanor (Mishnah Middos 1:4; Rambam, Beis Habechirah 5:17), with the windows for the garments (Rambam, Klei Hamikdash 8:8-9).
 // The room is raised to the height of the Ezras Yisrael, and stands on the side of the Ezras Nashim.
@@ -67,7 +68,7 @@ export const wardrobe = {
   set(THREE) { const q = new THREE.Group(), std = c => new THREE.MeshStandardMaterial({ color: c, roughness: .9 }); [['#f4efe2', .8, .15], ['#fbf7ec', .76, .17], ['#8f2338', .5, .1], ['#f7f2e6', .42, .18]].reduce((y, [c, s, h]) => { const o = new THREE.Mesh(new THREE.BoxGeometry(s * .75, h, s), std(c)); o.position.y = y + h / 2; o.castShadow = true; q.add(o); return y + h; }, -.05); return q; },
   tick(dt, w) {
     const m = w.plan?.pinchas, me = w.me; if (!m) return; const own = this.own(w);
-    if ((own || this.worn) && !w.body?.userData.lie) { const want = own ? this.past('dress') || this.dressed ? 'kohen' : 'man' : null; if (this.worn !== want) { this.worn = want; w.wear(want || undefined); } }
+    if ((own || this.worn) && !w.body?.userData.lie) { const want = own ? this.past('dress') || this.dressed ? 'kohen' : 'man' : null; if (this.worn !== want) { this.worn = want; w.wear(want || undefined); } } if (own) bare(w.body);
     if (Math.hypot(me.x - 8, me.z - 50) > 34) { if (this.group) this.group.visible = false; return; } if (!this.group) this.make(m.Y); this.group.visible = true; const t = this.t = (this.t || 0) + dt;
     // Only the windows of this week's mishmar are open.
     const week = own ? w.def.mishmar : 11, f = own ? this.past('open') ? 1 : this.open : 1, key = week + ':' + f.toFixed(2); if (key !== this.key || !this.shown) { this.key = key; this.shown = true; const p = new w.THREE.Vector3(); this.all.forEach((a, n) => { const o = a.i === week ? f : 0; p.set(a.x - (a.wall ? .07 + o * .1 : 0), m.Y + a.y + H / 2 - o * (H * .5), a.z + (a.wall ? 0 : .07 + o * .1)); this.doors.setMatrixAt(n, this.m4.compose(p, this.turn[a.wall], new w.THREE.Vector3(1, 1 - o * .92, 1 + o * 3))); if (a.i === week) { const q = this.sets[a.k]; q.position.set(a.x - (a.wall ? .04 : 0), m.Y + a.y + .02, a.z + (a.wall ? 0 : .04)); q.quaternion.copy(this.turn[a.wall]); q.visible = f > .3; } }); this.doors.instanceMatrix.needsUpdate = true; }
@@ -75,7 +76,8 @@ export const wardrobe = {
   },
 };
 const S = Math.sin, V = (x, y, z) => new wardrobe.w.THREE.Vector3(x, y, z), close = (a, c, gap, k) => { const d = Math.max(0, a.S.d - gap * a.s) * ease(k / .18); return { x: a.S.x + a.S.f.x * d, z: a.S.z + a.S.f.z * d }; }, hush = v => document.body.classList.toggle('hush', v);
-const wall = [[0, [-2.4, 3.7, 1.9], [1.8, 2.2, 0], { to: [-2, 3.5, 1.5] }]];
+// The view aims at a point near him: one further on can lie inside the wall, and then the view is pulled right up to him.
+const wall = [[0, [-2.7, 3.9, 2.8], [.45, 2.3, 0], { to: [-2.2, 3.7, 2.4] }]];
 export const scenes = {
   // He lets down the four small doors, one after the other.
   'pinchas-open': { len: 3.8, pose: () => null, shots: wall, root: (a, c, k) => close(a, c, 1.3, k), hands: (a, c, k) => ({ R: a.B(1.15, 2.5 - .8 * ease((k - .25) / .4), .35), L: a.B(1.15, 2.5 - .8 * ease((k - .25) / .4), -.35), k: on(k, .1, .85) }), tick(a, c, k) { wardrobe.open = ease((k - .25) / .4); a.at(.3, 'o', () => a.sound.fx?.('wood', { vol: .4 })); } },

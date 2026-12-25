@@ -1,4 +1,5 @@
 import { person, move, gesture } from '../../engine/actors.js';
+import { bare } from './life.js';
 import { bayis, middos, bias, wood, taanis } from './refs.js';
 // Lishkas Ha'etzim, in the northeast corner of the Ezras Nashim and open to the sky (Mishnah Middos 2:5; Rambam, Beis Habechirah 5:8).
 // Kohanim with a mum check the wood for the Mizbeach here (Rambam, Bias Hamikdash 6:12). Nobody in this file jokes about a mum.
@@ -67,7 +68,7 @@ export const yard = {
   tick(dt, w) {
     const m = w.plan?.etzim, me = w.me; if (!m) return; const own = w.def?.id === 'rooms-etzim' && !!w.mission;
     // Whoever may not do the avodah now is not shown in the bigdei kehunah.
-    if ((own || this.worn) && !w.body?.userData.lie) { const want = own ? 'man' : null; if (this.worn !== want) { this.worn = want; w.wear(want || undefined); } }
+    if ((own || this.worn) && !w.body?.userData.lie) { const want = own ? 'man' : null; if (this.worn !== want) { this.worn = want; w.wear(want || undefined); } } if (own) bare(w.body);
     const fit = own && w.helper('etzim-fit'); if (fit) { let q = fit.g.userData.wood; if (!q) { q = fit.g.userData.wood = w.acts.make ? w.acts.make('logs') : this.pair(w); q.position.set(.62, 1.95, 0); q.rotation.y = Math.PI / 2; fit.g.add(q); } q.visible = !!this.given || this.past('hand'); if (q.visible) for (const s of [['L', -.42], ['R', .42]]) w.acts.reach(fit.g, s[0], fit.g.localToWorld(new w.THREE.Vector3(.62, 1.8, s[1])), 1); }
     if (Math.hypot(me.x - 124, me.z - 14) > 60) { if (this.group) this.group.visible = false; return; } if (!this.group) this.make(m.Y); const g = this.group, t = this.t = (this.t || 0) + dt; g.visible = true;
     const key = own ? w.def.logs.join() : ''; if (this.key !== key || !this.logs) { this.key = key; for (const q of this.logs || []) g.remove(q); this.logs = own ? w.def.logs.map(k => { const q = this.kinds[k](); q.userData.kind = k; g.add(q); return q; }) : []; }

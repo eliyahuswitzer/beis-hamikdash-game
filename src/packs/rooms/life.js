@@ -67,3 +67,5 @@ export function mold(THREE, kind) {
   U(1.1, .36, .84, .035, gold); if (!kind) return g; const n = g.children.length; U(1.02, .42, .78, .1, new THREE.MeshStandardMaterial({ color: kind === 'loaf' ? '#b97836' : '#ecdcb4', roughness: .85 })); for (const q of g.children.slice(n)) q.position.y += .036; return g;
 }
 export function keys(THREE) { const g = new THREE.Group(), iron = new THREE.MeshStandardMaterial({ color: '#6a6f78', metalness: .8, roughness: .4 }), add = (geo, x, y, z) => { const q = new THREE.Mesh(geo, iron); q.position.set(x, y, z); q.castShadow = true; g.add(q); }; add(new THREE.TorusGeometry(.13, .022, 8, 20), 0, 0, 0); for (const i of [-1, 0, 1]) { add(new THREE.CylinderGeometry(.025, .025, .5, 6).rotateZ(i * .22), i * .07, -.36, 0); add(new THREE.BoxGeometry(.13, .1, .03), i * .13 + .05, -.56, 0); } return g; }
+// The clothes of a man come with a staff, a pouch and shoes. Nobody brings these onto Har Habayis (Mishnah Brachos 9:5).
+export const bare = body => { const k = body?.userData.kit; if (k) for (const q of [k.staff, k.pouch, ...k.shoes]) q.visible = false; };
