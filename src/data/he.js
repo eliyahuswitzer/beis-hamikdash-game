@@ -8251,6 +8251,9 @@ export const HE = {
   'The Beis Hamikdash and Yerushalayim': 'בית המקדש וירושלים',
   'The Mizbeach and its ramp': 'המזבח והכבש',
   'The Yam that Shlomo made': 'הים שעשה שלמה',
+  'The Mizbeach in the afternoon': 'המזבח אחר הצהריים',
+  'After sunset': 'אחרי השקיעה',
+  'Inside the Mishkan': 'בתוך המשכן',
   // ---- v30, the chase
   'They caught you': 'תפסו אותך',
   'Somebody has seen you': 'מישהו ראה אותך',
