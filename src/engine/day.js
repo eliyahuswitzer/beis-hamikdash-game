@@ -19,14 +19,20 @@ export class Day {
     this.task = t; if (t.types) return this.on.play(this.on.make(`korban-${t.types[Math.floor(Math.random() * t.types.length)]}`, this.on.rand(), { animal: 'any' })); if (t.id === 'lead') return this.lead();
     const open = opened(this.a.xp); this.lots = LOTS.filter(l => open.has(l.id)); this.lot();
   }
+  play(m, o = m.choose?.any) { this.task = null; this.on.play(this.on.make(m.id, this.on.rand(), o), true); }
+  // One mission, after the page where the player chooses which kind of it, if it has one. `ready` runs just before it begins.
+  start(m, back = () => this.pick(), ready) {
+    const play = o => { ready?.(); this.play(m, o); }; if (!m.choose) return play();
+    this.ui.menu({ title: m.choose.title, note: m.choose.note, top: [], groups: [{ name: '', items: m.choose.options.map(q => ({ text: q.text, what: q.what, go: () => play(q.opts) })) }], back });
+  }
   // ---- free play: everything that the building, role and day offer. The packs decide what is in it.
   pick() {
-    this.on.rest(); this.adventure = false; const all = this.on.missions(), groups = new Map(), play = (m, o = m.choose?.any) => { this.task = null; this.on.play(this.on.make(m.id, this.on.rand(), o), true); }, start = m => m.choose ? this.ui.menu({ title: m.choose.title, note: m.choose.note, top: [], groups: [{ name: '', items: m.choose.options.map(q => ({ text: q.text, what: q.what, go: () => play(m, q.opts) })) }], back: () => this.pick() }) : play(m);
+    this.on.rest(); this.adventure = false; const all = this.on.missions(), groups = new Map(), start = m => this.start(m);
     for (const m of all) { const g = m.group || ''; if (!groups.has(g)) groups.set(g, []); groups.get(g).push({ text: m.name, what: m.what, done: this.on.done(m.key || m.id), go: () => start(m) }); }
     if (this.on.served()) groups.set('The goralos', [{ text: 'Join the morning goralos', what: 'Put out your fingers, and win an avodah of the daily tamid', go: () => this.first() }, { text: 'Run the goral as the memuneh', what: 'Work out who won', go: () => { this.task = { id: 'lead' }; this.lead(); } }]);
     const more = this.on.elsewhere(); if (more.length) groups.set('See more', more.map(q => ({ text: q.text, what: q.what, go: () => { this.on.move(q); this.pick(); } })));
     this.ui.menu({ title: this.on.title() || 'What do you want to do today?', note: all.length ? '' : `Nothing is ready yet for a ${this.on.who()} here. It is on the way. Until then you can walk around and look, or go where there is more to do.`, groups: [...groups].map(([name, items]) => ({ name, items })), back: () => this.on.home(),
-      top: [...(all.length > 1 ? [{ text: 'Surprise me', what: 'One of these, and you find out on the way', go: () => play(all[Math.floor(Math.random() * all.length)]) }] : []), { text: 'Just walk around', what: 'No task and no arrows. Go where you like', go: () => this.on.walk() }] });
+      top: [...(all.length > 1 ? [{ text: 'Surprise me', what: 'One of these, and you find out on the way', go: () => this.play(all[Math.floor(Math.random() * all.length)]) }] : []), { text: 'Just walk around', what: 'No task and no arrows. Go where you like', go: () => this.on.walk() }] });
   }
   // The first goral of the morning, for a game that leads into it.
   first() { this.adventure = false; this.task = { id: 'morning' }; this.lots = [...LOTS]; this.lot(); }

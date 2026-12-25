@@ -98,7 +98,7 @@ export const SCENES = {
   // He steps up to it, bends, closes his hands on it, lifts, and stands up straight with it.
   take: { len: 3.4, pose: (k, a) => a.low && k > .06 && k < .6 ? 'wash' : null, shots: [[0, [-.5, 2.9, 3.9], [-.5, 1.1, 0], { of: TURN, to: [-.7, 2.1, 2.9] }]], root: (a, c, k) => { const g = a.ready(c.kind), to = g?.userData.from || g?.position || c.aim; a.low = to.y - a.S.y < 1.1; return upTo(a, to, a.low ? 1.25 : 1.05, ease(k / .2), ease((k - .62) / .3) * .25); },
     limbs(b, k, t, q, a) { const d = on(k, .12, .6, .14) * q; b.spine.rotation.z -= (a.low ? .25 : .5) * d; b.head.rotation.z -= .2 * d; b.spine.rotation.z += .05 * bell(k, .5, .8) * q; }, tick(a, c, k) { a.pick(c, k); a.at(.43, 'up', () => a.sound.fx?.('lift')); } },
-  bow: { len: 4.4, pose: k => k < .76 ? 'bow' : null, shots: [[0, [3.6, 1.8, 2.8], [.4, 1.5, 0], { to: [3.8, 1.2, 2.4] }], [.4, [.6, 6.5, 3], [.6, .2, 0], { to: [.9, 7.5, 2.6] }], [.78, [3.4, 2.4, 2.4], [.1, 2, 0]]] },
+  bow: { len: 6.2, pose: k => k < .54 ? 'bow' : null, shots: [[0, [4, 2.1, 3.8], [.3, 1.4, 0], { to: [4, 1.5, 3.4], look: [.5, .7, 0] }], [.36, [.6, 6.5, 3], [.1, .2, 0], { to: [.9, 7.3, 2.6] }], [.56, [3.4, 2.4, 2.4], [.1, 2, 0]]] },
 };
 // Scenes with people share how close the two stand.
 for (const z of Object.values(SCENES)) if (z.talk) z.root = (a, c, k) => { const d = (a.S.d - 1.75 * a.s) * ease(k / .15); return { x: a.S.x + a.S.f.x * d, z: a.S.z + a.S.f.z * d }; };

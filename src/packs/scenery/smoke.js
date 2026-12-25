@@ -159,7 +159,7 @@ export function install(w, options = {}) {
 
           // Graceful palm-trunk pillar: slight thermal neck near base, gently broadens aloft
           float neck = 1.0 - 0.12 * exp(-pow((h - 0.05) / 0.045, 2.0));
-          float colR = mix(2.85, 8.2, pow(h, 0.72)) * neck;
+          float colR = mix(1.9, 4.6, pow(h, 0.72)) * neck;
           float rNorm = r / max(0.2, colR);
           if (rNorm > 1.28) return 0.0;
 
@@ -262,7 +262,7 @@ export function install(w, options = {}) {
 
               // Neutral natural wood-smoke albedo (charcoal-tinted low near fire, clean silver-grey aloft)
               float soot = exp(-h * 10.5);
-              vec3 smokeAlbedo = mix(vec3(0.88, 0.89, 0.90), vec3(0.46, 0.45, 0.44), soot * 0.55);
+              vec3 smokeAlbedo = mix(vec3(0.62, 0.63, 0.65), vec3(0.36, 0.35, 0.34), soot * 0.55);
 
               // Strong crisp directional sun side vs cool shadowed side
               vec3 direct = uSunColor * (litFactor * 1.05 + forwardScatter * selfLit * (0.14 + 0.34 * uDusk));
@@ -508,7 +508,7 @@ export function install(w, options = {}) {
       .copy(sunNight)
       .lerp(sunNoon, day)
       .lerp(sunDusk, dusk * 0.94);
-    colUniforms.uSunColor.value.multiplyScalar(0.85 + 0.42 * day + 0.36 * dusk);
+    colUniforms.uSunColor.value.multiplyScalar(0.5 + 0.1 * day + 0.24 * dusk);
 
     colUniforms.uShadowColor.value
       .copy(shdNight)
@@ -530,7 +530,7 @@ export function install(w, options = {}) {
 
     updateAtmosphere();
     colUniforms.uTime.value = elapsed;
-    colUniforms.uDensityScale.value = 1.0 + boostVal * 0.42;
+    colUniforms.uDensityScale.value = 0.95 + boostVal * 0.42;
     if (baseWispUniforms) baseWispUniforms.uTime.value = elapsed;
   }
 

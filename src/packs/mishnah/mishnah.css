@@ -17,3 +17,4 @@
 @media(max-width:760px){#mishnah .top{gap:6px}#mishnah select{font-size:17px;padding-inline:6px}#mishnah .opts{gap:6px}#mishnah .opt{padding-inline:9px;font-size:14px}#mishnah .top,#mishnah .bar2{padding:8px 10px}#mishnah .he{font-size:22px}#mishnah .en{font-size:16px}#mishnah .text{padding-inline:4px}#mishnah .bar2 button{padding-inline:11px}#mishnah .go{min-width:70px}#mishnah .bar2{gap:6px}#mishnah .bar2 .step{min-width:40px;padding-inline:0}#mishnah .num{min-width:40px}#mishnah .bar2>.near{display:none}#mishnah .long{display:none}#mishnah .brief{display:inline}}
 #mishnah .bar2 .go{padding-inline:16px}#mishnah .bar2 .self{padding-inline:10px}
 #mishnah .link{flex-basis:100%;text-align:start}#mishnah .link[hidden]{display:none}
+#mishnah .head{margin:4px 14px 10px;padding:10px 14px;border-inline-start:3px solid var(--tech);background:#e7edf8;font-size:15.5px;line-height:1.45}

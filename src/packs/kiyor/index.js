@@ -1,4 +1,5 @@
 import * as THREE from '../../../vendor/three.module.min.js';
+import { instep, handsOnFeet } from './feet.js';
 // The Kiyor. Its water runs only while someone washes: he opens a spout, washes his hands and feet from it, and closes it.
 // In Bayis Sheini it has the twelve spouts of Ben Katin, and his muchni, by Abaye in Yoma 37a, with Rashi there and Bias HaMikdash 5:14: a wheel that lets the Kiyor down into its pit at night, so that its water doesn't become pasul by staying overnight, and brings it up in the morning.
 // The Rambam (commentary on Yoma 3:10 and Tamid 1:4) describes the muchni as a vessel around the Kiyor in which there is always water. How a spout was opened, and how the wheel, the ropes and the pit looked, is a guess.
@@ -10,9 +11,6 @@ const spread = c => c.aim.single ? 0 : .68;
 const tap = (a, c, s) => V(c.aim.x, c.aim.y, c.aim.z).addScaledVector(a.right, s * spread(c)).addScaledVector(a.fwd, .2).add(V(0, .3, 0));
 const open = (k, s) => part(k, s > 0 ? .13 : .2, s > 0 ? .18 : .25) * (1 - part(k, s > 0 ? .86 : .79, s > 0 ? .91 : .84));
 
-// The top of his foot, where the hand lies on it.
-const instep = (a, body, s) => { const b = body.userData.bones; return (s > 0 ? b.ftR : b.ftL).getWorldPosition(V()).addScaledVector(a.fwd, .13 * a.s).addScaledVector(a.right, .02 * s); };
-
 let F = null; // where he stands while he washes, for the view
 const FEET = v => F.at.clone().addScaledVector(F.f, v[0] * F.s).addScaledVector(F.r, v[2] * F.s).add(V(0, v[1] * F.s, 0));
 
@@ -23,8 +21,7 @@ const scenes = {
     root(a, c, k) { const dx = c.aim.x - a.S.x, dz = c.aim.z - a.S.z, l = Math.hypot(dx, dz) || 1, near = max(on(k, -1, .28, .05), on(k, .74, .95, .04)), d = l - (1.72 - .72 * near) * 1, t = part(k, 0, .06), w = Math.atan2(-dx, -dz), f = V(dx / l, 0, dz / l); F = { at: V(c.aim.x - f.x * 1.72, a.S.y, c.aim.z - f.z * 1.72), f, r: V(-f.z, 0, f.x), s: a.s }; return { x: a.S.x + dx / l * d * t, z: a.S.z + dz / l * d * t, face: a.S.face + Math.atan2(sin(w - a.S.face), Math.cos(w - a.S.face)) * t }; },
     hands(a, c, k) { const w = sin(a.t * 26) * .1; return k > .93 && { L: a.B(.95 + w, 2.15 + w, -.35), R: a.B(.95 + w, 2.15 - w, .35), k: on(k, .935, 1.1, .02) }; },
     tick(a, c, k) { turnTaps(a, c, k); for (const [i, s, from, to] of [[0, 1, .07, .85], [1, -1, .14, .78]]) for (const [f, t] of [[from, from + .13], [to, to + .13]]) if (k > f && k < t) { const p = tap(a, c, s), o = open(k, s); palm(a, s > 0 ? 'R' : 'L', p.add(V(0, .05, 0)).addScaledVector(a.right, .1 * sin(o * 1.4) * s), V(0, -1, 0).addScaledVector(a.fwd, .3), a.fwd.clone().addScaledVector(a.right, -1.1 * o * s), on(k, f, t, .035), .6); }
-      // Right hand on right foot, left on left, standing and bowed (Zevachim 19b; Rambam, Bi'as HaMikdash 5:16).
-      const held = on(k, .28, .79, .05); if (held) { c.body.updateMatrixWorld(true); const rub = sin(a.t * 7) * .035; for (const s of [1, -1]) palm(a, s > 0 ? 'R' : 'L', instep(a, c.body, s).addScaledVector(a.fwd, rub).add(V(0, -.06 * a.s, 0)), V(0, -1, 0).addScaledVector(a.fwd, -.35), a.fwd.clone().addScaledVector(a.right, -.12 * s).add(V(0, -.45, 0)), held, .12); }
+      handsOnFeet(a, c, on(k, .28, .79, .05));
       a.at(.13, 'o1', () => a.sound.fx?.('spout', { vol: .5 })); a.at(.2, 'o2', () => a.sound.fx?.('spout', { vol: .5 })); a.at(.8, 'c1', () => a.sound.fx?.('spout', { vol: .5 })); a.at(.87, 'c2', () => a.sound.fx?.('spout', { vol: .5 }));
       if (k > .94 && k < .985) for (const h of [a.L, a.R]) for (let i = 0; i < 2; i++) a.drop(h, V((Math.random() - .5) * 7, 1.5 + Math.random() * 3, (Math.random() - .5) * 7), WATER, .02 + Math.random() * .025, { life: .7 }); } },
   // The wheel of Ben Katin: he turns it hand over hand, and the Kiyor comes up out of the water.

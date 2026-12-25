@@ -53,7 +53,7 @@ const GLSL_FACE = `
   vec3 k = h - vec3(9.9, -2.6, 0.); h.x += shA.z * exp(-dot(k * vec3(.6, 1., 1.), k) / 5.) ; h.z *= 1. + hd * (shA.x + shA.y * smoothstep(-2.5, -9., h.y) * smoothstep(-20., -12., h.y)); h.y *= 1. + hd * shA.w * .5; q = mix(q, h + vec3(${HEAD[0].toFixed(1)}, ${HEAD[1].toFixed(1)}, 0.), 1.);
  } else if (cloth) {
   float belly = exp(-pow((q.y - 112.) / 15., 2.)) * smoothstep(0., 12., q.x) * (1. - smoothstep(15., 24., abs(q.z))); q.x += shB.z * belly; q.z *= 1. + shB.z * .012 * exp(-pow((q.y - 110.) / 22., 2.)) * step(abs(q.z), 24.);
-  float dn = clamp((97. - q.y) / 90., 0., 1.); dn *= dn; float th = atan(q.z, q.x); if (abs(q.z) < 38.) { if (q.y < 62.) { q.y = 62. - (62. - q.y) * (1. - hitch * .4); q.xz *= (1. + hitch * .06 * sin(q.y * .32 + th)) * (1. - .8 * hitch * (1. - smoothstep(60., 110., look.x))); } q.xz += sway.xy * dn; q.xz *= 1. + dn * (sway.z + .02 * sin(sway.w * 2.3 + th * 3. + q.y * .06)); }
+  float dn = clamp((97. - q.y) / 90., 0., 1.); dn *= dn; float th = atan(q.z, q.x); if (abs(q.z) < 38.) { if (q.y < 62.) { q.y = 62. - (62. - q.y) * (1. - hitch * .4); q.xz *= (1. + hitch * .06 * sin(q.y * .32 + th)) * (id == 18 ? 1. + .1 * hitch * smoothstep(62., 50., q.y) : 1. - .8 * hitch * (1. - smoothstep(60., 110., look.x))); } q.xz += sway.xy * dn; q.xz *= 1. + dn * (sway.z + .02 * sin(sway.w * 2.3 + th * 3. + q.y * .06)); }
  }
  vec3 transformed = q * ${CM.toFixed(7)};`;
 // `look` holds the baked shade and a color number. `pal` holds that person's colors, and in its fourth number what the thing is made of:

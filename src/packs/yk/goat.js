@@ -16,7 +16,7 @@ const TALK = {
   near: [
     { say: 'Did you hear him? ‘Here is food, and here is water.’ I am fasting, and he is reading me a menu.', goat: 'eat', does: 'It pulls out a bush, and eats it in front of you.', then: 'That was not kind.', calm: .15 },
     { say: 'What do you think, are we walking too fast?', goat: 'tug', does: 'It pulls you to the side, toward something green.', then: 'I asked about the speed, not about the direction.', calm: .05 },
-    { say: 'My wife packed me a coat. A coat, for the desert.', goat: 'chew', does: 'It takes the end of your belt into its mouth.', then: 'Not that one! I need it, to walk home respectably.', calm: .1 }],
+    { say: 'My wife made me wear a coat. A coat, for the desert.', goat: 'chew', does: 'It takes the end of your belt into its mouth.', then: 'Not that one! I need it, to walk home respectably.', calm: .1 }],
   hills: [
     { say: 'One more hill, and we will see the booth.', goat: 'stare', does: 'It looks at you for a long time.', then: 'Fine. I said that on the last hill too.', calm: .1 },
     { say: 'You have four legs and I have two. This isn’t fair.', goat: 'bleat', does: 'It bleats, and walks ahead of you.', then: 'And no modesty either.', calm: .2 },
@@ -24,7 +24,7 @@ const TALK = {
   carry: [
     { say: 'Comfortable up there?', goat: 'bleat', does: 'It bleats directly into your ear.', then: 'I will take that as a yes. That ear was the good one.', calm: .2 },
     { say: 'When I was small, my father carried me like this. We were going up for the regel.', goat: 'rest', does: 'It lays its head on your shoulder.', then: 'He never said that I was heavy. Now I understand what he was not saying.', calm: .3 },
-    { say: 'Please don’t eat my turban.', goat: 'chew', does: 'It had not thought of that until now.', then: 'I have only myself to blame.', calm: .1 }],
+    { say: 'Please don’t eat my beard.', goat: 'chew', does: 'It had not thought of that until now.', then: 'I have only myself to blame.', calm: .1 }],
   desert: [
     { say: 'Listen. No people, no birds. Only your feet and mine.', goat: 'peer', does: 'It lifts its head, and listens too.', then: 'I didn’t know that quiet could be so big.', calm: .3 },
     { say: 'All year I tell myself: tomorrow I will be a little better. And then it is tomorrow.', goat: 'stare', does: 'It looks at you, and doesn’t look away.', then: 'You are right. It is today.', calm: .2 },
@@ -58,7 +58,8 @@ export function mood(w, S, dt) {
   const by = open || act ? 2 : 0, back = act || mem.calm > .55 ? -1.5 : 1.6, x = by ? m.x + Math.cos(f) * by + Math.sin(f) * back : m.x, z = by ? m.z - Math.sin(f) * by + Math.cos(f) * back : m.z, far = Math.hypot(x - p.x, z - p.z); b.path = far > (by ? .8 : 3 * s) ? [[x, z]] : []; if (by) { b.speed = Math.max(3, far * 4); if (far < .9 && m.speed < 1) b.turn = f + Math.PI / 2; } if (d > 40) b.put(m.x + 1.5, m.y, m.z + 1.5);
 }
 const quiet = () => { talking.busy = false; document.body.classList.remove('goat-talk'); };
-const bleat = w => w.sound.fx(['baa', 'goat'][Math.random() * 2 | 0]), close = () => S.azazel?.g.visible && (S.led || S.held);
+// bleat1 calm, 2 asking, 3 complaining, 4 close to his ear, 5 short and soft (src/audio/SOUNDS.md)
+const bleat = w => w.sound.fx(S.held ? 'bleat4' : mem.calm > .75 ? ['bleat1', 'bleat5'][Math.random() * 2 | 0] : ['bleat2', 'bleat3'][Math.random() * 2 | 0]), close = () => S.azazel?.g.visible && (S.led || S.held);
 
 export const talking = { id: 'yk-goat-talk', save: () => ({ said: [...mem.said], calm: mem.calm, told: mem.told }), load(v) { mem = { said: [...(v.said || [])], calm: v.calm ?? .3, told: v.told || 0 }; act = null; turn++; quiet(); },
   start(w) { const css = document.createElement('style'); css.textContent = '.goat-talk #words p{font-size:clamp(1rem,1.9vw,1.35rem);display:inline-block;max-width:30em;margin:0 auto;padding:.45em .9em;border-radius:.6em;background:#1a1510b8;text-shadow:none}'; document.head.append(css); // smaller than a line of the avodah, so the goat stays in view

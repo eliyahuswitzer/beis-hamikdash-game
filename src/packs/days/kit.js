@@ -52,7 +52,7 @@ function cast(w) {
         tick(dt, t) {
           const p = f.path[0], q = g.position; let step = 0; if (p) { const dx = p[0] - q.x, dz = p[1] - q.z, l = Math.hypot(dx, dz), v = Math.min(l, f.speed * dt); if (l > 1e-4) { q.x += dx / l * v; q.z += dz / l * v; g.userData.walk += v / w.scale * 1.1; f.turn = Math.atan2(-dz, dx); } q.y = p[2] ?? w.phys.floor(q.x, q.z, q.y + 1) ?? q.y; step = Math.min(1, f.speed / 7); if (l < .15) { const end = f.path.shift(); if (end[3] != null) f.turn = end[3]; if (!f.path.length) { const n = f.then; f.then = null; n?.(); } } }
           const far = w.cam.position.distanceTo(q), r = f.turn - g.rotation.y; g.rotation.y += Math.atan2(Math.sin(r), Math.cos(r)) * Math.min(1, dt * 8); f.stride += (step - f.stride) * Math.min(1, dt * 8); f.k += ((f.pose ? f.amt : 0) - f.k) * Math.min(1, dt * 5); if (f.pose) f.last = f.pose;
-          g.userData.near(far); if (far > 130 && !p) return; f.lie += (f.fall - f.lie) * Math.min(1, dt * 3.2); { const u = g.userData.tilt, d = f.lie * f.lie * (3 - 2 * f.lie); u.rotation.z = -1.5 * d; u.position.set(-1.1 * d, .32 * d + (f.bob ? Math.abs(Math.sin(t * f.bob + i)) * .3 : 0), 0); } f.lie > .01 ? move(g, 0, t, 'bow', f.lie) : move(g, f.stride, w.calm ? 0 : t, f.last, f.k); f.each?.(f, t, dt);
+          g.userData.near(far); if (far > 130 && !p) return; f.lie += (f.fall - f.lie) * Math.min(1, dt * 3.2); g.userData.tilt.position.y = f.bob ? Math.abs(Math.sin(t * f.bob + i)) * .3 : 0; f.lie > .01 ? move(g, 0, t, 'bow', f.lie) : move(g, f.stride, w.calm ? 0 : t, f.last, f.k); f.each?.(f, t, dt);
         } };
       group.add(g); all.push(f); return f.put(x, z, face, y);
     },

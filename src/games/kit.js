@@ -40,8 +40,6 @@ export function tally(api, pads) {
   };
 }
 export const allowed = api => api.ui.on.allowed(); // whether the player lets the game offer things that are assur
-// Lays a person flat for a full bow, from 0 (standing) to 1. Use it with act('bow'), which stretches out the arms.
-export const lie = (f, k) => { const u = f.g.userData; u.tilt.rotation.z = -1.5 * k; u.tilt.position.set(-1.1 * k, .32 * k, 0); };
 // Night, until the engine has a clock that does it for every scene: the sun and the sky go, and a fire lights what is near it. Returns the way back, to call from end().
 export function night(api, fire, near, power = 900) { // `near` is where people stand, so that they can be seen. `power` is the light of the fire
   const { THREE } = api, scene = api.group.parent, was = [], set = (o, k, v) => { was.push([o, k, o[k]]); o[k] = v; }, dark = new THREE.Color('#0b1226');

@@ -3,6 +3,7 @@ import { T, V, std, metal, lathe, mesh, ease } from '../days/kit.js';
 import { beast } from './beasts.js';
 import { reachTo } from '../../engine/actors.js';
 import { MID, BULL, KALPI, STANDS, SHEET, READ } from './place.js';
+const LEAVE = 4, BACK = 9, NIGHT = 12.25; // hours of the day on the long road
 import { Way, W, X, D, WAY, POSTS, boothAt, land } from './way.js';
 import { mood } from './goat.js';
 const PI = Math.PI;
@@ -28,7 +29,7 @@ export function yard(w, c, o = {}) {
   const extra = o.lamb ? put(o.lamb.kind || 'lamb', 0, o.lamb.x, o.lamb.z, -PI / 2) : null; // the animal of a korban of its own, in the north
   const table = c.thing(new T.Group(), KALPI.x, EK, KALPI.z); table.visible = o.table !== false; const k0 = kalpi(); k0.position.y = 1.2; table.add(k0); { const leg = std('#7b5230'); table.add(mesh(new T.BoxGeometry(.9, .1, .9), leg, 0, 1.15, 0)); for (const a of [-.35, .35]) for (const b of [-.35, .35]) table.add(mesh(new T.BoxGeometry(.1, 1.1, .1), leg, a, .55, b)); } const wall = { x0: KALPI.x - .5, x1: KALPI.x + .5, z0: KALPI.z - .5, z1: KALPI.z + .5, y0: EK, y1: o.table === false ? EK - 1 : EK + 2 }, bar = { x0: BULL.x - .8, x1: BULL.x + .8, z0: BULL.z - 2.2, z1: BULL.z + 1, y0: bull ? EK : -99, y1: bull ? EK + 3 : -99 }; w.phys.solid.push(wall, bar);
   // ---- the linen sheet
-  const SH = o.sheet || { ...SHEET, y: EK };const sheet = c.thing(new T.Group(), SH.x, SH.y, SH.z), cloth = mesh(new T.PlaneGeometry(6, 3.7, 24, 6), std('#fbf7ec', { side: T.DoubleSide, roughness: 1 }), 0, 0, 0); cloth.geometry.translate(0, 1.85, 0); sheet.add(cloth); S.sheet = { up: 0, k: 0 }; const hold = [-1, 1].map((d, i) => c.add('kohen', 54 + i, SH.x + d * 3.35, SH.z, PI / 2, SH.y)); hold.forEach((f, i) => { f.each = () => { const y = SH.y + .3 + 3.3 * S.sheet.k; for (const [h, u] of [['L', 0], ['R', .3]]) f.reach(h, V(f.g.position.x + (i ? -.35 : .35), Math.min(y + u, SH.y + 3.5), SH.z - .15), .9); }; });
+  const SH = o.sheet || SHEET(w.plan), way1 = o.sheet ? 1 : w.plan.parvah.o; const sheet = c.thing(new T.Group(), SH.x, SH.y, SH.z), cloth = mesh(new T.PlaneGeometry(6, 3.7, 24, 6), std('#fbf7ec', { side: T.DoubleSide, roughness: 1 }), 0, 0, 0); cloth.geometry.translate(0, 1.85, 0); sheet.add(cloth); S.sheet = { up: 0, k: 0 }; const hold = [-1, 1].map((d, i) => c.add('kohen', 54 + i, SH.x + d * 3.35, SH.z, way1 * PI / 2, SH.y)); hold.forEach((f, i) => { f.each = () => { const y = SH.y + .3 + 3.3 * S.sheet.k; for (const [h, u] of [['L', 0], ['R', .3]]) f.reach(h, V(f.g.position.x + (i ? -.35 : .35), Math.min(y + u, SH.y + 3.5), SH.z - .15 * way1), .9); }; });
   const bowls = STANDS.map(q => { const b = c.thing(bowl(), q.x, UL + 1.6, q.z); b.visible = false; return b; }); S.bowls = bowls;
   let lay = 0;
   // ---- everybody falls on his face, and gets up again
@@ -45,14 +46,14 @@ export function yard(w, c, o = {}) {
     send() { const h = w.helper('ish'), A = S.azazel; if (c.jump) { gone(A); h?.hide(); return; } A.speed = 6; A.path = [[-13, 63, null], [-8, 66, null], [0, 67.5, null], [12, 67.5, null], [40, 67.5, null], [120, 67.5, null]]; h?.go([[-10, 64], [2, 67.5], [14, 67.5], [42, 67.5], [122, 67.5]], 6.2); c.after(24, () => { gone(A); h?.hide(); }); },
     party() { party(w, c); },
     // ---- the player leads the goat
-    follow() { S.led = true; w.door(215, MID)?.open(1); if (S.kg) S.kg.lean = false; }, edge() { S.edge = true; }, sent() { S.led = S.edge = S.held = false; hush(() => gone(S.azazel)); }, night() { hush(() => { w.hour = o.road ? 11.6 : 13; S.eve = o.road; run.home?.(); }); },
+    follow() { S.led = true; w.door(215, MID)?.open(1); if (S.kg) S.kg.lean = false; }, edge() { S.edge = true; }, sent() { S.led = S.edge = S.held = false; hush(() => gone(S.azazel)); }, night() { hush(() => { w.hour = o.road ? BACK : 13; S.eve = o.road; S.sat = 0; run.home?.(); }); },
     // ---- the Kohen Gadol, for the one who watches him
     kgLots() { const f = S.kg; if (!f) return; f.lean = false; f.put(-30, 50, 0, EK); f.go([[KALPI.x - 2, KALPI.z, EK, 0]], 9).then(() => { f.box = true; }); }, kgIn() { const f = S.kg; f.box = f.up = false; f.act('reach', .8).go([[-26, 54, EK], [-52, 47, EK], [-60, 58, null], [-74, MID, null], [-90, MID, UL], [-110, MID, UL, PI]], c.jump ? 9 : 14); }, kgOut() { const f = S.kg; f.act(null).put(-92, MID, 0, UL); if (!c.jump) f.go([[-77.4, MID, UL, 0]], 5); else f.put(-77.4, MID, 0, UL); },
     kgGoat() { const f = S.kg; f.lean = true; f.put(-17, 56.5, PI, EK); run.lots(); run.wool(); }, kgRead() { const f = S.kg; f.lean = false; f.put(READ.x, READ.z, 0, EN); f.hold(sefer(), 1, 2.35).act('reach', .8); gone(S.azazel); }, kgHome() { const f = S.kg; f.hold(null).act(null); S.star = f; party(w, c); f.go([[86, MID, EN], [120, MID, EN]], 1.6); } };
   if (o.watch) { const f = S.kg = c.add('levi', 99, BULL.x + 2.1, BULL.z + 1.7, PI, EK); f.lean = true; f.each = () => { const b = f.lean && (f.g.position.x < -40 ? bull : S.azazel); if (b?.g?.visible) { const p = b.crown(); if (p.distanceTo(f.at(0, 2.4, 0)) < 3.4) for (const [h, d] of [['L', .13], ['R', -.13]]) f.reach(h, p.clone().add(V(0, 0, d)), 1); } if (f.box) for (const [h, d] of [['L', -.5], ['R', .5]]) f.reach(h, f.up && (h === 'R') === (side > 0) ? f.at(.4, 4.2, d) : f.at(.95, 2.3, d * .5), 1); }; }
   if (o.road) way(w, c, run, r);
   return { run, people, kohanim, tick(dt, t) {
-    { const h = o.watch && w.helper('friend'); if (h) { lay += ((S.low || 0) - lay) * Math.min(1, dt * 3.2); const d = lay * lay * (3 - 2 * lay), u = h.g.userData.tilt; if (lay > .01 || h.lay) { h.pose(lay > .3 ? 'bow' : null); h.face(S.low ? 180 : 90); u.rotation.z = -1.5 * d; u.position.set(-1.1 * d, .32 * d, 0); h.lay = lay > .01; } } }
+    { const h = o.watch && w.helper('friend'); if (h) { lay += ((S.low || 0) - lay) * Math.min(1, dt * 3.2); if (lay > .01 || h.lay) { h.pose(lay > .3 ? 'bow' : null); h.face(S.low ? 180 : 90); h.lay = lay > .01; } } }
     if (S.wave != null) S.wave += dt; S.road?.(dt, t); if (S.edge && S.led && w.me.x > X(W.end) - 18) { S.led = false; const x = X(W.end) + 2.8; S.azazel.speed = 18; S.azazel.path = [[w.me.x + 3, w.me.z + 2], [x, MID, null, PI]]; } if (S.led && S.azazel.g.visible) mood(w, S, dt, t);
     for (const b of beasts) b.tick(dt, t, (x, z, y) => w.phys.floor(x, z, y)); gild(true); const q = S.sheet; q.k += (q.up - q.k) * Math.min(1, dt * 3.4); cloth.scale.y = Math.max(.03, q.k); cloth.visible = q.k > .04; const p = cloth.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 2.6 + t * 1.6) * .07); p.needsUpdate = true;
   }, end() { S.way?.end(); wall.y0 = wall.y1 = bar.y0 = bar.y1 = -99; gild(false); } };
@@ -80,7 +81,9 @@ function way(w, c, run, r) {
   const zone = w.plan.zones.find(z => z.way);
   S.road = (dt, t) => {
     scenery.tick(); leash(); const d = Math.max(0, Math.min(W.end, D(w.me.x))); zone.name = d ? `${Math.floor(d * 2 + .1) / 2}/12 mil` : WAY; // the sign at the top tells how far he has come
-    if (S.eve && w.me.x < boothAt(9) + 12) { S.eve = false; w.hour = 12.25; } // it grows dark when he is back under the branches
+    // The sun goes on while they walk. He is at the cliff in the afternoon, long before evening, since the whole rest of the avodah comes after the sign. Then the hours pass while he sits under the branches.
+    if (S.eve === undefined) { const h = LEAVE + (BACK - LEAVE) * Math.floor(d) / W.end; if (h > w.hour + .05) w.hour = h; }
+    else if (S.eve && w.me.x < boothAt(9) + 12) { S.sat += dt; const h = Math.min(NIGHT, BACK + Math.floor(S.sat * 5) / 10); if (h > w.hour) w.hour = h; if (h === NIGHT) S.eve = false; }
     if (S.tired && S.led && w.me.x > X(W.lift) - 14) { S.led = false; S.azazel.speed = 20; S.azazel.path = [[X(W.lift) + 2.4, MID, null, PI / 2]]; } // it stands still, and waits to be carried
     walking.forEach((f, i) => { const m = w.me, back = .6 + (i >> 1) * 2.3, s = i % 2 ? 4.4 + (i >> 1) * .5 : -3 - (i >> 1) * .5, x = m.x + Math.sin(m.face) * back + Math.cos(m.face) * s, z = m.z + Math.cos(m.face) * back - Math.sin(m.face) * s, d = Math.hypot(x - f.g.position.x, z - f.g.position.z); if (m.x < W.x0 + 4) return; f.path = d > 2 ? [[x, z]] : []; f.speed = Math.max(3, d * 2.2); if (d > 45) f.put(x, z, 0); if (d <= 2) f.turn = Math.atan2(m.z - f.g.position.z, -(m.x - f.g.position.x)) + PI; });
     for (const f of c.all) if (f.back && !walking.includes(f) && Math.abs(f.g.position.x - w.me.x) > 260) { f.put(f.back.x, f.back.z, PI / 2); f.back = null; }

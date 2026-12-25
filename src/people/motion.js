@@ -1,5 +1,6 @@
 import * as THREE from '../../vendor/three.module.min.js';
 import { CM } from './figure.js';
+import { MOTIONS } from './motions.js';
 // How people move: walking, running, standing, poses, gestures and faces. All of it is worked out from a clock and the way the body is built; nothing is recorded.
 const { sin, cos, abs, max, min, PI, exp, hypot, floor } = Math, ease = x => { x = max(0, min(1, x)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t, D = PI / 180;
 // A repeating curve through [time, value] points, smooth at each.
@@ -52,6 +53,7 @@ export const GESTURES = {
   shade: { len: 3.4, R: [14, 167, 2], grip: 0, out: 1, body(b, k, t, q) { b.head.rotation.y += .4 * wob(t, .9) * q; } }, yawn: { len: 3, R: [14, 153, 1], grip: .1, face: 'asleep', body(b, k, t, q) { b.head.rotation.z += .2 * bump(k, .1, .9) * q; } }, stretch: { len: 3, L: [-6, 184, 22], R: [-6, 184, 22], grip: .7, body(b, k, t, q) { b.spine.rotation.z += .16 * q; } },
   carry: { len: 1e9, L: [27, 112, 9], R: [27, 112, 9], grip: .45, out: .8 }, shoulder: { len: 1e9, R: [8, 152, 19], grip: .6, out: 1.3 }, basket: { len: 1e9, R: [18, 101, 15], grip: 1, out: .8 }, holdhand: { len: 1e9, R: [6, 84, 30], grip: .6, out: .6 },
 };
+Object.assign(GESTURES, MOTIONS);
 // Starts a gesture. `o.len` changes how long it lasts, `o.hold` keeps it until another one comes, or until gesture(g, null).
 export function gesture(g, name, o = {}) { const u = g.userData, a = u.act; if (!a) return; if (a.name && a.name !== name) { a.old = a.now; a.oldAt = a.amt; } a.name = name; if (name) { a.now = GESTURES[name]; a.k = 0; a.len = o.hold ? 1e9 : o.len || a.now.len; } }
 // A face from FACES, for some seconds (or until the next one). `talk` moves the mouth for that long.
@@ -63,6 +65,7 @@ export function watch(g, p) { const f = g.userData.act; if (f) f.watch = p; }
 const wp = v(), qy = new THREE.Quaternion(), hold8 = new Float32Array(8), pose8 = new Float32Array(8);
 // Sets every joint. k is how strong the stride is, `amt` how far into the pose, t the clock.
 export function move(g, k, t, pose, amt = 0) {
+  const bow = bowing(g, k, t, pose, amt); if (pose === 'bow') pose = null; if (k > .15 && g.userData.act.now?.stand && g.userData.act.name) gesture(g, null);
   if (pose && !BEND[pose] && GESTURES[pose]) { const f = g.userData.act; if (amt > .3 && f.posed !== pose) { gesture(g, pose, { hold: true }); f.posed = pose; } else if (amt <= .3 && f.posed) { gesture(g, null); f.posed = null; } pose = null; } else if (g.userData.act.posed) { gesture(g, null); g.userData.act.posed = null; } // a gesture can be a pose too
   const u = g.userData, b = u.bones, c = u.looks, f = u.act, p = pose ? BEND[pose] : null, a = p ? amt : 0, idle = 1 - k, ph = u.phase, dt = max(0, min(.1, t - (f.t ?? t))); f.t = t;
   const step = u.walk - (f.walk ?? u.walk); f.walk = u.walk; if (dt > 0) f.rate += (abs(step) / dt - f.rate) * min(1, dt * 7); const run = ease((f.rate - 5) / 4) * min(1, k * 1.4), br = sin(t * 1.45 + ph), cyc = u.walk / (2 * PI);
@@ -92,13 +95,14 @@ export function move(g, k, t, pose, amt = 0) {
   // a gesture on top, unless he is busy with something
   let grL = .3, grR = .3, one = 0; const faceTo = pose8.fill(0); faceTo[0] = .2; faceTo[7] = .15; f.amt += ((f.name ? 1 : 0) - f.amt) * min(1, dt * 7); f.oldAt *= max(0, 1 - dt * 7);
   for (const old of [true, false]) { const z = old ? f.old : f.now, q = (old ? f.oldAt : f.amt * (1 - f.oldAt)) * (1 - a) * (u.air > .01 ? 1 - u.air : 1); if (!z || q < .01) continue; const kk = old ? 1 : min(1, f.k / f.len), at = s => typeof s === 'function' ? s(kk, t) : s; if (z.L) armTo(b, true, at(z.L), q * (1 - bowl), z.out); if (z.R) armTo(b, false, at(z.R), q * (1 - hold), z.out); z.body?.(b, kk, t, q); const gr = at(z.grip) ?? .3; if (z.L) grL = mix(grL, gr, q); if (z.R) grR = mix(grR, gr, q); if (z.point) one = q; if (z.face) for (let i = 0; i < 8; i++) faceTo[i] += FACES[z.face][i] * q; }
+  if (bow) { const z = MOTIONS.bowdown, q = min(1, f.bow * 8), kk = bow; z.body(b, kk, t, q); armTo(b, true, z.L(kk), q, z.out); armTo(b, false, z.R(kk), q, z.out); grL = grR = mix(grL, z.grip(kk), q); for (let i = 0; i < 8; i++) faceTo[i] += FACES[z.face][i] * q; b.head.rotation.x *= 1 - q; }
   if (f.name && (f.k += dt) > f.len) { f.name = null; }
   if (hold) grR = staff ? 1.25 : .7; if (a > .05) grL = grR = mix(grL, pose === 'reach' || pose === 'stoop' ? .45 : .12, a); if (run) grL = grR = max(grL, .85 * run * k); if (u.grip) { grL = u.grip[0] ?? grL; grR = u.grip[1] ?? grR; }
   if (b.fing) { const [i1, i2, i3, i4, i5, j1, j2, j3, j4, j5] = b.fing; i1.rotation.x = -1.35 * grL; i2.rotation.x = -1.5 * grL; i3.rotation.x = -1.2 * grL; i4.rotation.x = -1.4 * grL; i5.rotation.x = -.5 * grL; j1.rotation.x = 1.35 * grR; j2.rotation.x = 1.5 * grR; j3.rotation.x = 1.2 * grR * (1 - one); j4.rotation.x = 1.4 * grR * (1 - one); j5.rotation.x = .5 * grR; }
   if (u.bowl) u.bowl.rotation.z = -(b.hips.rotation.z + b.spine.rotation.z + b.aR.rotation.z + b.fR.rotation.z + b.hR.rotation.z) + (pose === 'reach' ? 1.1 * a : 0);
   if (u.staff) u.staff.rotation.z = -(b.hips.rotation.z + b.spine.rotation.z + b.aR.rotation.z + b.fR.rotation.z + b.hR.rotation.z) * .97;
   // where he looks: at somebody, or about him, eyes first and the head after
-  let yaw = 0, pit = 0; const free = (1 - a) * (1 - min(1, run)); if (f.watch) { wp.copy(f.watch); g.worldToLocal(wp); const h = wp.y - 159 * CM, d = hypot(wp.x, wp.z); yaw = Math.atan2(-wp.z, wp.x); pit = Math.atan2(h, max(.5, d)); if (abs(yaw) > 1.75) yaw = pit = 0; yaw = max(-1.35, min(1.35, yaw)); pit = max(-.6, min(.6, pit)); }
+  let yaw = 0, pit = 0; const free = (1 - a) * (1 - min(1, f.bow * 4)) * (1 - min(1, run)); if (f.watch) { wp.copy(f.watch); g.worldToLocal(wp); const h = wp.y - 159 * CM, d = hypot(wp.x, wp.z); yaw = Math.atan2(-wp.z, wp.x); pit = Math.atan2(h, max(.5, d)); if (abs(yaw) > 1.75) yaw = pit = 0; yaw = max(-1.35, min(1.35, yaw)); pit = max(-.6, min(.6, pit)); }
   else if (dt > 0) { if ((f.lookT -= dt) < 0) { f.lookT = .8 + 3.4 * Math.random() * Math.random() + (k > .3 ? 1 : 0); f.lookY = (Math.random() - .5) * (k > .3 ? .5 : Math.random() < .3 ? 1.8 : .7); f.lookP = (Math.random() - .55) * .28; } yaw = f.lookY * free; pit = f.lookP * free; }
   const e = min(1, dt * 14), hE = min(1, dt * (f.watch ? 5.5 : 3)); f.hy += (yaw * .72 - f.hy) * hE; f.hp += (pit * .7 - f.hp) * hE; const was = f.ey; f.ey += (max(-.55, min(.55, yaw - f.hy)) - f.ey) * e; f.ep += (max(-.35, min(.35, pit - f.hp)) - f.ep) * e; b.head.rotation.y += f.hy * .72 * (1 - a); b.head.rotation.z += f.hp * (1 - a); b.spine.rotation.y += f.hy * .24 * (1 - a);
   if (abs(f.ey - was) > .09 && f.blink <= 0 && Math.random() < .3) f.blink = 1; // people blink when their eyes jump
@@ -110,5 +114,11 @@ export function move(g, k, t, pose, amt = 0) {
   // cloth: it hangs back when he moves, swings with the step, and swings on when he turns or stops
   if (dt > 0) { const y = g.rotation.y, r = sin(y - f.y0) / dt; f.y0 = y; const tx = -(mix(3.2, 9, run) * k + min(1, abs(f.rate) * .1)) + sin(u.walk * 2 + .8) * mix(1.6, 3.2, run) * k, tz = max(-9, min(9, r * 2.6)) + sin(u.walk) * mix(1.8, 2.6, run) * k; f.vx += ((tx - f.cx) * 70 - f.vx * 9) * dt; f.vz += ((tz - f.cz) * 70 - f.vz * 9) * dt; f.cx += f.vx * dt; f.cz += f.vz * dt; f.time += dt * (.6 + k * 1.6); u.mat.userData.u.sway.value.set(f.cx, f.cz, .02 * k + .05 * run, f.time); }
 }
+// Bowing down to the ground: on his knees, on his hands, and flat, and up again the same way. Whoever asks says only whether he bows. How far he is, from 0 to 1, is kept here. Returns where he is in the movement.
+function bowing(g, k, t, pose, amt) {
+  const u = g.userData, f = u.act, want = pose === 'bow' && amt > .5 ? 1 : 0; if (!want && !f.bow) { f.slow = 0; return 0; } const dt = max(0, min(.1, t - (f.t ?? t))), was = f.bow;
+  f.bow = max(0, min(1, f.bow + (want ? 1 : -1) * dt / (k > .15 ? .4 : f.slow ? 1.9 : 1.1))); if (f.bow === 1) f.up = true; if (!was) f.up = false; if (!f.bow) return 0;
+  return f.up ? 1 - .44 * f.bow : .02 + .46 * f.bow;
+}
 // What move() remembers about somebody.
-export const memory = () => ({ t: null, rate: 0, name: null, now: null, old: null, amt: 0, oldAt: 0, k: 0, len: 1, face: null, faceT: 0, faceAmt: 1, talk: 0, jaw: 0, watch: null, lookT: Math.random() * 3, lookY: 0, lookP: 0, hy: 0, hp: 0, ey: 0, ep: 0, blink: 0, blinkT: 1 + Math.random() * 4, ex: new Float32Array(8), near: true, y0: 0, vx: 0, vz: 0, cx: 0, cz: 0, time: Math.random() * 20 });
+export const memory = () => ({ t: null, bow: 0, up: false, slow: 0, rate: 0, name: null, now: null, old: null, amt: 0, oldAt: 0, k: 0, len: 1, face: null, faceT: 0, faceAmt: 1, talk: 0, jaw: 0, watch: null, lookT: Math.random() * 3, lookY: 0, lookP: 0, hy: 0, hp: 0, ey: 0, ep: 0, blink: 0, blinkT: 1 + Math.random() * 4, ex: new Float32Array(8), near: true, y0: 0, vx: 0, vz: 0, cx: 0, cz: 0, time: Math.random() * 20 });

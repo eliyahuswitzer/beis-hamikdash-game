@@ -8,8 +8,8 @@ Each recording below is CC0: its maker gave up all rights to it, so it may be us
 | step | paving_01c_barefeet_run.wav | sturmankin | https://freesound.org/s/273102/ |
 | shoe1 | Footsteps_Stone_2.wav | KieranKeegan | https://freesound.org/s/422756/ |
 | shoe2 | Footsteps_Stone_4.wav | KieranKeegan | https://freesound.org/s/422762/ |
-| baa1, baa2 | Sheep Baa | emilyws | https://freesound.org/s/414541/ |
-| goat | C4 G lgf goat singl.melo.wav | beagle007 | https://freesound.org/s/253871/ |
+| baa1, baa2, bleat2, bleat3, bleat5 | Sheep Baa | emilyws | https://freesound.org/s/414541/ |
+| goat, bleat1, bleat4, bleat6 | C4 G lgf goat singl.melo.wav | beagle007 | https://freesound.org/s/253871/ |
 | birds | Morning birds | fauzansensei | https://freesound.org/s/414710/ |
 | wings | Pigeons Taking Off | AMTR | https://freesound.org/s/138029/ |
 | water | pouring water 1.wav | swordofkings128 | https://freesound.org/s/423488/ |
@@ -73,7 +73,7 @@ Nobody knows the melodies that the Leviim sang. The game uses old Jewish tunes t
 | Day | Tune | Notes from |
 |---|---|---|
 | sunday | LeDavid Mizmor | [I. L. Mombach, Ne’im Zemiros Yisrael (London, 1881), page 134, the opening](https://shulmusic.org/sheetmusic/index.html) |
-| monday | Yigdal | [Open Hymnal Project, “Leoni” (Meyer Lyon, 1780), its first and last lines](https://github.com/mzealey/openhymnal/tree/HEAD/Complete/The_God_Of_Abraham_Praise) |
+| monday | Yigdal | [Open Hymnal Project, “Leoni” (Meyer Lyon, 1780), its first and last lines](https://github.com/mzealey/openhymnal/tree/HEAD/Complete/The_God_Of_Abraham_Praise). About the tune: [Jewish Encyclopedia, Yigdal](https://www.jewishencyclopedia.com/articles/15086-yigdal.html), tune B |
 | tuesday | Ein Keilokeinu | [I. L. Mombach, Ne’im Zemiros Yisrael (London, 1881), page 106, the second verse](https://shulmusic.org/sheetmusic/index.html) |
 | wednesday | A Hebrew melody | [W. Hamilton, Universal Tune-Book, volume 1 (Glasgow, 1844), page 171, from the fifth bar](https://imslp.org/wiki/Hamilton's_Universal_Tune-Book_(Various)) |
 | thursday | Hodu | [I. L. Mombach, Ne’im Zemiros Yisrael (London, 1881), page 114](https://shulmusic.org/sheetmusic/index.html) |

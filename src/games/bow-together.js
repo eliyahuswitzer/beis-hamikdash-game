@@ -1,6 +1,6 @@
 // The song over the wine of the tamid. At each break the trumpets sound and everyone bows. They stood crowded, and there was room when they bowed.
 import { T } from '../engine/lang.js';
-import { ease, lie, sefaria, el, looks, pads as makePads, deck, tally } from './kit.js';
+import { ease, sefaria, el, looks, pads as makePads, deck, tally } from './kit.js';
 export const SRC = { rashi: ['Rashi, Sukkah 53b', sefaria('Rashi_on_Sukkah', '53b.7')], tamid: ['Mishnah Tamid 7:3', sefaria('Mishnah_Tamid', '7.3')], song: ['Rambam, Temidin Umusafin 6:5-7', sefaria('Mishneh_Torah%2C_Daily_Offerings_and_Additional_Offerings', '6.5-7')], room: ['Mishnah Avos 5:5', sefaria('Pirkei_Avot', '5.5')] };
 const BEAT = .56, SCALE = [294, 330, 370, 440, 494, 587, 660]; // a plain five-note tune, made here: nobody knows the tune that they sang
 const SAID = [{ id: 'bow-together-1', text: 'Is that your elbow, or mine?' }, { id: 'bow-together-2', text: 'I came early to have room. So did everybody.' }, { id: 'bow-together-3', text: 'I can’t see. What are they doing? Tell me later.' }, { id: 'bow-together-4', text: 'Breathe in. No, you breathe in.' }];
@@ -20,7 +20,7 @@ export default {
     api.ask('Crowded, then room to bow', 'The Azarah is full, and nobody can move an elbow. The wine of the tamid is being poured and the Levi’im sing. The song has three breaks. At each one the trumpets sound, and everyone bows.', [{ text: 'Listen', go: () => { on = true; card.hidden = false; next(); } }], 'Bow exactly when the trumpets sound. You come on three mornings, and there are three bows each time. At first you can see the break coming. Later you have to listen, and the song may rest without a blast.', [SRC.tamid, SRC.song]);
     function view(k) { const tall = innerWidth < innerHeight; api.camera(tall ? { pos: [c.x + 4.8, y + 11 + k * 3, c.z + 15], look: [c.x - .8, y + .4, c.z + .5] } : { pos: [c.x + 4.6, y + 7.4 + k * 3, c.z + 13], look: [c.x - 2.2, y + 1.2, c.z - 2] }); }
     // Packed shoulder to shoulder while they stand, and room around each when they bow. That the space opens in front of your eyes is a way to show it.
-    function spread(k) { for (const q of folk) { const s = (1 - k) * .07, dx = 1.35 + k * 2.1, dz = 1.2 + k * 1.05; q.f.put(c.x + q.a * dx + Math.sin(t * 1.7 + q.k) * s, c.z + q.b * dz + Math.cos(t * 1.3 + q.k * 2) * s, null, y); q.f.face(west); lie(q.f, k); } }
+    function spread(k) { for (const q of folk) { const s = (1 - k) * .07, dx = 1.35 + k * 2.1, dz = 1.2 + k * 1.05; q.f.put(c.x + q.a * dx + Math.sin(t * 1.7 + q.k) * s, c.z + q.b * dz + Math.cos(t * 1.3 + q.k * 2) * s, null, y); q.f.face(west); } }
     function next() { i++; if (i >= list.length) return end(); hit = null; note = -1; start = t + (i ? 1.1 : 1.6); if (i % 3 === 0) { api.fx(i ? 'harp' : 'cymbal', { vol: .5 }); } if (i === 2 || i === 5) folk[Math.floor(r() * folk.length)].f.say(said().text, false); }
     const at = () => start + list[i].n * BEAT; // when the trumpets sound
     function press() { if (!on || hit || i < 0 || i >= list.length) return; const d = t - at(); if (d < -list[i].n * BEAT) return; hit = grade(d); score(); down = t; if (hit === 'early') { api.fx('gasp', { vol: .35 }); } }
