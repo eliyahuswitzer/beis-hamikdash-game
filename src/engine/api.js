@@ -1,3 +1,6 @@
+// An error in one frame is told once in the console, and the game goes on. The browser would otherwise never ask for another frame.
+const told = new Set();
+export function trouble(e, where) { const k = `${where}: ${e?.message}`; if (told.has(k)) return; told.add(k); console.error(`The game goes on after an error in ${where}:`, e); }
 // `w` is the world as a pack sees it. Everything in it is described in docs/architecture.md.
 // `c` gives access to the running game: its parts, and `c.now`, whose fields are always the current ones.
 export function makeWorld(c) {
@@ -26,7 +29,7 @@ export function makeWorld(c) {
     // ---- for the core only
     begin(def) { run++; w.leave(); for (const h of def.helpers || []) helpers.set(h.id, helper(h)); },
     leave() { for (const h of helpers.values()) c.drop(h.g); helpers.clear(); for (const q of waits) if (q.run !== run) waits.delete(q); ui.words(null); },
-    tick(dt, t) { for (const q of [...waits]) if ((q.left -= dt) <= 0) { waits.delete(q); if (q.run === run) q.ok(); } for (const h of helpers.values()) h.tick(dt, t); c.choice.building.tick?.(dt, w); for (const s of c.systems) s.tick?.(dt, w); },
+    tick(dt, t) { for (const q of [...waits]) if ((q.left -= dt) <= 0) { waits.delete(q); if (q.run === run) q.ok(); } for (const h of helpers.values()) h.tick(dt, t); for (const s of [c.choice.building, ...c.systems]) try { s.tick?.(dt, w); } catch (e) { trouble(e, s.id); } }, // one that fails doesn't stop the others
     saveSystems: () => Object.fromEntries(c.systems.filter(s => s.save).map(s => [s.id, s.save(w)])), loadSystems(d = {}) { for (const s of c.systems) if (d[s.id] !== undefined) s.load?.(d[s.id], w); },
     get helpers() { return [...helpers.values()]; },
   };

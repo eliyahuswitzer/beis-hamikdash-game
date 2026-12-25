@@ -63,16 +63,38 @@ The building also reads four settings of Bayis Sheini: `amah`, `size` (the amos 
 ## The Kodesh HaKodashim
 The room can be walked into: its zone is `kodesh` with `needs: 'kodesh'`, so that going in without leave has its result, as everywhere else in the game. Inside it is bare, with the wood panelling of 41:16-17. Nothing is drawn in it on purpose: the vision names nothing there, and Tzuras HaBayis 60 writes that the Aron will return. Its height inside (40) is a guess. RAV: whether it should be shown at all.
 
+## What can be done here
+Besides the Kohen's korban and the avodos of Bayis Sheini, which run here unchanged, `missions.js` has five missions of its own. Each step shows its source.
+
+| Mission | Role and day | From |
+|---|---|---|
+| Bring your olah | Yisrael, weekday | Vayikra 1; Rambam, Maaseh HaKorbanos 3:12-15; the steps of 40:22 and 40:31; out by the gate he came in by (Rashi 44:3) |
+| Come before Hashem on the moed | Yisrael, Sukkos | 46:9: in by the northern gate and out by the southern one. Rashi: to be seen well in the court. Radak: after bowing opposite the entrance of the Heichal |
+| Bow before Hashem on Shabbos | Yisrael, Shabbos | 46:1-3; Rashi 46:3 and 46:12; Metzudas David 46:3 |
+| The breast and the thigh | Kohen, weekday | 46:21-24 and Rashi 46:24; the clothes of the avodah stay in the holy chambers (44:19, 42:14, Rashi 42:14); Rambam, Maaseh HaKorbanos 9:11, 10:4 |
+| Keep the gates | Levi, weekday | Rambam, Klei HaMikdash 3:2 and Beis HaBechirah 8:4; the gates of 40:6-24 |
+
+GUESS and RAV in these missions:
+- On a moed, Rashi (46:9, 46:10) has the people cross the court itself from the northern gate to the southern one. In this plan Yisrael's seventeen amos do not reach those gates, and the floor south of the Mizbeach is closed to a Yisrael. So he comes in by the outer northern gate, goes in to Yisrael's part by the eastern inner gate, and goes out by the outer southern gate. RAV.
+- On Shabbos, Rashi reads the gate that is opened as the small northern door of the Heichal, and the Radak and Metzudas David as the eastern gate of the inner court. The player bows in Yisrael's part, on the line of the eastern gate and facing the Heichal, which is a place that both readings can bear. The nasi, his korbanos (46:2, 46:4-7) and who he is are left out.
+- On Shabbos and on the moed the mission opens the eastern inner gate when a setting shuts it on weekdays. The Radak (46:2) writes that it is open on the moadim too, though the people come in by the north or the south.
+- With the eastern inner gate shut on a weekday (the settings of the Radak and the Malbim), the Yisrael comes in to his olah by the northern inner gate and crosses the kohanim's floor to Yisrael's part. GUESS.
+- The Yisrael does not leave a staff, shoes or a pouch, because no place for them is drawn. He is shown without them from the start.
+- The entrance of the holy chambers is drawn on their eastern side (42:9, 42:12), and where on that side is a guess. Rashi (42:1, 42:4, 46:19) describes a way of one amah at the corner of the Bayis into the space of twenty amos, which is not built. The Kohen changes at the door, and the room is not entered.
+- Which corner court a kohen uses, and that he cooks his own part himself. The Radak (46:24) reads "the servants of the Bayis" as the kohanim. The cooking places are a plain row.
+- Yechezkel 44:10-14 gives the keeping of the gates to those who strayed. That is left out, and the Levi's mission rests on the Rambam alone. What the cells beside a gate are for is not said, and the mission does not say.
+- Not made, because the place is not built or the matter is not clear: eating kodshei kodashim in the holy chambers (42:13) and the kohanim's kitchens (46:19-20), the tables of the northern gate (40:39-42), the korbanos of the nasi and the amounts of 45:18-46:15, which differ from the Torah's (Menachos 45a), and anything for the Kohen Gadol.
+
 ## Not built yet
 - At the gates: the palm capitals on the eilim (40:16), the narrowing windows of the cells and the ulam (40:16; small dark openings stand for them on the cells), the "eilamos" all around of 40:30, and the doors at the head of the ulam.
 - The chamber where the olah is washed (40:38), the four tables of hewn stone (40:42), the second chamber beside the eastern gate (40:44), and the kitchens of the kohanim west of the holy chambers (46:19-20).
 - The side cells in three stories with their winding way up (41:5-11).
 - Rashi's reading that only the eastern outer wall is low (40:5). He gives no height for the other three.
 - The land around: the river that comes out from under the threshold (47:1), the portions of the kohanim, leviim and the nasi (45, 48).
-- Days: on Shabbos and Rosh Chodesh the inner eastern gate is opened (46:1), the nasi stands at its doorpost (46:2), and on a moed the people cross from north to south or south to north (46:9). The plan does not know the day yet.
+- Days: the plan does not know the day. The missions of Shabbos and the moed open the eastern inner gate themselves, and on a free walk it stays as the setting has it. The nasi at the doorpost (46:2) is not shown, and Rosh Chodesh is not a day of the game yet.
 
 ## For whoever works on this next
-- `layout.js` gives the spots and aims of Bayis Sheini wherever the place exists, so the Kohen's korban and the avodos run here unchanged. The places of Bayis Sheini that have no match here (the Chuldah gates, the soreg, the seals, Nikanor) are left out, so the Yisrael's olah of Bayis Sheini does not run here.
+- `layout.js` gives the spots and aims of Bayis Sheini wherever the place exists, so the Kohen's korban and the avodos run here unchanged. The places of Bayis Sheini that have no match here (the Chuldah gates, the soreg, the seals, Nikanor) are left out, so the Yisrael's olah of Bayis Sheini does not run here. `missions.js` has one for this building, with the same step ids.
 - The goral uses `plan.gazis`, which here is the chamber beside the northern gate, inside the inner court (40:44).
 - With `s3har: '3000'` the floor that can be walked ends 150 amos from the outer wall, at a low kerb. The rest is drawn but not walked, to keep path-finding and the map small.
 - The west edge of the walked floor is kept even. The path-finder's squares are 2 amos, counted from that edge, and with an odd edge a square's middle falls on the side of the ramp and the way up cuts across the corner of the sovev.

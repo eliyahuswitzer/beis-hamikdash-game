@@ -26,7 +26,7 @@ export default { id: 'middos', name: 'Middos', he: 'מדות', sefaria: 'Mishnah
       { he: 'וכל משמר שאינו עומד. אומר לו איש הר הבית. שלום עליך.', en: 'To every watchman who does not stand up, the man of Har Habayis says: “Shalom to you.”', say: 'The Rambam reads it the other way: the watchman should stand up and say “Man of Har Habayis, shalom to you”. If he doesn’t, one can tell that he is asleep (Beis Habechirah 8:10). The film shows it this way.', ...M('guard/awake', ...POST) },
       { he: 'ניכר שהוא ישן חובטו במקלו.', en: 'If one can tell that he is asleep, he hits him with his stick,', ...M('guard/asleep', ...POST) },
       { he: 'ורשות היה לו לשרוף את כסותו', en: 'and he was allowed to burn his garment.', ...M('guard/burn', ...POST) },
-      { he: 'והם אומרים מה קול בעזרה. קול בן לוי לוקה ובגדיו נשרפים שישן לו על משמרו.', en: 'And they say: “What is that sound in the Azarah?” “It is the sound of a Levi who is being hit, and whose clothes are being burned, because he slept at his watch.”', ...M('guard/burn', 'measure-post', [8, 7, 14.4], [6.6, 6, 12.4], [1.6, .8, 0]) },
+      { he: 'והם אומרים מה קול בעזרה. קול בן לוי לוקה ובגדיו נשרפים שישן לו על משמרו.', en: 'And they say: “What is that sound in the Azarah?” “It is the sound of a Levi who is being hit, and whose clothes are being burned, because he slept at his watch.”', ...M('guard/burn', 'measure-post', [7, 5.6, 12.6], [5.8, 5, 10.8], [1.6, .8, 0]) },
       { he: 'רבי אליעזר בן יעקב אומר. פעם אחת מצאו את אחי אמא ישן ושרפו את כסותו:', en: 'Rabbi Eliezer ben Yaakov says: “Once they found my mother’s brother asleep, and they burned his garment.”', ...M('guard/burn', 'measure-post', [4, 3, 6], [3.4, 2.6, 5], [1, .8, 1]) },
     ],
     3: [

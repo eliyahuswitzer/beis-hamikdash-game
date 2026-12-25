@@ -86,6 +86,7 @@ export function layout(prefs = {}) {
     rampLow: { x: ax, z: m.rampFoot - 3.4, r: 1.6 }, 'mishkan-rampOn': { x: ax, z: m.rampFoot - 1.3, r: 1.3 },
     fireSide: { x: ax, z: MID + p.hearth.r + 1.3, r: 1.5, y: atop },
     heichalOut: { x: ox1 + 4, z: MID + 1.2, r: 3 }, innerAltar: { x: -60.4, z: MID, r: 1.8, y: 0 }, menorah: { x: -62.9, z: oz1 - 2.5, r: 1.7 }, bowing: { x: -56, z: MID + 1.2, r: 2.4, y: 0 },
+    tenufah: { x: a1 + 3, z: MID, r: 2.4, y: 0 },                                  // tenufah is done east of the Mizbeach (Rambam, Maaseh HaKorbanos 9:6-7, of the Mikdash)
     'mishkan-veil': { x: veil + 1.6, z: MID, r: 1.4, y: 0 }, 'mishkan-aron': { x: -72.6, z: MID, r: 1.3, y: 0 }, // outside the paroches, and between the poles before the aron
   });
   p.aims = {
@@ -115,6 +116,12 @@ export function layout(prefs = {}) {
   p.walkers.push([[70, 30], [16, 27]], [[40, -40], [40, 70]], [[-120, -20], [-120, 70]], [[-90, -24], [10, -24]], [[-80, 74], [20, 74]]);
   p.aims.rampLow = { x: ax - .5, y: atop * 4.6 / (m.rampFoot - n1), z: m.rampFoot - 4.6 };
   p.routes = { 'mishkan-ramp': [[ax - 7, m.rampFoot - 1.3]] }; // around to the foot of the ramp, which stands an amah from the hangings
+  p.aims['mishkan-lamps'] = { ...p.aims.menorah, lamps: p.lamps };
+  p.aims.east = { x: a1 + 5.6, y: 0, z: MID };
+  // The four horns, in the order of a chatas: southeast, northeast, northwest, southwest. The kohen walks between the horns and the fire (Zevachim 62a)
+  { const c = (p.hearth.r + aw - 1) / 2, at = [[1, 1], [1, -1], [-1, -1], [-1, 1]];
+    p.corners = [[ax, m.rampFoot, 0], [ax, (m.rampFoot + n1) / 2, null], [ax, n1 - .2, atop], [ax, MID + c, atop], ...at.map(([sx, sz]) => [ax + sx * c, MID + sz * c, atop, 1])];
+    at.forEach(([sx, sz], i) => { p.spots[`corner${i}`] = { x: ax + sx * c, z: MID + sz * c, y: atop, r: .8 }; p.aims[`horn${i}`] = { x: ax + sx * (aw - .5), y: atop + .7, z: MID + sz * (aw - .5) }; }); }
   p.ways = { ownerNorth: [[-10, north + 2], [ax + 5, north], [ax + 2.6, north - 2.6]], ownerBack: [[ax + 6, north], [-8, north + 2], [-5, MID + 5]] };
   p.levels.sovev = atop - .5;
   return p;

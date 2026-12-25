@@ -1,5 +1,6 @@
 // Bayis Shlishi, by the vision of Yechezkel. NOTES.md says what each part rests on, and what is a guess.
 import { layout, info } from './layout.js';
+import { missions, effects } from './missions.js';
 
 // The same shape as SHITOS. The Rambam rules on the Mizbeach of the future (Beis HaBechirah 2:1-5) and on the corner chambers (5:7), but not on any of these three.
 // The defaults follow Rashi, on whom Tzuras HaBayis builds.
@@ -54,7 +55,7 @@ export const sources = {
 };
 
 export default {
-  id: 'shlishi', sources,
+  id: 'shlishi', sources, missions, effects,
   buildings: [{ id: 'shlishi', name: 'Bayis Shlishi', ready: true, info, layout, settings, defaults,
     // Nothing is drawn around it: "on a very high mountain", with the city to the south (Yechezkel 40:2; Rashi 40:5)
     land: THREE => new THREE.Group() }],

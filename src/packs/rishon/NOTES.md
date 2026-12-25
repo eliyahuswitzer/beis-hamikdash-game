@@ -78,3 +78,11 @@ The Kohen's korban of Bayis Sheini runs here as it is: every spot and aim it nam
 
 ## Testing
 A walk through every part with each setting both ways, at computer and phone size, and the Kohen's olah from beginning to end (170 of 170 points).
+
+## Things to do (missions.js)
+
+- **A Yisrael brings his olah.** The olah of Bayis Sheini, without the bow at the soreg, the seals for the nesachim and the names of the gates of Bayis Sheini. GUESS: the bench, the basin, the gates and the steps, which are borrowed with the courts.
+- **A Levi sings east of the Mizbeach.** Divrei Hayamim I 23:30 (every morning and evening), II 5:12 (east of the Mizbeach, with cymbals, nevalim and kinoros; the kohanim with trumpets), II 29:25-30 (the shir begins when the olah begins; all bow). The perek of each day is from Mishnah Tamid 7:4, and Arachin 11b speaks of the shir of the day in Bayis Rishon. GUESS: the exact place east of the Mizbeach (the place of the duchan of Bayis Sheini is used). The Levi with the trumpet is invented.
+- **A Kohen rinses an olah at the stands.** Divrei Hayamim II 4:6 (the ten basins are for what belongs to the olah, the Yam is for the kohanim); Vayikra 1:9, 1:13; Rambam, Ma'aseh Hakorbanos 6:4-6 (three times, in water only, then salted at the ramp). GUESS: how the water was drawn from a basin that high, which is not shown; and that the pieces are taken from the marble tables borrowed from Bayis Sheini.
+- Left out on purpose: the daily avodos by goral, since the game has not found when the goral began.
+- The large keruvim are plain upright forms with wings, with no head, face or limbs. Only their height and their wings are from the pesukim.

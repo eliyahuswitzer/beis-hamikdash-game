@@ -27,6 +27,12 @@ Spots with Bayis Sheini's names: `start`, `kohenStart`, `lamb`, `lambSide`, `kiy
 ## Read on Sefaria while building
 Rashi on Shemos 26:5, 26:9, 26:12-14, 26:17, 26:26, 26:35, 27:5, 27:10, 27:13-14, 27:18, 30:18; Shemos 38:18; Zevachim 59b-60a; Shabbos 98b; Rambam, Beis HaBechirah 2:5 and 7:11; Rambam, Maaseh HaKorbanos 3:6, 3:11-15; Keilim 1:9; Taanis 4:2.
 
+## More to do (added 25 Dec 2026)
+- Kohen: shelamim, todah, chatas and asham, through `kohenHere(seed, type)` in `missions.js`, which wraps the game's own korban as the olah did. Only a lamb or goat as the game picks; choosing the animal is not offered here yet. Tenufah is east of the Mizbeach (spot `tenufah`, aim `east`). For the chatas the plan has `corners`, spots `corner0` to `corner3` and aims `horn0` to `horn3`: the kohen goes up the ramp and walks between the horns and the fire.
+- Kohen: "The limbs of the tamid" and "The lamps of the menorah". Kohen Gadol: the lamps and the ketores, as Aharon (Shemos 30:7-8). These wrap the game's avodos (`fit` in `missions.js`) and take out what belongs only to the Mikdash: the goralos, the stone with three steps, the memuneh, the split into five lamps and two.
+- Yisrael: a shelamim (`shelamim` in `missions.js`). No viduy (Rambam, Maaseh HaKorbanos 3:15, "it seems to me"), tenufah with the kohen (Vayikra 7:30, Rambam 9:6-7), eaten in the camp (Zevachim 14:4).
+- Small games: `cover.js`, a Kohen covers each vessel for the journey (Bamidbar 4:5-15), and `setup.js`, a Levi says what is set up next (Shemos 40:17-33, Bamidbar 10:17-21).
+
 ## GUESS
 - The place of the Mizbeach along the courtyard (25 amos from the entrance), and of the kiyor (10 amos east of the entrance of the Ohel, clear of the line to the Mizbeach on the south).
 - The stated height of the Mizbeach counts its horns, as in the Mikdash, and each horn is an amah high. So the top is at 9 (or 2). Rashi's 3 amos (Shemos 27:5) are counted here from the tips of the horns, so the band is at 6 to 7 and the net at 5 to 6. By the Rambam's count for the Mikdash (Beis HaBechirah 2:5, 2:8: 3 amos without the horns) the ledge would be at 6. Either can be defended.
@@ -50,6 +56,10 @@ Rashi on Shemos 26:5, 26:9, 26:12-14, 26:17, 26:26, 26:35, 27:5, 27:10, 27:13-14
 - A person can push past the paroches between its two middle pillars, which leads between the poles of the aron. No source says where it was passed. The cloth moves aside only while someone is in that gap. The poles and the aron are barriers, so he stays between the poles. Spots `mishkan-veil` and `mishkan-aron`, aim `aron`.
 
 ## RAV
+- The tenufah, the bow on leaving the Ohel Moed, the washing before every avodah as the Rambam words it, and the limbs waiting on the ramp are taken from the Rambam's halachos of the Mikdash.
+- In the pasuk Aharon offers the ketores. Here only the Kohen Gadol is offered it. The lamps are offered to a Kohen too, since the pasuk says Aharon and his sons (Shemos 27:21).
+- "Set up the Mishkan" asks the order of Shemos 40, in which Moshe set it up. That the Leviim kept that order on each journey is not stated, and the game says so.
+- The kohen's hand under the owner's at tenufah is said in the text of the Yisrael's shelamim, but the picture may show only the owner.
 - The covers of skin: Rashi on Shemos 26:14 names Rabbi Nechemya for two covers and Rabbi Yehuda for one. Our text of Shabbos 28a has the names the other way, and its one cover is of many colors, not half and half. The setting follows Rashi and says so.
 - The shechitah: the owner may do it (Rambam, Maaseh HaKorbanos 5:1). Here a kohen does it, and the text says both.
 - Nesachim are left out of the Kohen's olah, because it is a machlokes whether they were brought in the midbar (Kiddushin 37b, from memory).

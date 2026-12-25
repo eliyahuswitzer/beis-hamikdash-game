@@ -86,7 +86,7 @@ export default { id: 'pesachim', name: 'Pesachim', he: 'פסחים', sefaria: 'M
       { he: 'יצתה כת ראשונה וישבה לה בהר הבית', en: 'The first group went out, and sat down on Har Habayis,', say: 'This is when the fourteenth falls on Shabbos. They can’t carry their korbanos home before night.', ...PIC('wait/hill', 'pascha-hill', [7, 8, 13], [5.6, 7, 11.6], [0, 2, 0]) },
       { he: 'שניה בחיל', en: 'the second in the Cheil,', say: 'The space between the soreg and the wall.', ...PIC('wait/cheil', 'pascha-cheil', [-2, 8.4, 19], [-1.6, 7.4, 17], [0, 1.4, 0]) },
       { he: 'והשלישית במקומה עומדת.', en: 'and the third stays standing in its place.', say: 'In the Azarah.', ...PIC('wait/court', 'pascha-court', [-6, 6.6, 11.6], [-5, 6, 10.4], [0, 2.2, 0]) },
-      { he: 'חשיכה יצאו וצלו את פסחיהן:', en: 'When it was dark, they went out and roasted their pesachim.', say: 'Roasting doesn’t push off Shabbos, because it can be done at night.', ...bring('roast', 0, 1) },
+      { he: 'חשיכה יצאו וצלו את פסחיהן:', en: 'When it was dark, they went out and roasted their pesachim.', say: 'Roasting doesn’t push off Shabbos, because it can be done at night.', ...bring('roast', .45, 1) },
     ],
   },
 } };

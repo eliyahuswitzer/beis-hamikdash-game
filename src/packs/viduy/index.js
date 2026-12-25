@@ -3,7 +3,7 @@ import { cries } from '../mentor/owner.js';
 // The viduy over the korban, heard in full. The words are those of the Rambam (Maaseh HaKorbanos 3:14-15): the owner names what he did, says that he has done teshuvah, and that this is his kaparah.
 // On shelamim and a todah there is no viduy. He gives praise.
 const DID = {
-  'eating chelev': ['ואכלתי חֵלֶב בשגגה', 'I ate forbidden fats by mistake'], 'eating blood': ['ואכלתי דם בשגגה', 'I ate blood by mistake'], 'using hekdesh': ['ונהניתי מן ההקדש בשגגה', 'I used something holy, which belonged to the Beis Hamikdash, by mistake'], 'a false oath about money': ['ונשבעתי לשקר על ממון', 'I swore falsely about money'],
+  'eating chelev': ['ואכלתי חֵלֶב בשגגה', 'I ate forbidden fats by mistake'], 'eating blood': ['ואכלתי דם בשגגה', 'I ate blood by mistake'], 'using hekdesh': ['ונהניתי מן ההקדש בשגגה', 'I used something holy, which belonged to the Beis Hamikdash, by mistake'], 'a false oath about money': ['ונשבעתי לשקר על ממון', 'I swore falsely about money'], 'melachah on Shabbos': ['ועשיתי מלאכה בשבת בשגגה', 'I did melachah on Shabbos by mistake'],
   olah: ['ולא קיימתי מצות עשה', 'There was a mitzvah that I had to do, and I did not do it'],
 };
 const PRAISE = [['בואו שעריו בתודה, חצרותיו בתהילה', 'Come into His gates with thanks, into His courtyards with praise']];

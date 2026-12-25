@@ -55,7 +55,7 @@ export const GESTURES = {
 };
 Object.assign(GESTURES, MOTIONS);
 // Starts a gesture. `o.len` changes how long it lasts, `o.hold` keeps it until another one comes, or until gesture(g, null).
-export function gesture(g, name, o = {}) { const u = g.userData, a = u.act; if (!a) return; if (a.name && a.name !== name) { a.old = a.now; a.oldAt = a.amt; } a.name = name; if (name) { a.now = GESTURES[name]; a.k = 0; a.len = o.hold ? 1e9 : o.len || a.now.len; } }
+export function gesture(g, name, o = {}) { const u = g.userData, a = u.act; if (!a) return; if (name && !GESTURES[name]) return void console.warn(`There is no gesture called "${name}".`); if (a.name && a.name !== name) { a.old = a.now; a.oldAt = a.amt; } a.name = name; if (name) { a.now = GESTURES[name]; a.k = 0; a.len = o.hold ? 1e9 : o.len || a.now.len; } }
 // A face from FACES, for some seconds (or until the next one). `talk` moves the mouth for that long.
 export function face(g, name, secs = 1e9, amt = 1) { const f = g.userData.act; if (f) { f.face = name; f.faceT = secs; f.faceAmt = amt; } }
 export function talk(g, secs) { const f = g.userData.act; if (f) f.talk = max(0, secs); }

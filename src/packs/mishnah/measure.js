@@ -195,7 +195,7 @@ export const MEASURE = {
   around(k, how) {
     k.hour(3); const { x, z } = ROAD; for (let i = 0; i < 9; i++) { const f = k.man('man', 40 + i, x, z, EAST, 0), lag = i * 5.2 + rnd(i) * 2; k.each((t, dt) => { f.g.position.set(x - 23 + ((t * 3.4 + lag) % 46), 0, z - 5 + (i % 3) * 1.7); f.stride = .6; f.turn = EAST; f.g.userData.walk += dt * 3.6; }); }
     if (how === 'right') return; const m = k.man('man', 61, x + 3, z + 2.2, WEST, 0); m.act('bow', .16); if (how === 'alone') { k.each((t, dt) => { m.g.position.x = x + 9 - (t * 1.8) % 18; m.stride = .4; m.turn = WEST; m.g.userData.walk += dt * 2; }); return; }
-    const a = k.man('man', 52, x - .4, z + 1.6, EAST, 0), b = k.man('man', 55, x - .2, z + 3.6, EAST + .3, 0); k.every(6, () => gesture(a.g, 'ask'), .4); k.every(6, () => gesture(m.g, 'talk'), 2); k.every(6, () => gesture(b.g, 'comfort'), 3.6);
+    const a = k.man('man', 52, x - .4, z + 1.6, EAST, 0), b = k.man('man', 55, x - .2, z + 3.6, EAST + .3, 0); k.every(6, () => gesture(a.g, 'ask'), .4); k.every(6, () => gesture(m.g, 'talk'), 2); k.every(6, () => gesture(b.g, 'heart'), 3.6);
   },
   // The chamber of the nezirim: the shelamim cook, and the hair goes under the pot.
   nazir(k) {

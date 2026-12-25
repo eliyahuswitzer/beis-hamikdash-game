@@ -45,7 +45,7 @@ import { save, NEW } from './engine/save.js';
 import { Family } from './profiles/family.js';
 import { Crowd } from './people/crowd.js';
 import { MUSIC } from './people/instruments.js';
-import { makeWorld, startSystems } from './engine/api.js';
+import { trouble, makeWorld, startSystems } from './engine/api.js';
 import { store } from './profiles/store.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -485,7 +485,7 @@ addEventListener('resize', size); size(); build(); newMission(); spawn();
 let last = 0, slow = 0, seen = 0;
 // While the avodah is watched, one picture may hold many small steps of the world, but never more than the computer can do in time.
 function run(dt, most = 24) { if (film.on) return film.tick(dt); if (!auto.on || mode !== 'play') return step(dt); const from = performance.now(); let left = dt * auto.speed; while (left > 1e-5) { const d = Math.min(1 / 30, left); auto.tick(d); step(d); left -= d; if (!auto.on || performance.now() - from > most) break; } }
-function frame(now) { const raw = (now - last) / 1000; last = now; post.time = calm ? 0 : t; const dt = Math.min(.05, raw); run(dt); if (warming) return; camera(); post.render();
+function frame(now) { const raw = (now - last) / 1000; last = now; post.time = calm ? 0 : t; const dt = Math.min(.05, raw); try { run(dt); } catch (e) { trouble(e, 'a step'); } if (warming) return; try { camera(); post.render(); } catch (e) { trouble(e, 'the picture'); }
   // Slower machines step down one thing at a time: contact shadows, then glow, then sharpness.
   frames++; if (mode !== 'play' || auto.on && auto.speed > 1) { seen = 0; slow = 0; } else if (++seen > 60 && raw < .5) { slow = slow * .95 + raw * .05; if (slow < .0185 && seen > 1500 && small && post.quality < Math.min(FULL, gfx.most ?? FULL)) { post.quality++; seen = 0; keepGfx(); size(); } if (slow > .03 && frames % 90 === 0) { gfx.most = Math.max(0, post.quality - 1); if (post.quality) post.quality--; else if (ratio > .8) ratio *= .82; else if (sun.shadow.mapSize.x > 1024) { sun.shadow.mapSize.setScalar(1024); sun.shadow.map?.dispose(); sun.shadow.map = null; } keepGfx(); size(); } } }
 w.on('newday', () => { if (day.adventure) { day.a.day++; day.keep(); } });

@@ -27,7 +27,23 @@ Not settled
 
 Left out on purpose
 - No close-up of the melikah. It is seen from behind.
-- The minchah of a kohen, which is burned whole, minchas nesachim, and the two loaves and lechem hapanim, which have their own avodos.
+- Minchas nesachim as its own mission, and the two loaves and lechem hapanim, which have their own avodos.
 - Doubtful cases, such as levonah that was gathered after it was ground.
+
+## Mumim (`mumim.js`, and `src/data/missions/mumim.js`)
+- Eight lasting mumim, and four things that only look like one. One animal in six has a mum and one in eight has a look-alike: a guess, because no source gives a number.
+- Only the menu of the kohen's korban asks for them (`mum: 'maybe'` in the options). A mission without it, and every korban saved before, stays as it was. `mum: 'earHole'` forces one, for tests.
+- Passing mumim are left out. It is not clear to us whether the owner may bring another animal meanwhile, or has to wait for this one.
+- What a mum looks like on the sculpted animals, and its size there, is a guess, a little bigger than the smallest that counts, so that it can be seen on a phone.
+- The Rambam has a kohen set the value, while the animal stands before beis din. Here that is only told, and the owner is back within half a minute. In life it took longer.
+- For a neder and for a nedavah the money of the redeemed animal buys a korban (Issurei Mizbeach 1:10, Ma'aseh Hakorbanos 16:6). They differ only when the animal or the money is lost (14:5).
+- That the kohen who does the avodah decides by himself that it is a mum is a guess. The Rambam speaks of experts for mumim (Shekalim 4:4, Me'ilah 1:10).
+- In a real mum, passing it by costs the points of the step and is explained. The animal is not brought.
+
+## A kohen's own chatas (`own.js`)
+- The steps come from the usual chatas, the two birds and the minchas chotei. `own.js` changes the words and what is different for a kohen.
+- The brother who brings the animal and what he says are invented. The clouds on Shabbos, and the beis din that was mistaken about them, follow Shegagos 14:3.
+- The meat is his and is eaten in the Azarah by male kohanim. That it is his is written in Klei Hamikdash 4:7.
+- Flour: nothing is taken with a kometz, all of it is salted and thrown on the fire (Ma'aseh Hakorbanos 12:9, 13:12). The Gemara (Menachos 74a) also has an opinion that a kometz is taken and burned by itself. No thought is asked there: there is no pigul in a minchah that is burned whole (Pesulei Hamukdashin 18:8), and for a wrong name we found nothing written.
 
 Tests: `ID=minchah OPTS='{"kind":"soles"}' FAST=1 node tools/tests/k.mjs tag x right`, and `step.mjs` for single scenes.

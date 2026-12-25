@@ -1,5 +1,6 @@
 // Bayis Rishon as a pack: the building, its own settings, and the sources that its pieces point to.
 import { layout, info } from './layout.js';
+import { missions, effects } from './missions.js';
 import { decorate } from './decorate.js';
 
 // Settings that only Bayis Rishon has. Shared ones (the Mizbeach's place, the amah, the Cheil and so on) keep their own ids.
@@ -65,4 +66,4 @@ export const sources = {
 };
 
 export const building = { id: 'rishon', name: 'Bayis Rishon', ready: true, info, layout, settings, defaults, decorate, land: 'yerushalayim' };
-export default { id: 'rishon', buildings: [building], sources };
+export default { id: 'rishon', buildings: [building], missions, effects, sources };

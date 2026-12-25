@@ -1,0 +1,5 @@
+// node mishnah-pictures.mjs [mishnah-measures]: shows every picture of the Mishnayos view for twelve seconds, and prints what goes wrong in it. A picture often starts a movement only after some seconds, and mishnah.mjs doesn't wait for that.
+import { open } from './play.mjs'; const { b, p } = await open(740, 720, false), wrong = new Set(); p.on('console', m => { if (m.type() === 'error' && /picture/.test(m.text())) wrong.add(m.text().slice(0, 300)); }); p.on('pageerror', e => wrong.add(String(e)));
+await p.click('button:has-text("Learn mishnayos")'); const only = process.argv[2], ids = (await p.evaluate(async () => (await import('/src/packs/mishnah/stage.js')).missions.map(m => [m.id, m.make().steps.map(s => s.id)]))).filter(q => !only || q[0] === only); let n = 0;
+for (const [id, steps] of ids) for (const s of steps) { n++; await p.evaluate(([id, s]) => { __game.w.places.at(id, s); __game.w.film.seeking = false; for (let i = 0; i < 24; i++) __game.step(.5); }, [id, s]).catch(e => wrong.add(`${id} ${s} ${e.message.slice(0, 300)}`)); }
+console.log(n, 'pictures', wrong.size ? [...wrong].join('\n') : 'all ok'); await b.close(); process.exit();

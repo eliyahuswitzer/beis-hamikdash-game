@@ -16,7 +16,7 @@ export class Day {
       text: () => save.toText(this.a), load: t => { const d = save.fromText(t); if (!d) return false; this.a = d.adventure; this.keep(); if (Object.keys(d.prefs).length) save.setPrefs(d.prefs); return true; }, fresh: () => { this.a = NEW(); this.keep(); }, again: () => this.hub(), back: () => { this.adventure = false; this.on.home(); } });
   }
   go(t) {
-    this.task = t; if (t.types) return this.on.play(this.on.make(`korban-${t.types[Math.floor(Math.random() * t.types.length)]}`, this.on.rand(), { animal: 'any' })); if (t.id === 'lead') return this.lead();
+    this.task = t; if (t.types) return this.on.play(this.on.make(`korban-${t.types[Math.floor(Math.random() * t.types.length)]}`, this.on.rand(), { animal: 'any', mum: 'maybe' })); if (t.id === 'lead') return this.lead();
     const open = opened(this.a.xp); this.lots = LOTS.filter(l => open.has(l.id)); this.lot();
   }
   play(m, o = m.choose?.any) { this.task = null; this.on.play(this.on.make(m.id, this.on.rand(), o), true); }
