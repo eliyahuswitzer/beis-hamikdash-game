@@ -10,7 +10,7 @@ export const singer = {
       intro: `You are a Levi, and you trained for five years to sing here. This is ${shir.day}, so today it is perek ${shir.perek} of Tehillim. Follow the arrows, and be on the duchan before the wine is poured.`,
       place(p) { choir(p, common(p)); },
       helpers: [{ id: 'officer', kind: 'kohen', at: 'levi-w1', face: 0, name: 'The officer of the times' }, { id: 'friend', kind: 'levi', at: 'levi-w2', face: 0, name: 'Shimi the Levi' }, { id: 'gatekeeper', kind: 'levi', at: 'levi-w3', face: 0, name: 'The gatekeeper' },
-        { id: 'pourer', kind: 'kohen', at: 'wineCorner', face: 180, name: 'The kohen with the wine' }, { id: 'segan', kind: 'kohen', at: 'levi-segan', face: 0, name: 'The segan' }, { id: 'cymbal', kind: 'levi', at: 'levi-cymbal', face: 0, name: 'The one with the cymbal' }],
+        { id: 'pourer', kind: 'kohen', at: 'wineCorner', face: 180, name: 'The kohen with the wine' }, { id: 'segan', kind: 'kohen', at: 'levi-segan', face: 0, name: 'The segan' }],
       steps: [
         { id: 'call', type: 'watch', quiet: true, points: 5, seconds: 5, title: 'Listen to the officer of the times', at: 'leviStart', effect0: 'levi-call', src: [klei(7, 2)], during: 'The officer of the times is about to call out.', done: 'Everyone who hears him goes to his own work.' },
         { id: 'kinor', type: 'do', points: 10, title: 'Shimi forgot his kinor again. Get it from the chamber under the Ezras Yisrael', at: 'levi-chamber', verb: 'Take the kinor', hold: 1, anim: 'reach', show: 'take', aim: 'levi-shelf', effect: 'carry:levi-kinor', src: [middos(2, 6)], done: 'The Leviim keep their kinoros, nevalim and cymbals in these chambers.' },

@@ -5,6 +5,7 @@ import { T } from '../../engine/lang.js';
 import { tehillim, tamid, temidin, klei } from './refs.js';
 import { looks, pads as makePads, tally, later, el, clamp } from '../../games/kit.js';
 import { MID } from './place.js';
+import { MUSIC } from '../../people/instruments.js';
 import { MELODIES, melodyOf, score as lay, recording } from './melodies.js';
 export const SHIR = {
   sunday: { day: 'the first day of the week', perek: 24, tune: [[0, 2, 4, 5, 4], [2, 4, 6, 1, 0]] },
@@ -42,33 +43,33 @@ function sing(api, shir, speeds, rehearsal) {
   const s = api.scale, d = rehearsal ? { x: 24, z: MID + 24 } : api.plan.spots.duchan, y = api.floor(d.x, d.z), around = innerWidth < innerHeight ? 1.5 : 1, aside = innerWidth > 760 && innerWidth <= 1320 ? 2.6 : 0; // where the notes stand at the right, the singers stand at the left
   api.walk(false); api.put(d.x, d.z, rehearsal ? 0 : Math.PI / 2);
   if (rehearsal) { api.camera({ pos: [d.x + 8.5 * s * around, y + 3.6 * s, d.z - 3.4 * s], look: [d.x - 1, y + 2.4 * s, d.z - aside] }); for (let i = 0; i < 6; i++) api.person('levi', i + 1, { x: d.x - .4 - (i % 2) * 1.6, z: d.z + (i < 3 ? i - 3 : i - 2) * 2.2, face: 0 }); }
-  else api.camera({ pos: [d.x - 7.5 * s * around, y + 3.7 * s, d.z + 3.2 * s], look: [d.x + 1, y + 2.6 * s, d.z - 1.2 * s + aside] });
+  else api.camera(around > 1 ? { pos: [d.x - 9 * s, y + 3.5 * s, d.z + 3 * s], look: [d.x + 1, y + 1.7 * s, d.z - .9 * s] } : { pos: [d.x - 7.5 * s, y + 3.7 * s, d.z + 3.2 * s], look: [d.x + 1, y + 2.6 * s, d.z - 1.2 * s + aside] });
   let t = 0, i = 0, r = 0, ok = 0, on = !rehearsal, over = false, part = -1, teased = false, voice = 0, k = 0; word.textContent = T(shared.goal);
   if (rehearsal) api.ask('A rehearsal', 'Tomorrow you sing at the tamid. Today you practice with your brothers next to the chambers where the instruments are kept.', [{ text: 'Sing', go: () => { on = true; } }], 'Hold Low or High for as long as each note lasts, and let go of both when the trumpets blow. ' + (songs ? 'Each part has another melody.' : 'Each part is faster than the one before.'), [klei(3, 7)]);
   function judge(good, q, id, say) { q.done = true; q.e.className += good ? ' yes' : ' no'; if (good) { ok++; sum.right(id); } else sum.wrong(null, id && q.id ? [q.id] : []); if (say) word.textContent = T(say); }
   function tick(dt) {
-    if (!on || over) return; t += dt; wait.tick(dt);
+    if (!on || over) return; t += dt; wait.tick(dt); const now = t >= score.notes[0].a - .4 && !(score.rests[r] && t >= score.rests[r].a); if (now !== MUSIC.song) MUSIC.sing(now); // the players stop with the singers
     const w = songs ? score.parts.findLastIndex(a => t >= a) : -1, song = w >= 0 && t < score.rests[w].a ? songs[w] : null; if (song && (tape.has(song) && (k === 0 || score.tune[k - 1].part < w || tape.on === w))) { tape.on = w; t += clamp(tape.follow(song, t - score.parts[w]), -dt * .5, dt); while (score.tune[k]?.part === w && t >= score.tune[k].a) k++; } else if (!song) tape.stop(); // the notes follow what is heard
     roll.style.transform = `translateX(${LINE - t * PX}px)`; const p = score.parts.findLastIndex(a => t >= a - (a === score.parts[0] ? LEAD : 1.6)); if (p > part) { part = p; if (rehearsal) sum.level(p + 1, songs ? 1 : speeds[p]); if (songs) from.textContent = `${T('Melody:')} ${T(songs[p].name)}`; api.banner(T('The shir of the day'), `Part ${p + 1} of 3`); }
     const low = pads.held('low'), high = pads.held('high'), n = score.notes[i], q = score.rests[r];
     const right = n?.on && !n.done && (n.id === 'low' ? low && !high : high && !low); if (songs) tape.loud(right);
-    while (songs && score.tune[k] && t >= score.tune[k].a) { const z = score.tune[k++], f = 440 * 2 ** ((z.m - 69) / 12), long = z.b - z.a; api.sound.tone?.(f, long + .5, right ? .1 : .05, 'triangle'); if (right) api.sound.tone?.(f / 2, long + .15, .09); }
+    while (songs && score.tune[k] && t >= score.tune[k].a) { MUSIC.note(); const z = score.tune[k++], f = 440 * 2 ** ((z.m - 69) / 12), long = z.b - z.a; api.sound.tone?.(f, long + .5, right ? .1 : .05, 'triangle'); if (right) api.sound.tone?.(f / 2, long + .15, .09); }
     if (n && t >= n.a) {
       if (!n.on) { n.on = true; n.good = n.bad = 0; n.e.classList.add('now'); word.textContent = T(n.id === 'low' ? 'Low' : 'High'); if (!songs) api.sound.tone?.(SCALE[n.h] / 2, n.b - n.a + .3, .07, 'triangle'); voice = 0; }
       if (n.id === 'low' ? low && !high : high && !low) { n.good += dt; if (!songs && (voice -= dt) <= 0) { voice = .3; api.sound.tone?.(SCALE[n.h], .42, .05); } } else if (low || high) n.bad += dt;
       if (t >= n.b) { const len = n.b - n.a, good = n.good > len * .6 && n.bad < len * .25; judge(good, n, n.id, good ? 'Together!' : n.bad > n.good ? (n.id === 'low' ? 'That one was low' : 'That one was high') : n.good ? 'Hold it to its end' : 'You missed that one'); i++; }
     } else if (q && t >= q.a) {
-      if (!q.on) { q.on = true; q.bad = 0; api.fx('trumpets'); word.textContent = T('Trumpets! Be silent'); card.classList.add('rest'); }
+      if (!q.on) { q.on = true; q.bad = 0; api.fx('trumpets'); MUSIC.sound(q.b - q.a); word.textContent = T('Trumpets! Be silent'); card.classList.add('rest'); }
       if (t > q.a + .5 && (low || high)) { q.bad += dt; if (!teased && q.bad > .2) { teased = true; api.say('The Levi beside you nudges you. “Everybody stopped. You have a lovely voice. Alone.”'); } }
       if (t >= q.b) { judge(q.bad < .2, q, 'low', q.bad < .2 ? 'You stopped with everyone' : 'You sang into the break'); card.classList.remove('rest'); r++; }
     }
-    api.pose((low || high) && n?.on && !n.done ? 'reach' : null, .35 + .1 * Math.sin(t * 3)); if (t > score.end) done();
+    api.pose((low || high) && n?.on && !n.done ? 'sing' : null, .8); if (t > score.end) done();
   }
   function done() {
-    over = true; api.pose(null); pads.show(false); card.hidden = true; const share = ok / total, n = Math.round(share * 100);
+    over = true; MUSIC.sing(false); api.pose(null); pads.show(false); card.hidden = true; const share = ok / total, n = Math.round(share * 100);
     api.finish({ part: clamp(share), medal: n >= 90 ? 'gold' : n >= 70 ? 'silver' : n >= 45 ? 'bronze' : null, title: n >= 90 ? 'You sang as one voice' : n >= 45 ? 'You sang with your brothers' : 'You will have it tomorrow', lines: [`${ok} of ${total} were with everyone.`, n >= 90 ? 'The Levi beside you says that your five years of training were well spent. His took six.' : 'The Leviim learn for five years before they stand here. Nobody is born knowing when to stop.', songs ? `Nobody knows the tunes they sang. You sang to ${[...new Set(songs)].map(m => `“${T(m.name)}”`).join(', ')}.${rehearsal ? '' : ' ' + T(own.origin)}` : 'Nobody knows the tunes they sang. This one was made up for the game.'], src: [...shir.src, klei(3, 7), ...[...new Set(songs || [])].map(m => [m.source.text, m.source.url])], score: sum.points, show: `${sum.points} points` });
   }
-  return { tick, end() { api.pose(null); tape.stop(); }, debug: () => ({ t, ok, now: score.notes[i]?.on ? score.notes[i].id : null }) };
+  return { tick, end() { MUSIC.sing(false); api.pose(null); tape.stop(); }, debug: () => ({ t, ok, now: score.notes[i]?.on ? score.notes[i].id : null }) };
 }
 const shared = { goal: 'Hold each note, and let go when the trumpets blow', kind: 'skill', role: 'levi', music: 'none' };
 // One game for each perek, which a mission starts, and one for the list of games.

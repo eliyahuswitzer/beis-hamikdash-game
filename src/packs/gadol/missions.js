@@ -16,7 +16,7 @@ export const morning = {
     const shir = SHIR[WEEKDAYS[Math.abs(seed) % 6]];
     return { id: 'gadol-morning', seed, title: 'The tamid in eight garments', finished: 'The morning tamid has been offered', again: 'Another morning', start: 'gadolStart', hour: 1, inside: true, sheep: 'away', introSrc: [klei(5, 12), klei(5, 7), temidin(6, 5)],
       intro: 'You are the Kohen Gadol. You do any avodah you wish, whenever you wish, with no goral. This morning you want to offer the tamid yourself. Everybody has been up for hours, and all of them are looking at you. The order of the avodah is the Rambam’s. That one Kohen Gadol does all of these parts, one after the other, is put together for the game.',
-      place(p, w) { common(p); wait(p); choir(p, { x: -12, z: MID - 18 }); state.easy = w?.easy ?? true; }, helpers: folk,
+      place(p, w) { common(p); wait(p); choir(p, { x: -12, z: MID - 18 }, true); state.easy = w?.easy ?? true; }, helpers: folk,
       steps: [
         go('dresser', 'gadol-dresser', 'Go to the chamber of Pinchas the dresser, by Nikanor', { src: [bayis(5, 17), klei(7, 20), shekalim(5, 1)], done: 'The chamber is named for Pinchas, who was in charge of the garments. That he dresses you here himself is our guess.' }),
         { id: 'dress', type: 'game', points: 20, title: 'Put on the eight garments', at: 'gadol-dresser', verb: 'Get dressed', hold: 0, game: 'gadol-dress', pass: .3, effect: 'gadol-gold', src: [klei(10, 1), klei(10, 3)], done: 'The bells of the me’il ring when you walk. Nobody is ever surprised by a Kohen Gadol.' },
