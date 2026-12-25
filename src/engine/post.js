@@ -38,7 +38,12 @@ export class Post {
       if (this.quality) { gl.setRenderTarget(this.ao); for (const m of [this.down, this.up, ...(this.quality > 1 ? [this.aoMat, this.blur] : [])]) { quad.material = m; make(this.stage, this.eye); } gl.setRenderTarget(null); quad.material = this.final; make(this.stage, this.eye); }
     } catch (e) { console.error(e); } finally { gl.setRenderTarget(was); gl.toneMapping = tone; }
     // A material that was thrown away in the meantime has no program any more, and nobody waits for it.
-    const until = performance.now() + most; return new Promise(ok => { const look = () => { for (const m of jobs) { const p = gl.properties.get(m).currentProgram; if (!p || p.isReady()) jobs.delete(m); } if (jobs.size && performance.now() < until) setTimeout(look, 10); else ok(); }; setTimeout(look, 10); });
+    const until = performance.now() + most; return new Promise(ok => { const look = () => { for (const m of jobs) { const p = gl.properties.get(m).currentProgram; if (!p || p.isReady()) jobs.delete(m); } if (jobs.size && performance.now() < until) setTimeout(look, 10); else ok(this.upload(until)); }; setTimeout(look, 10); });
+  }
+  // Sends the pictures on the walls and floors to the graphics card one at a time, with a pause after each, because all of them in the first picture hold up the page.
+  async upload(until) {
+    const all = new Set(); this.scene.traverse(o => { if (o.material) for (const m of [o.material].flat()) for (const k in m) if (m[k]?.isTexture) all.add(m[k]); });
+    for (const t of all) { const i = t.image; if (performance.now() > until) return; if (t.isRenderTargetTexture || !t.version || !i || i.complete === false || this.gl.properties.get(t).__version === t.version) continue; this.gl.initTexture(t); await new Promise(ok => setTimeout(ok, 0)); }
   }
   render() {
     const { gl, cam } = this, set = (m, o) => { for (const k in o) { const u = m.uniforms[k]; Array.isArray(o[k]) ? u.value.set(...o[k]) : u.value = o[k]; } return m; }, auto = gl.info.autoReset;
