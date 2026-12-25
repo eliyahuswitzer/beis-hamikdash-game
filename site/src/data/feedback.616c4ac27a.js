@@ -3,7 +3,7 @@
 export const FEEDBACK = { form: 'https://docs.google.com/forms/d/e/1FAIpQLSec7c3oBOo0vFB-BZa9Bej-HhkqBKCdWkHxDXLQmN2hp7KKsg', kind: 'entry.1961513012', text: 'entry.302541283', where: 'entry.2038768521' };
 // What it can be about. The first three are the form's own choices, word for word. The last one goes to its "Other".
 export const KINDS = ['Something is broken', 'An idea', 'A halachic correction', 'Something else'];
-export const VERSION = 'v46';
+export const VERSION = 'v48';
 export function answers(where, kind = '', text = '') {
   const a = new URLSearchParams(), other = kind === KINDS[3];
   if (kind) a.set(FEEDBACK.kind, other ? '__other_option__' : kind); if (other) a.set(`${FEEDBACK.kind}.other_option_response`, kind);
