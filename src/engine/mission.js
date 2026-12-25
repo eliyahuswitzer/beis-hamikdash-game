@@ -55,7 +55,8 @@ export class Mission {
     const L = this.plan.corners, s = this.step; if (!s || !L?.length) return null; const V = L.map(q => ({ x: q[0], z: q[1] })), top = L.at(-1)[2], first = L.length - 4, goal = s.corner != null ? first + this.order[s.corner] : -1; if (goal < 0 && Math.abs(p.y - top) > .8) return null;
     let at = null; for (let i = 0; i < V.length - 1; i++) { const a = V[i], b = V[i + 1], dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz))), d = Math.hypot(a.x + dx * t - p.x, a.z + dz * t - p.z); if (!at || d < at.d - .01) at = { i, d }; }
     const ramp = at.i < 2 && at.d < 9 && p.y > L[0][2] + .6 && p.y < top + 2, on = ramp || (at.d < 2.5 && Math.abs(p.y - top) < .8), far = q => Math.hypot(q.x - p.x, q.z - p.z) > .8;
-    if (goal < 0) { if (!on || at.i < 2) return null; return [...V.slice(1, at.i + 1).reverse().filter((q, i) => i || far(q)), ...this.ahead(p)]; }
+    if (goal < 0) { if (!on || at.i < 2 || this.plan.walk.some(w => w.slope && p.x > w.x0 && p.x < w.x1 && p.z > w.z0 && p.z < w.z1)) return null; // on the great ramp he is past it, also where the sovev runs close beside
+      return [...V.slice(1, at.i + 1).reverse().filter((q, i) => i || far(q)), ...this.ahead(p)]; }
     if (!on) { const q = V[p.y > top + .8 ? 1 : 0]; return [...(this.nav?.path(p, q) || []).filter(far), ...V.slice(p.y > top + .8 ? 1 : 0, goal + 1)]; }
     return at.i + 1 > goal ? V.slice(goal, at.i + 1).reverse().filter((q, i, l) => i === l.length - 1 || i || far(q)) : V.slice(at.i + 1, goal + 1).filter((q, i, l) => i === l.length - 1 || i || far(q));
   }

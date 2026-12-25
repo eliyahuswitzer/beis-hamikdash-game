@@ -37,6 +37,11 @@ const facing = (x, z, a, b) => Math.atan2(-(b - z), a - x);
 const palms = (f, y = 3.75, x = .28) => { f.reach('R', f.at(x, y, .42), 1); f.reach('L', f.at(x, y, -.42), 1); };
 
 export const DAILY = {
+  // ---- perek 1: down from the Mizbeach with the coals in the pan, and ten amos to the north along the east side of the ramp
+  floor(k) {
+    const { EK, AZ } = k.w.plan.levels, x = -27.4, f = k.man('kohen', 14, x, AZ + 59, NORTH, EK), p = pan(SILVER, true), glow = k.put(new T.PointLight('#ff8a3c', 46, 22, 1.5)), far = k.put(new T.PointLight('#9fb4e6', 90, 40, 1.4)); far.position.set(x + 9, EK + 11, AZ + 54); k.hour(23.55); f.hold(p, 1.05, 2, 0).act('carry');
+    k.each((t, dt) => { const u = Math.min(1, Math.max(0, (t % 10 - .6) / 7)), go = u > 0 && u < 1; f.g.position.z = AZ + 59 - 10 * u; f.turn = NORTH; f.stride = go ? .5 : 0; if (go) f.g.userData.walk += dt * 4; glow.position.set(x + .6, EK + 3.1, f.g.position.z - 1.4); });
+  },
   // ---- perek 2: on top of the Mizbeach
   run(k) { k.hour(23.6); for (let i = 0; i < 11; i++) { const f = k.man('kohen', 20 + i, -61, 100, NORTH), dx = (i % 3 - 1) * 1.7 + rnd(i) * .6, lag = Math.floor(i / 3) * 2.2 + rnd(i + 4); k.each((t, dt) => { const far = Math.max(0, 25 + lag - (t % 9) * 8), go = far > 0 && t % 9 < 6; f.g.position.set(-60.4 + dx, f.g.position.y, 100.5 + lag * .8 + Math.max(0, far)); f.stride = go ? 1.2 : 0; if (go) f.g.userData.walk += dt * 9; f.turn = NORTH; f.act(go ? null : 'stoop', .5); }); } },
   top(k, how) {
@@ -62,10 +67,10 @@ export const DAILY = {
     const f = k.man('kohen', 14, GATE.x + 3, GATE.z + .3, WEST, UL), o = key(false); f.hold(o, .9, 2.2, .3); k.man('kohen', 21, GATE.x + 5.4, GATE.z - 2.2, WEST - .3, UL).hold(PROPS.basket(), .7, 1.98, 0).act('carry');
     k.each((t, dt) => { const u = t % 11, open = ease((u - 2.6) / 1.6) * (1 - ease((u - 10) / .8)), go = ease((u - 4.6) / 2.6); north.rotation.y = -1.9 * -open; f.g.position.x = GATE.x + 3 - 2.7 * go; f.g.position.y = UL; f.g.visible = go < .97 && u < 10.4; f.stride = go > .02 && go < .98 ? .6 : 0; if (f.stride) f.g.userData.walk += dt * 4; o.rotation.x = Math.sin(Math.min(1, Math.max(0, u - 1)) * PI) * 1.4; if (u < 3) f.reach('R', f.at(1.15, 2.4, .3), 1); });
   },
-  // The great gate, from the Ulam. It is opened from the inside.
+  // The great gate, from the Ulam. The outer pair of its doors is opened from the inside, into the doorway (Middos 4:1).
   great(k) {
-    const { UL } = k.w.plan.levels, gold = k.w.mats.gold; k.hour(.3); const leaf = d => { const g = new T.Group(); g.position.set(GATE.x + .5, UL, MID - d * 5); g.add(mesh(new T.BoxGeometry(.3, 19.8, 4.94), gold, 0, 9.95, d * 2.5)); for (let i = 0; i < 5; i++) { const y = 2.2 + i * 3.9; for (const [h, w, y0, z0] of [[.24, 4, -1.5, 2.5], [.24, 4, 1.5, 2.5], [3.2, .24, 0, .6], [3.2, .24, 0, 4.4]]) g.add(mesh(new T.BoxGeometry(.2, h, w), gold, .2, y + y0, d * z0)); } g.add(mesh(new T.TorusGeometry(.3, .06, 10, 24).rotateY(PI / 2), gold, .36, 3.4, d * 4.5)); return k.put(g); };
-    const a = leaf(1), b = leaf(-1); k.each(t => { const u = ease((t - 1.2) / 3.4); a.rotation.y = 1.5 * u; b.rotation.y = -1.5 * u; });
+    const { UL } = k.w.plan.levels, gold = k.w.mats.gold; k.hour(.3); const leaf = d => { const g = new T.Group(); g.position.set(GATE.x - 1, UL, MID - d * 4.8); g.add(mesh(new T.BoxGeometry(.3, 19.8, 4.94), gold, 0, 9.95, d * 2.5)); for (let i = 0; i < 5; i++) { const y = 2.2 + i * 3.9; for (const [h, w, y0, z0] of [[.24, 4, -1.5, 2.5], [.24, 4, 1.5, 2.5], [3.2, .24, 0, .6], [3.2, .24, 0, 4.4]]) g.add(mesh(new T.BoxGeometry(.2, h, w), gold, .2, y + y0, d * z0)); } g.add(mesh(new T.TorusGeometry(.3, .06, 10, 24).rotateY(PI / 2), gold, .36, 3.4, d * 4.5)); return k.put(g); };
+    const a = leaf(1), b = leaf(-1); k.each(t => { const u = ease((t - 1.2) / 3.4); a.rotation.y = -1.55 * u; b.rotation.y = 1.55 * u; });
   },
   // The goats of the house of Rabbi Elazar's father, that sneeze.
   goats(k) {
@@ -76,7 +81,7 @@ export const DAILY = {
   },
   // ---- perek 4: the nine stand in a row with the limbs. 'limbs/3' marks the third.
   limbs(k, a) {
-    const { z } = YARD, x = YARD.x - 4, now = a === 'all' ? 0 : +a; k.hour(1.6); ['headleg', 'arms', 'tailleg', 'breast', 'sides', 'innards', 'flour', 'breads', 'jug'].forEach((what, i) => { const f = k.man('kohen', 20 + i, x + (i - 4) * 2.3, z, SOUTH), o = PROPS[what](); f.hold(o, now === i + 1 ? .86 : .7, 2, 0).act('carry'); const s = k.tag(i + 1, !now || now === i + 1); s.position.set(x + (i - 4) * 2.3, k.w.plan.levels.EK + 4.6, z); k.put(s); });
+    const { z } = YARD, x = YARD.x - 4, now = a === 'all' ? 0 : +a; k.hour(1.6); const lamp = k.put(new T.PointLight('#fff1d8', 80, 40, 1.2)); lamp.position.set(x, k.w.plan.levels.EK + 8, z + 9); ['headleg', 'arms', 'tailleg', 'breast', 'sides', 'innards', 'flour', 'breads', 'jug'].forEach((what, i) => { const f = k.man('kohen', 20 + i, x + (i - 4) * 2.3, z, SOUTH), o = PROPS[what](); f.hold(o, now === i + 1 ? .86 : .7, 2, 0).act('carry'); const s = k.tag(i + 1, !now || now === i + 1); s.position.set(x + (i - 4) * 2.3, k.w.plan.levels.EK + 4.6, z); k.put(s); });
   },
   // ---- perek 5
   shema(k, how) {
@@ -102,15 +107,15 @@ export const DAILY = {
     k.hour(23.9); const h = z => k.w.phys.floor(-38, z, 1e5) ?? 0, v = k.put(vat(true)), a = k.man('kohen', 14, -38, 110, SOUTH), b = k.man('kohen', 21, -38, 104, SOUTH), c1 = k.put(chain(16)), c2 = k.put(chain(16)), slope = Math.atan2(h(104) - h(108), 4), up = y => new T.Vector3(-38, y, 0);
     k.each((t, dt) => { const u = (t % 14) / 14, z = 100 + 13 * u; v.position.set(-38, h(z), z); v.rotation.x = slope; a.g.position.set(-38, h(z + 3.4), z + 3.4); b.g.position.set(-38, h(z - 3.4), z - 3.4); for (const f of [a, b]) { f.stride = .35; f.g.userData.walk += dt * 2.2; f.act('reach', .5); f.turn = SOUTH; } const pa = up(h(z + 3) + 1.9), pb = up(h(z - 2.6) + 1.7), va = up(h(z) + .95), vb = up(h(z) + 1.05); pa.z = z + 2.8; pb.z = z - 2.6; va.z = z + .85; vb.z = z - .85; c1.lay(va, pa, .25); c2.lay(vb, pb, .1); a.reach('R', pa, 1); b.reach('R', pb, 1); b.reach('L', pb, 1); });
   },
-  // At the sound of the magreifah each one runs to his work. Rosh hama'amad stands the kohanim who are tamei at the eastern gate.
-  tamei(k) { k.hour(1.5); const { EY } = k.w.plan.levels; for (let i = 0; i < 5; i++) { const f = k.man('kohen', 30 + i, 13.6 - Math.abs(i - 2) * .7, MID - 5.6 + i * 2.8, EAST, EY); k.every(7, () => gesture(f.g, i % 2 ? 'folded' : 'clasped'), i * .8); } const m = k.man('man', 33, 16.6, MID + 1.4, WEST, EY); k.every(5, () => gesture(m.g, 'show'), .6); },
+  // At the sound of the magreifah each one runs to his work. Rosh hama'amad stands those who haven't brought their kaparah at the gate of Nikanor, looking in (Rambam, Mechusrei Kaparah 4:2).
+  tamei(k) { k.hour(1.5); const { EY } = k.w.plan.levels; for (let i = 0; i < 5; i++) { const f = k.man('man', 30 + i, 5.6 + Math.abs(i - 2) * .3, MID - 3.8 + i * 1.9, WEST, EY); k.every(7, () => gesture(f.g, i % 2 ? 'folded' : 'clasped'), i * .8); } const m = k.man('man', 63, 2.6, MID - 4, SOUTH - .5, EY); k.every(5, () => gesture(m.g, 'show'), .6); },
   // ---- perek 6: at the golden Mizbeach
   gold(k, how) {
     const { UL } = k.w.plan.levels, { x, z } = GOLD, top = UL + 2.02; k.hour(1.6); const q = coals(34, .36, .07); lay(k, q, x, top + .08, z);
     if (how === 'coals') { const f = k.man('kohen', 14, x + 1.75, z, WEST, UL), p = pan(GOLDEN); k.put(p); p.scale.setScalar(.8); k.each(t => { const s = Math.sin(t * 1.7), y = top + .34; p.position.set(x + .35, y, z + s * .22); p.rotation.set(0, PI, .06); q.scale.set(1 + .12 * s, 1 - .25 * ease(t / 6), 1 + .15 * ease(t / 6)); f.reach('R', new T.Vector3(x + 1.05, y + .1, z + s * .22), 1); }); return; }
     const a = k.man('kohen', 14, x + 4.4, z - 1.1, SOUTH, UL), b = k.man('kohen', 21, x + 4.4, z + 1.3, NORTH, UL);
     if (how === 'friend') { const s = spoon(), d = heaped(); s.scale.setScalar(.8); d.scale.setScalar(.8); a.hold(s, .7, 1.98, 0).act('carry'); k.put(d); k.each(t => { const u = ease((t % 8 - 1.2) / 2.2); d.position.set(x + 4.4, UL + 2.25 + .5 * Math.sin(u * PI), z - .4 + .95 * u); b.reach('R', d.position.clone().add(new T.Vector3(.3, .05, .05)), .3 + .7 * u); b.reach('L', d.position.clone().add(new T.Vector3(-.3, .05, .05)), .3 + .7 * u); a.reach('R', d.position.clone().add(new T.Vector3(.2, .1, -.2)), 1 - u); }); }
-    else { const c = k.man('kohen', 28, x + 6.2, z + .3, WEST - .1, UL); a.act('carry').hold(heaped(), .75, 2.05, 0); a.turn = WEST; a.put(x + 3, z, WEST, UL); b.put(x + 3.6, z + 2.4, NORTH + .3, UL); k.every(5, () => gesture(b.g, 'explain'), .4); k.every(5, () => gesture(c.g, 'talk'), 2.8); }
+    else { const c = k.man('kohen', 28, x + 6.2, z + .3, WEST - .1, UL); const heap = k.put(mesh(new T.SphereGeometry(.3, 24, 10, 0, 7, 0, PI / 2), std('#6b3f22', { roughness: 1 }))), dish = heaped(); heap.scale.set(1, .6, .8); dish.children.slice(1).forEach(q => { q.visible = false; }); b.hold(dish, .7, 2, 0).act('carry'); k.each(() => { const p = a.at(.85, 2.2, 0); heap.position.copy(p).add(new T.Vector3(0, .07, 0)); a.reach('R', a.at(.85, 2.14, .16), 1); a.reach('L', a.at(.85, 2.14, -.16), 1); }); a.turn = WEST; a.put(x + 3, z, WEST, UL); b.put(x + 3.6, z + 2.4, NORTH + .3, UL); k.every(5, () => gesture(b.g, 'explain'), .4); k.every(5, () => gesture(c.g, 'talk'), 2.8); }
   },
   // ---- perek 7: the brachah on the steps of the Ulam. 'steps/five' are the five who stand in the south with the vessels.
   steps(k, how) {
