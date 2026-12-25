@@ -158,7 +158,7 @@ export function layout(prefs) {
   p.box('red', ax0 + q - .07, ax1 - q + .07, line - .1, line + .1, AZ + q - .07, AZ + 32 - q + .07, { src: 'redline' });
   for (const x of [ax0 + 2 * q, ax1 - 2 * q - 1]) for (const z of [AZ + 2 * q, AZ + 31 - 2 * q]) p.box(A, x, x + 1, EK + hearth, EK + hearth + q, z, z + 1);
   p.ramp(A, -46, -30, AZ + 62, AZ + 32 - 2 * q, EK, EK + hearth, { src: 'ramp' });
-  p.box(A, -30, -28.6, EK, EK + sv, AZ + 32 - q, AZ + 32 - 2 * q + 11.5, { solid: 1, src: 'smallramp' }); p.box(A, -47.4, -46, EK, EK + sv, AZ + 32 - q, AZ + 32 - 2 * q + 11.5, { solid: 1, src: 'smallramp' }); // from the ramp to the sovev on the east, and back on the west (Tosafos, Zevachim 64a)
+  p.box(A, -30, -28.6, EK, EK + sv, AZ + 32 - q, AZ + 32 - 2 * q + 11.5, { solid: 1, src: 'smallramp' }); p.box(A, -47.4, -46, EK, EK + sv, AZ + 32 - q, AZ + 32 - 2 * q + 11.5, { solid: 1, src: 'smallramp' }); // from the ramp to the sovev on the east, and back on the west, which Tosafos suggests (Zevachim 64a) and Rashi denies
   p.fire(-32, EK + hearth, AZ + 16); // on the east of the top (Rambam, Temidin Umusafin 2:7). How far to the east isn't stated
   // North of it: rings, tables, pillars
   for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) p.ring(-48 + i * 4, EK, AZ - 29 + j * 6);

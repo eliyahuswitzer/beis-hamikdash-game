@@ -1,13 +1,13 @@
 // Which way a kohen goes on the Mizbeach. Whoever goes up goes up on the right side of the ramp, turns to the right, goes around, and comes down on the left (Mishnah Zevachim 6:3; Rambam, Ma'aseh Hakorbanos 7:11).
-// The exceptions are at the southwest corner: whoever goes up only to pour the water or the wine turns left, and goes back the way he came, so that the smoke doesn't get into it (Zevachim 64a). Whoever goes around carries no wine; it is handed to him at that corner (7:12).
+// Three things are exceptions, all at the southwest corner: the water, the wine, and the olah of a bird when it is brought there (7:10-11; the game has no such step). He turns left, and goes back the way he came, because of the smoke (Zevachim 64a). Whoever goes around carries no wine; it is handed to him at that corner (7:12).
 // A building gives `loop`: `c`, the middle of the fire, and `pts`, four places to pass on the top, southeast first. East is on the right for whoever comes up from the south.
 const TAU = Math.PI * 2, DEG = Math.PI / 180, wrap = a => ((a % TAU) + TAU) % TAU, half = a => { a = wrap(a); return a > Math.PI ? a - TAU : a; }; // angles grow to the right
 const SRC = [["Rambam, Ma'aseh Hakorbanos 7:11", 'https://www.sefaria.org/Mishneh_Torah%2C_Sacrificial_Procedure.7.11'], ['Zevachim 6:3', 'https://www.sefaria.org/Mishnah_Zevachim.6.3']];
 const WINE = [["Rambam, Ma'aseh Hakorbanos 7:11-12", 'https://www.sefaria.org/Mishneh_Torah%2C_Sacrificial_Procedure.7.11-12'], ['Zevachim 64a', 'https://www.sefaria.org/Zevachim.64a']];
 export const TELL = {
   left: 'On the Mizbeach every turn is to the right. You go around it to the right, and come down on the west side of the ramp.',
-  down: 'Whoever did avodah on top of the Mizbeach goes around it to the right first, and only then comes down.',
-  wine: 'With the wine or the water you turn left, and go back the way you came, so that the smoke does not get into it.',
+  down: 'The Mishnah says of all who go up on the Mizbeach that they go around it to the right, and come down on the left, which is the west side of the ramp.',
+  wine: 'Three things turn left at the Mizbeach: the water, the wine, and the olah of a bird when it is brought at the southwest corner. You go back the way you came, so that the smoke does not spoil them.',
 };
 const POURED = ['wineCorner', 'sukkos-cups'];
 const greatRamp = plan => plan.big ??= plan.walk.filter(w => w.slope).sort((p, q) => (q.x1 - q.x0) * (q.z1 - q.z0) - (p.x1 - p.x0) * (p.z1 - p.z0))[0];
@@ -51,6 +51,6 @@ export class Turns {
     if (m.busy) return; this.sum += d; this.best = Math.max(this.best, this.sum); this.did ||= this.high(p) && this.worked(); if (m.fx.watching?.()) return;
     if (carry === 'jug' || this.pouring() && POURED.includes(s.at)) { if (this.sum > 75 * DEG) this.tell('wine', WINE); } else if (!this.pouring() && this.best - this.sum > 75 * DEG) this.tell('left', SRC);
   }
-  // Each of these is said once in a mission.
-  tell(id, src) { const { m } = this, key = `turn-${id}`; if (m.flags.has(key)) return; m.flags.add(key); m.fine(-5, id === 'down' ? 'Came down without going around' : id === 'wine' ? 'Turned right with the wine or the water' : 'Turned left on the Mizbeach', src); m.ui.say(TELL[id], src); m.fx.narrate?.(TELL[id]); }
+  // Each of these is said once in a mission. No source spells out that he goes around also for the coals or only to burn, so coming straight down costs nothing.
+  tell(id, src) { const { m } = this, key = `turn-${id}`; if (m.flags.has(key)) return; m.flags.add(key); if (id !== 'down') m.fine(-5, id === 'wine' ? 'Turned right with the wine or the water' : 'Turned left on the Mizbeach', src); m.ui.say(TELL[id], src); m.fx.narrate?.(TELL[id]); }
 }

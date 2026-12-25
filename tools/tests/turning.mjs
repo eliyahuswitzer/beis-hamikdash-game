@@ -7,7 +7,7 @@ const run = (building, id, step, to, back, carry = '') => p.evaluate(async ([bui
   m.turns.tick(g, carry); const was = m.score; if (back === 'arrows') for (let i = 0; i < 30; i++) { const w = m.route(g).filter(t => Math.hypot(t.x - g.x, t.z - g.z) > .9)[0]; if (!w) break; go(w.x, w.z); } else for (const [x, z] of back) go(x, z);
   return { lost: m.score - was, says: [...m.flags].filter(f => f.startsWith('turn')).join(), end: [g.x, g.y, g.z].map(Math.round).join() };
 }, [building, id, step, to, back, carry]);
-const ok = (name, r, want) => { const good = r.says === want && r.lost === (want ? -5 * want.split(',').length : 0); if (!good) bad++; console.log(good ? 'ok  ' : 'FAIL', name, JSON.stringify(r)); };
+const ok = (name, r, want) => { const good = r.says === want && r.lost === (want && want !== 'turn-down' ? -5 : 0); if (!good) bad++; console.log(good ? 'ok  ' : 'FAIL', name, JSON.stringify(r)); };
 for (const B of ['sheini', 'rishon', 'shlishi']) {
   ok(`${B}: after the four corners, with the arrows`, await run(B, 'korban-chatas', 'shirayim', 'corner3', 'arrows'), '');
   ok(`${B}: after burning, with the arrows`, await run(B, 'korban-olah', 'jug', 'fireSide', 'arrows'), '');
