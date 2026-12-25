@@ -13,7 +13,7 @@ export function atLeaf(d, e, k, far = 3.7) { const a = k * OPEN, s = Math.sin(a)
 const SLAM = ['The whole city heard that. Somewhere a goat fainted.', 'The officer opens one eye. That is one more than usual.', 'A baby on the next hill wakes up. His mother would like a word with you.'];
 const CHEER = ['“Beautiful. Again!”', '“My grandmother pushes harder, but not so evenly.”', '“You see? Nobody needs to shout. I shout because I like it.”'];
 function push(api, rounds, listed) {
-  const css = el('link'); css.rel = 'stylesheet'; css.href = new URL('./levi.6c3cc3fd5f.css', import.meta.url).href; looks(api); api.layer.append(css);
+  const css = el('link'); css.rel = 'stylesheet'; css.href = new URL('./levi.c44258b319.css', import.meta.url).href; looks(api); api.layer.append(css);
   const card = el('div', 'levi-card'), word = el('b'), strip = el('div', 'levi-strip'), line = el('i'); card.append(word, strip); api.layer.append(card);
   const d = kiponus(api.group.parent), first = d.k, s = api.scale, y = api.floor(d.x + 3, d.z, 6), pads = makePads(api, [{ id: 'left', text: 'Left foot', key: ['KeyA', 'ArrowLeft'], label: 'A', side: 'left', press: () => step('left') }, { id: 'right', text: 'Right foot', key: ['KeyD', 'ArrowRight'], label: 'D', side: 'right', press: () => step('right') }]), sum = tally(api, pads), wait = later();
   const friend = api.person('levi', 3, { x: d.x + 2, z: d.z + 2, face: Math.PI }), caller = api.person('levi', 5, { x: d.x + 7.5, z: d.z - 5.4, face: Math.PI }), px = 118;
@@ -41,7 +41,7 @@ function push(api, rounds, listed) {
     }
   }
   function place(k, dt) { const me = atLeaf(d, 1, k), he = atLeaf(d, -1, k); foot *= Math.max(0, 1 - dt * 3); api.put(me.x, me.z, me.face); friend.put(he.x, he.z, he.face); friend.act('reach', .75); api.pose('reach', .7 + .15 * Math.abs(foot)); }
-  const up = innerWidth < innerHeight; api.camera({ pos: [d.x + (up ? 21 : 15) * s, y + (up ? 10 : 7.5) * s, d.z - 4 * s], look: [d.x - 1, y + (up ? 6.5 : 4.4), d.z] }); place(first > .5 ? 1 : 0, 0);
+  const up = innerWidth < innerHeight; api.camera({ pos: [d.x + (up ? 21 : 15) * s, y + (up ? 10 : 7.5) * s, d.z - 4 * s], look: [d.x - 1, y + (up ? .6 : 4.4), d.z] }); place(first > .5 ? 1 : 0, 0);
   if (listed) api.ask('The gates of Har Habayis', 'You are on one leaf of Kiponus and your partner is on the other. The officer has given the word.', [{ text: 'Hands on the gate', go: begin }], 'A Levi calls out the steps. Put down the foot he calls, exactly when he calls it. At the end hold both, so that the gate stops slowly. You open in the morning and close in the evening, and each gate is faster.', [klei(7, 3), klei(3, 2)]); else begin();
   function done() {
     over = true; api.pose(null); pads.show(false); card.hidden = true; const n100 = Math.round(ok / total * 100);

@@ -30,6 +30,16 @@ export class Post {
   }
   size(w, h, ratio) { const W = Math.max(2, Math.round(w * ratio)), H = Math.max(2, Math.round(h * ratio)); this.w = W; this.h = H; if (this.quality) { this.main.samples = this.quality > 1 ? 4 : 2; this.main.setSize(W, H); } const s = d => [Math.max(2, W >> d), Math.max(2, H >> d)]; this.ao.setSize(...s(1)); this.ao2.setSize(...s(1)); this.mips.forEach((m, i) => m.setSize(...s(i + 1))); this.ups.forEach((m, i) => m.setSize(...s(i + 1))); }
   pass(mat, to) { this.quad.material = mat; this.gl.setRenderTarget(to); this.gl.render(this.stage, this.eye); }
+  // Builds the programs of the graphics card for everything in the scene, side by side and without holding up the page. Without this the first picture builds them one after another, and the page stands still.
+  // They have to be made for the same target and tone curve as in render(), or they would be made again there.
+  warm(most = 20000) {
+    const { gl, scene, cam, quad } = this, was = gl.getRenderTarget(), tone = gl.toneMapping, jobs = new Set(), make = (what, eye) => { for (const m of gl.compile(what, eye)) jobs.add(m); }; try {
+      gl.toneMapping = this.quality ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping; gl.setRenderTarget(this.quality ? this.main : null); make(scene, cam);
+      if (this.quality) { gl.setRenderTarget(this.ao); for (const m of [this.down, this.up, ...(this.quality > 1 ? [this.aoMat, this.blur] : [])]) { quad.material = m; make(this.stage, this.eye); } gl.setRenderTarget(null); quad.material = this.final; make(this.stage, this.eye); }
+    } catch (e) { console.error(e); } finally { gl.setRenderTarget(was); gl.toneMapping = tone; }
+    // A material that was thrown away in the meantime has no program any more, and nobody waits for it.
+    const until = performance.now() + most; return new Promise(ok => { const look = () => { for (const m of jobs) { const p = gl.properties.get(m).currentProgram; if (!p || p.isReady()) jobs.delete(m); } if (jobs.size && performance.now() < until) setTimeout(look, 10); else ok(); }; setTimeout(look, 10); });
+  }
   render() {
     const { gl, cam } = this, set = (m, o) => { for (const k in o) { const u = m.uniforms[k]; Array.isArray(o[k]) ? u.value.set(...o[k]) : u.value = o[k]; } return m; }, auto = gl.info.autoReset;
     if (!this.quality) { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = this.exposure; gl.setRenderTarget(null); return gl.render(this.scene, cam); }

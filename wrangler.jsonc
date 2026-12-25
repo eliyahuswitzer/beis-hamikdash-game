@@ -11,5 +11,25 @@
   "assets": {
     "directory": "./site",
     "not_found_handling": "none"
-  }
+  },
+  "main": "worker.js",
+  "observability": {
+    "enabled": false
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "TOTALS",
+        "class_name": "Totals"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "Totals"
+      ]
+    }
+  ]
 }

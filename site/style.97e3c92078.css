@@ -134,3 +134,5 @@ a.go{display:inline-flex;align-items:center;background:var(--tech);color:#fff;bo
 @media(max-width:900px){body:not([data-mode=home]) #hud{gap:5px}body:not([data-mode=home]) #hud #info{font-size:12px;padding-inline:7px;min-width:0;flex:1 1 0}#hud #score{padding-inline:7px}body:not([data-mode=home]) #menu,body:not([data-mode=home]) #say,#hud #keys{width:38px!important}#main{font-size:0;width:42px;padding:0}#main::before{content:"☰";font-size:20px}}
 @media(min-width:761px) and (max-width:900px){body{--main:62px!important}}
 @media(max-width:380px){body:not([data-mode=home]) #hud #info{font-size:11px;padding-inline:5px}#hud #score{font-size:13px}body:not([data-mode=home]) #menu,body:not([data-mode=home]) #say,#hud #keys{width:34px!important}}
+/* While a small game runs on a phone, the goal card has no buttons, so that the points of the game stay in view. */
+@media(max-width:760px){.gaming:not(.watching) :is(#from,#skip,#watch,#way,#swap){display:none}}

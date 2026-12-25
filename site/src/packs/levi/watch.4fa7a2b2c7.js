@@ -28,7 +28,7 @@ const el = (cls, text) => { const e = document.createElement('div'); e.className
 export const awake = {
   id: 'levi-awake', name: 'Stay awake', what: 'Your eyelids are heavy, and the wall looks soft', goal: 'Open your eyes when they close, and shake off every dream', kind: 'skill', role: 'levi', hidden: true,
   start(api) {
-    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('./levi.6c3cc3fd5f.css', import.meta.url).href; const top = el('levi-lid'), low = el('levi-lid low'), dream = el('levi-dream'); dream.hidden = true; looks(api); api.layer.append(css, top, low, dream);
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('./levi.c44258b319.css', import.meta.url).href; const top = el('levi-lid'), low = el('levi-lid low'), dream = el('levi-dream'); dream.hidden = true; looks(api); api.layer.append(css, top, low, dream);
     const LEN = 30; let t = 0, lid = 0, slips = 0, wait = 3, left = 0, over = false, last = '', sec = -1; api.walk(false); const s = api.plan.spots['levi-post'], k = api.scale, y = api.floor(s.x, s.z, 5); api.put(s.x, s.z, Math.PI); api.camera({ pos: [s.x + 2.4 * k, y + 3.2 * k, s.z + 5 * k], look: [s.x, y + 2.4 * k, s.z] });
     api.buttons([{ id: 'open', text: 'Open your eyes', key: ['KeyA', 'ArrowLeft'], label: 'A', side: 'left', press: () => { lid = Math.max(0, lid - .34); api.fx('tap', { vol: .3 }); } }, { id: 'shake', text: 'Shake it off', key: ['KeyD', 'ArrowRight'], label: 'D', side: 'right', press: shake }]);
     function shake() { if (left > 0) { left = 0; dream.hidden = true; api.fx('cloth'); wait = 2 + api.rand() * 2.4; } else { lid = Math.min(1, lid + .12); } } // shaking at nothing only makes him tired
