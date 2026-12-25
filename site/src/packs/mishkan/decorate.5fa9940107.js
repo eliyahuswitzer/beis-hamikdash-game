@@ -50,7 +50,9 @@ export function decorate(THREE, mats, plan) {
 
   // ---- Screens: two halves each, drawn aside when somebody comes near ----
   const screens = plan.screens.map(s => ({ ...s, k: 0, half: [-1, 1].map(e => cloth(s.x, s.z + e * s.w / 2, s.x, s.z, 0, s.h - .1, weave, { deep: .16, wave: 2.6, shift: e })) }));
-  cloth(veil, oz0, veil, oz1, 0, wall - .05, weave, { deep: .14, wave: 2.4 });                                   // the paroches
+  const [v0, v1] = m.posts.veil.slice(1, 3); cloth(veil, oz0, veil, v0, 0, wall - .05, weave, { deep: .14, wave: 2.4 }); cloth(veil, v1, veil, oz1, 0, wall - .05, weave, { deep: .14, wave: 2.4, shift: 1 });
+  const part = cloth(veil, v0, veil, v1, 0, wall - .05, weave, { deep: .14, wave: 2.4, shift: 2 }); // the middle of the paroches, which gives way to whoever pushes past it
+                                    // the paroches
 
   // ---- The Ohel Moed ----
   { // A plank: 1.5 wide and 10 high, an amah thick at the foot. `top` is its thickness at the head. Local x runs along the wall and z points outward.
@@ -88,13 +90,20 @@ export function decorate(THREE, mats, plan) {
     many(new THREE.SphereGeometry(.05, 8, 6), gold, Array.from({ length: 50 }, (_, i) => ({ x: veil, y: wall - .03, z: MID + (i - 24.5) * .56 })).filter(e => e.z > oz0 && e.z < oz1), at); // the gold clasps, above the paroches. Fifty run along the 28 amos of the curtain, so about eighteen are over the inside
   });
 
-  // ---- The aron, behind the paroches ----
-  { const A = plan.aron, y = 1.5, q = new THREE.Group(); q.position.set(A.x, 0, A.z); g.add(q); const put = (geo, mat = gold) => add(geo, mat, { to: q });
-    put(new THREE.BoxGeometry(1.5, 1.5, 2.5).translate(0, .75, 0)); put(new THREE.BoxGeometry(1.6, .08, 2.6).translate(0, y - .04, 0)); put(new THREE.BoxGeometry(1.5, .17, 2.5).translate(0, y + .085, 0)); // the box, its rim and the kapores
+  // ---- The aron, behind the paroches: Shemos 25:10-22. The keruvim are forms with wings and no faces, on purpose ----
+  { const A = plan.aron, y = 1.5, top = y + .17, q = new THREE.Group(); q.position.set(A.x, 0, A.z); g.add(q);
+    const fine = new THREE.MeshStandardMaterial({ color: '#f4cf6a', roughness: .3, metalness: .75, emissive: '#6a4a10', emissiveIntensity: .22 }), put = (geo, mat = fine) => add(geo, mat, { to: q });
+    put(new THREE.BoxGeometry(1.5, 1.5, 2.5).translate(0, .75, 0)); put(new THREE.BoxGeometry(1.58, .12, 2.58).translate(0, .06, 0)); put(new THREE.BoxGeometry(1.5, .17, 2.5).translate(0, y + .085, 0));                                  // the box, and the kapores, a tefach thick
+    for (const e of [-1, 1]) { put(new THREE.BoxGeometry(.05, .3, 2.66).translate(e * .78, y + .08, 0)); put(new THREE.BoxGeometry(1.61, .3, .05).translate(0, y + .08, e * 1.305)); } // the zer, a rim of gold that rises a little above the kapores (Rashi, Shemos 25:11)
     for (const z of [-1.3, 1.3]) { put(new THREE.CylinderGeometry(.06, .06, 8.2, 10).rotateZ(Math.PI / 2).translate(1.1, 1.1, z)); for (const x of [-.6, .6]) put(new THREE.TorusGeometry(.1, .03, 6, 12).rotateY(Math.PI / 2).translate(x, 1.1, z)); } // poles that reach the paroches
-    for (const s of [-1, 1]) { // the keruvim, shown only as two forms with wings spread above. Their look is a guess
-      put(new THREE.CylinderGeometry(.07, .17, .7, 10).translate(0, y + .17 + .35, s * 1.02));
-      for (const e of [-1, 1]) { const wing = new THREE.Shape(); wing.moveTo(0, 0); wing.quadraticCurveTo(.25, .75, 1.02, .78); wing.quadraticCurveTo(.5, .42, .22, -.12); wing.closePath(); const geo = new THREE.ExtrudeGeometry(wing, { depth: .03, bevelEnabled: false }).rotateY(Math.PI / 2 * s).translate(e * .16, y + .82, s * .9); put(geo); } }
+    for (const s of [-1, 1]) { // one keruv at each end of the kapores, facing the other, with wings spread upward over it to ten tefachim (Shemos 25:18-20, Sukkah 5b)
+      put(new THREE.CylinderGeometry(.08, .2, .8, 12).translate(0, .4, 0).rotateX(-s * .1).translate(0, top, s * 1.02)); put(new THREE.SphereGeometry(.115, 14, 10).translate(0, top + .87, s * .92));
+      for (const e of [-1, 1]) { const w = new THREE.Shape(); w.moveTo(-.06, .3); w.quadraticCurveTo(-.05, 1.45, .95, 1.64); w.quadraticCurveTo(.8, 1.3, .68, 1.27); w.quadraticCurveTo(.62, 1.02, .47, 1.02); w.quadraticCurveTo(.42, .76, .27, .78); w.quadraticCurveTo(.22, .5, .1, .52); w.quadraticCurveTo(.06, .36, -.06, .3);
+        const geo = new THREE.ExtrudeGeometry(w, { depth: .03, bevelEnabled: false, curveSegments: 10 }).rotateY(Math.PI / 2 * s), at = geo.attributes.position; for (let i = 0; i < at.count; i++) at.setX(i, at.getX(i) + e * (.17 + .3 * Math.abs(at.getZ(i)))); geo.computeVertexNormals(); put(geo.translate(0, top, s * 1.0), two(fine)); } }
+    for (const b of plan.before || []) { const o = new THREE.Group(); o.position.set(b.x, 0, b.z); g.add(o);
+      if (b.kind === 'jar') { const clay = plain('#b58a5c', .9); add(new THREE.LatheGeometry([[0, 0], [.16, 0], [.25, .2], [.25, .36], [.13, .52], [.11, .6], [.15, .64]].map(v => new THREE.Vector2(v[0], v[1])), 18), two(clay), { to: o }); add(new THREE.CylinderGeometry(.16, .16, .04, 16).translate(0, .66, 0), clay, { to: o }); } // the jar of mahn, of earthenware (Shemos 16:33, Rashi)
+      else { const bark = plain('#8a6a45', .85), leaf = plain('#5d7d3a', .8), bloom = plain('#f6efe6', .6); add(new THREE.CylinderGeometry(.035, .045, 2.2, 8).rotateZ(Math.PI / 2).translate(0, .06, 0), bark, { to: o }); // the staff of Aharon, with its blossoms and almonds (Bamidbar 17:23-25)
+        for (let i = 0; i < 5; i++) { const x = -1.05 + i * .13, z = (i % 2 - .5) * .12; add(new THREE.SphereGeometry(.045, 8, 6).scale(1, .7, 1).translate(x, .13, z), i % 2 ? bloom : leaf, { to: o }); } for (const x of [-.98, -.72]) add(new THREE.SphereGeometry(.04, 8, 6).scale(1.5, .8, .9).translate(x, .12, -.1), plain('#b58f5e', .7), { to: o }); } }
   }
 
   // ---- The Mizbeach: the michbar below the karkov, rings and poles, and its fire ----
@@ -119,12 +128,13 @@ export function decorate(THREE, mats, plan) {
     for (let i = 0; i < 70; i++) { const k = i / 70, y = 22 + k * 150 + r() * 8, wide = 16 + k * 46 + r() * 14, p = new THREE.Sprite(mat); p.scale.set(wide, wide * (.55 + r() * .25), 1); p.position.set(-66 + (r() - .5) * (10 + k * 26) + k * 14, y, MID + (r() - .5) * (10 + k * 26)); p.userData.a = r() * 6; p.renderOrder = 5; c.add(p); }
     g.add(c); g.userData.cloud = c; }
 
-  live = { g, screens, t: 0, covers, bars, bare: m.bare, blaze };
+  live = { g, screens, t: 0, covers, bars, bare: m.bare, blaze, part: { q: part, k: 0, x: veil, z0: v0, z1: v1 } };
   return g;
 }
 
 export function tick(dt, w) {
   if (!live?.g.parent) return; const me = w.me, on = w.live !== false; live.t += dt;
+  { const v = live.part, open = on && me && Math.abs(me.x - v.x) < 1.5 && me.z > v.z0 && me.z < v.z1 ? 1 : 0; v.k += (open - v.k) * Math.min(1, dt * 6); v.q.scale.x = 1 - .7 * v.k; } // the paroches is pushed aside only while someone is passing it
   if (live.covers) live.covers.visible = !look.frame; if (live.bars) live.bars.visible = live.bare || look.frame;
   for (const s of live.screens) { const open = on && me && Math.abs(me.x - s.x) < 9 && Math.abs(me.z - s.z) < s.w / 2 + 3 ? 1 : 0; s.k += (open - s.k) * Math.min(1, dt * 3.5); for (const h of s.half) h.scale.x = 1 - .76 * s.k; }
   if (w.calm) return;
