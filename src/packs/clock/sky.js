@@ -11,7 +11,7 @@ const FRAGMENT = `varying vec3 d; uniform vec3 sunD, moonD; uniform float t, day
   float h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
   float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
   float fb(vec2 p){ float a=.5,s=0.; for(int i=0;i<5;i++){ s+=a*n(p); p=p*2.03+7.1; a*=.5; } return s; }
-  void main(){ vec3 v = normalize(d); float y = max(v.y, 0.), s = max(dot(v, sunD), 0.), side = dot(normalize(v.xz + 1e-5), normalize(sunD.xz + 1e-5)) * .5 + .5;
+  void main(){ vec3 v = normalize(d); float y = max(v.y, 0.), s = max(dot(v, sunD), 0.), side = clamp(dot(normalize(v.xz + 1e-5), normalize(sunD.xz + 1e-5)) * .5 + .5, 0., 1.); // rounding can bring it a hair below 0, and then pow() draws a black line opposite the sun
     vec3 noon = mix(mix(vec3(.86,.80,.68), vec3(.10,.31,.66), pow(y, .38)), vec3(.07,.21,.52), smoothstep(.3, 1., y));
     vec3 rose = mix(mix(vec3(.42,.34,.42), vec3(1.25,.55,.22), pow(side, 2.5)), vec3(.13,.2,.42), pow(y, mix(.4, .62, side)));
     vec3 night = mix(vec3(.040,.058,.115), vec3(.008,.015,.045), pow(y, .5));

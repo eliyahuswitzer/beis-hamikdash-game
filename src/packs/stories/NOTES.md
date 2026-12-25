@@ -33,7 +33,7 @@ Stories from Tanach, the Gemara and the Midrash. The player is one of the people
 - Chana (Shmuel I 1): that Eli's chair stood beside the gate of the courtyard, on the inside, and where Chana stood. The pasuk says "the doorpost of the Heichal of Hashem", which could also be the door of the Ohel Moed itself.
 - Chana: that Elkana stood by when she brought Shmuel, the time of day, and everybody's look. Eli is the same old man as in the story of Shmuel, in ordinary clothes.
 - Chana's neder is quoted without its opening, because the Name there is one that the game does not write. Penina is left out, and so are the harsher lines of the Gemara.
-- Chana is shown, as the owner of the game decided. The narrator reads her words, because the game has no woman's voice.
+- Chana is shown, as the owner of the game decided. She speaks with a woman's voice, `chana`, which was asked for too. The player hears her neder, though Eli did not, and a line says so.
 
 ## For a rav (RAV)
 - Whether "nobody may sit in the courtyard" is told rightly here: the Radak brings it for the Kohen Gadol, and the Gemara elsewhere speaks of the kings of the house of David.
