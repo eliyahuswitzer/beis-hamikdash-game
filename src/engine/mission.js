@@ -47,7 +47,7 @@ export class Mission {
   // The turns still ahead of the player, ending at the target. When something is in the way of the next one, `nav` finds a way there first.
   route(p) {
     const rail = this.rail(p); if (rail) return rail;
-    const rest = this.ahead(p); if (!rest.length || !this.nav || this.nav.phys.under(p.x, p.z, p.y) != null || (rest[0].door && Math.hypot(rest[0].x - p.x, rest[0].z - p.z) < 16)) return rest; // a turn with `door` leads through a door that is too narrow for nav
+    const lift = this.fx.ladder?.(this.spots[this.step?.at]), rest = lift === false ? [] : lift ? [lift] : this.ahead(p); if (!rest.length || !this.nav || this.nav.phys.under(p.x, p.z, p.y) != null || (rest[0].door && Math.hypot(rest[0].x - p.x, rest[0].z - p.z) < 16)) return rest; // a turn with `door` leads through a door that is too narrow for nav
     const q = rest[0], c = this.way; if (!c || c.q.x !== q.x || c.q.z !== q.z || Math.hypot(c.x - p.x, c.z - p.z) > 1.5) this.way = { q, x: p.x, z: p.z, pts: this.nav.path(p, q) }; while (this.way.pts.length && Math.hypot(this.way.pts[0].x - p.x, this.way.pts[0].z - p.z) < 1.2) this.way.pts.shift(); return [...this.way.pts, ...rest];
   }
   // The way along the sovev, which is one amah wide: up the ramp, over the small ramp, and around. Null when it is not needed.

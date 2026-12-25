@@ -136,3 +136,5 @@ a.go{display:inline-flex;align-items:center;background:var(--tech);color:#fff;bo
 @media(max-width:380px){body:not([data-mode=home]) #hud #info{font-size:11px;padding-inline:5px}#hud #score{font-size:13px}body:not([data-mode=home]) #menu,body:not([data-mode=home]) #say,#hud #keys{width:34px!important}}
 /* While a small game runs on a phone, the goal card has no buttons, so that the points of the game stay in view. */
 @media(max-width:760px){.gaming:not(.watching) :is(#from,#skip,#watch,#way,#swap){display:none}}
+/* The first screen with many buttons: the ones for looking and reading are small, so that the choices above them stay in view */
+#sheet.home .acts:has(>button:nth-of-type(6))>.less{flex:1 1 calc(33.3% - 8px);padding:9px 10px;align-content:center;text-align:center;font-size:15px}#sheet.home .acts:has(>button:nth-of-type(6))>.less small{display:none}

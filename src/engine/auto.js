@@ -30,6 +30,7 @@ export class Auto {
     }
     if (s.type === 'game') return this.o.pass(); // a game is for playing
     if (s.type === 'watch' && m.told) { this.still = 0; return; }
+    if (this.o.climbing()) { this.still = 0; m.route(me); return; }
     const q = m.route(me)[0]; if (!q) return; const dx = q.x - me.x, dz = q.z - me.z, l = Math.hypot(dx, dz), left = m.route(me).reduce((a, w) => { a.d += Math.hypot(w.x - a.x, w.z - a.z); a.x = w.x; a.z = w.z; return a; }, { d: 0, x: me.x, z: me.z }).d, back = s.type === 'backout', want = back ? Math.atan2(dx, dz) : Math.atan2(-dx, -dz);
     // Whoever turns the view himself keeps it for a moment.
     if (this.yaw != null && Math.abs(wrap(ctl.yaw - this.yaw)) > .004) this.look = LOOK; this.look = Math.max(0, this.look - dt); if (back) ctl.yaw = want; else if (!this.look) ctl.yaw += wrap(want - ctl.yaw) * Math.min(1, dt * 4); this.yaw = ctl.yaw;

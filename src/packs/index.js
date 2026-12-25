@@ -22,3 +22,5 @@ export { default as korbanos } from './korbanos/index.js';
 export { default as scenery } from './scenery/index.js';
 export { default as overview } from './overview/index.js';
 export { default as count } from './count/index.js';
+export { default as flight } from './flight/index.js';
+export { default as compare } from './compare/index.js';
