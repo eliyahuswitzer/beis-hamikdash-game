@@ -11,6 +11,9 @@ import { daily, outside, DAILY } from './daily.js';
 import { measure, measures, MEASURE } from './measure.js';
 import { vision, visions, river, rivers, VISION } from './vision.js';
 import { country, temple, firsts, streets, ups, FIRST, UP } from './bikkurim-film.js';
+import { halls, townPictures, hallPictures, TOWNS, HALLS } from './shekalim-film.js';
+import * as Z from './zevachim-film.js';
+import * as N from './menachos-film.js';
 import { pascha, paschas, PASCHA } from './pascha.js';
 const PI = Math.PI, EAST = 0, NORTH = PI / 2, SOUTH = -PI / 2, WEST = PI, PACK = 'mishnah';
 // What the kohanim carry up to the Mizbeach. `n` is how many carry it, and the names of the things are those of engine/acts.js.
@@ -114,6 +117,15 @@ export const missions = [
   film(RIVERS, 'mishnah-off', rivers, { own: VISION, place(p) { outside(p); river(p); } }),
   film(PESACH, 'kohenStart', paschas, { own: PASCHA, place: pascha }),
   film('mishnah-bikkurim', 'mishnah-off', firsts, { own: FIRST, place: country }),
+  film('mishnah-adar', 'mishnah-off', townPictures, { own: TOWNS, place: country }),
+  film('mishnah-shekalim', 'kohenStart', hallPictures, { own: HALLS, place: halls }),
+  film('mishnah-zevachim', 'kohenStart', Z.altarPictures, { own: Z.ALTAR, place: Z.altar }),
+  film('mishnah-menachos', 'kohenStart', N.yardPictures, { own: N.AZARAH, place: N.azarah }),
+  film('mishnah-omer', 'mishnah-off', N.landPictures, { own: N.LAND, place: N.country }),
+  film('mishnah-kodashim', 'mishnah-off', Z.cityPictures, { own: Z.CITY, place: country }),
+  { ...film('mishnah-rishon', 'kohenStart', ['named/yerushalayim'], { own: Z.ALTAR }), building: 'rishon' },
+  { ...film('mishnah-mishkan', 'kohenStart', Z.mishkanPictures, { own: Z.MISHKAN, place: Z.midbar }), building: 'mishkan' },
+  { ...film('mishnah-shilo', 'kohenStart', Z.shiloPictures, { own: Z.MISHKAN, place: Z.shilo }), building: 'mishkan' },
   film('mishnah-bikkurim-city', 'bik-start', streets, { own: UP, place: temple }),
   film('mishnah-bikkurim-up', 'kohenStart', ups, { own: UP, place: temple }),
   film(HILLS, 'mishnah-off', ['goats', 'shul'], { own: DAILY, place: outside }),

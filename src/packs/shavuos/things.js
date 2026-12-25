@@ -1,4 +1,4 @@
-// The two loaves of Shavuos and what belongs to them. A loaf is seven tefachim long, four wide and four fingers high (Rambam, Temidin Umusafin 8:10; Mishnah Menachos 11:4). Its color and the soft corners are a guess.
+// The two loaves of Shavuos and what belongs to them. A loaf is seven tefachim long, four wide and four fingers high (Rambam, Temidin Umusafin 8:10; in Mishnah Menachos 11:4 the four fingers are said of its corners). Its color is a guess.
 import { T, V, std, metal, lathe, mesh } from '../days/kit.js';
 import { PROPS } from '../../engine/acts.js';
 import { animal } from '../../engine/actors.js';
@@ -7,7 +7,7 @@ export const FLOUR = std('#f6edd6', { roughness: 1 }), DOUGH = std('#ecd9ae', { 
 const CRUST = () => { if (crust) return crust; const c = document.createElement('canvas'); c.width = c.height = 256; const q = c.getContext('2d'); q.fillStyle = '#b06a2c'; q.fillRect(0, 0, 256, 256); q.filter = 'blur(16px)'; q.fillStyle = '#e3b066'; q.beginPath(); q.roundRect(30, 30, 196, 196, 50); q.fill(); q.filter = 'none'; for (let i = 0; i < 2600; i++) { const r = .5 + rnd(i) ** 4 * 4; q.fillStyle = rnd(i + 5) < .5 ? `rgba(120,64,20,${.1 + rnd(i + 9) * .22})` : `rgba(255,236,196,${.1 + rnd(i + 9) * .25})`; q.beginPath(); q.arc(rnd(i + 1) * 256, rnd(i + 2) * 256, r, 0, 7); q.fill(); } const m = new T.CanvasTexture(c); m.colorSpace = T.SRGBColorSpace; return crust = std('#ffffff', { map: m, roughness: .85, bumpMap: m, bumpScale: 1.2 }); };
 // `up` from 0 (a lump) to 1 (its full shape)
 export function loaf(raw) {
-  const L = 7 * t, W = 4 * t, H = t * 1.0, g = new T.BoxGeometry(L, H, W, 22, 6, 14), p = g.attributes.position; for (let i = 0; i < p.count; i++) { let x = p.getX(i) / (L / 2), y = p.getY(i) / (H / 2), z = p.getZ(i) / (W / 2); const e = Math.max(Math.abs(x) ** 7, Math.abs(z) ** 7), corner = (Math.abs(x) * Math.abs(z)) ** 5; const top = y > 0 ? 1 - .28 * e + .55 * corner + .1 * (1 - x * x) * (1 - z * z) : 1; p.setXYZ(i, x * (1 - .05 * (1 - y) * .5 - .03 * z * z) * L / 2, (y * top) * H / 2 + H / 2, z * (1 - .05 * (1 - y) * .5 - .03 * x * x) * W / 2); }
+  const L = 7 * t, W = 4 * t, H = t * 1.0, g = new T.BoxGeometry(L, H, W, 22, 6, 14), p = g.attributes.position; for (let i = 0; i < p.count; i++) { let x = p.getX(i) / (L / 2), y = p.getY(i) / (H / 2), z = p.getZ(i) / (W / 2); const e = Math.max(Math.abs(x) ** 7, Math.abs(z) ** 7); const top = y > 0 ? 1 - .28 * e + .1 * (1 - x * x) * (1 - z * z) : 1; p.setXYZ(i, x * (1 - .05 * (1 - y) * .5 - .03 * z * z) * L / 2, (y * top) * H / 2 + H / 2, z * (1 - .05 * (1 - y) * .5 - .03 * x * x) * W / 2); }
   g.computeVertexNormals(); const q = mesh(g, raw ? DOUGH : CRUST()), o = new T.Group(); q.receiveShadow = true; o.add(q); return o;
 }
 const board = (w = 1.5, d = 1.9) => { const g = new T.Group(); g.add(mesh(new T.BoxGeometry(w, .07, d), std('#6d6257', { roughness: .8 }), 0, .035, 0)); return g; };

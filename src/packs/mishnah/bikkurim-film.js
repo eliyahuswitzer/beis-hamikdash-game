@@ -6,7 +6,7 @@ import city from '../city/index.js';
 import { home } from './home.js';
 import { at } from './measure.js';
 const PI = Math.PI, EAST = 0, NORTH = PI / 2, SOUTH = -PI / 2, WEST = PI, BLUE = '#1c3f8f', RED = '#a3231c', GOLD = '#b57a00', GREY = '#4c4a45', V = (x, y, z) => new T.Vector3(x, y, z);
-const FIELD = { x: 262, z: 110, rx: 46, rz: 24 }, SQUARE = { x: 262, z: 110, y: 3.3 }, STREET = { x: -60, z: 492 }, PLAZA = { x: 13.5, z: 300 }, COURT = { x: -13, z: 92 }, CORNER = { x: -54, z: 92.5 }, YARD = { x: -19, z: 38 };
+export const FIELD = { x: 262, z: 110, rx: 46, rz: 24 }, SQUARE = { x: 262, z: 110, y: 3.3 }, STREET = { x: -60, z: 492 }, PLAZA = { x: 13.5, z: 300 }, COURT = { x: -13, z: 92 }, CORNER = { x: -54, z: 92.5 }, YARD = { x: -19, z: 38 };
 const rnd = i => { const v = Math.sin(i * 91.7) * 43758.5; return v - Math.floor(v); };
 
 export const country = p => { home(p); Object.assign(p.spots, { 'bik-field': { x: FIELD.x, z: FIELD.z, y: 3 }, 'bik-square': { ...SQUARE } }); };
@@ -49,13 +49,13 @@ const flute = () => { const g = new T.Group(), m = std('#c08a4e', { roughness: .
 const plays = (k, f, i = 0) => { const q = flute(); f.hold(q, .3, 3.02, 0); q.rotation.z = -.55; k.each(t => { f.reach('R', f.at(.62 + .05 * Math.sin(t * 6 + i), 2.86, .07), 1); f.reach('L', f.at(.9 + .05 * Math.sin(t * 7 + i), 2.68, -.07), 1); }); return f; };
 
 // ---- the hills outside the city
-const top = (x, z) => -4 + 7 * Math.sqrt(Math.max(0, 1 - ((x - FIELD.x) / FIELD.rx) ** 2 - ((z - FIELD.z) / FIELD.rz) ** 2));
-function hill(k, road) {
+export const top = (x, z) => -4 + 7 * Math.sqrt(Math.max(0, 1 - ((x - FIELD.x) / FIELD.rx) ** 2 - ((z - FIELD.z) / FIELD.rz) ** 2));
+export function hill(k, road) {
   const s = new T.Mesh(new T.SphereGeometry(1, 60, 24), std(road ? '#a08a5a' : '#7d6b3c', { roughness: 1 })); s.scale.set(FIELD.rx, 7, FIELD.rz); s.position.set(FIELD.x, -4, FIELD.z); s.receiveShadow = true; k.put(s);
   if (road) { const n = 60, p = [], ix = [], x0 = FIELD.x - 40; for (let i = 0; i <= n; i++) for (const d of [-3.4, -1.1, 1.1, 3.4]) { const x = x0 + i / n * 80; p.push(x, top(x, FIELD.z + d) + .06, FIELD.z + d); } for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) { const a = i * 4 + j; ix.push(a, a + 1, a + 4, a + 1, a + 5, a + 4); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); const q = new T.Mesh(g, std('#cbb88c', { roughness: 1, side: T.DoubleSide })); q.receiveShadow = true; k.put(q); }
   for (let i = 0; i < 40; i++) { const x = FIELD.x + (rnd(i) - .5) * 74, z = FIELD.z + (rnd(i + 40) - .5) * 38, y = top(x, z); if (y < -2 || road && Math.abs(z - FIELD.z) < 5 || !road && Math.abs(x - FIELD.x) < 7 && Math.abs(z - FIELD.z) < 7) continue; const q = mesh(new T.IcosahedronGeometry(.4 + rnd(i + 9) * .5, 0), std(i % 3 ? '#6f7f3a' : '#8a7c62', { roughness: 1 }), x, y, z); q.scale.y = .55; k.put(q); }
 }
-function tree(k, x, z, i, kind, low = 0) {
+export function tree(k, x, z, i, kind, low = 0) {
   const y = top(x, z), g = new T.Group(), bark = std('#6b4c30', { roughness: 1 }), h = 2.3 + rnd(i) * .8 - low, green = std(['#4d7a35', '#5d8a3c', '#476f38'][i % 3], { roughness: 1 }); g.add(mesh(new T.CylinderGeometry(.13, .26, h, 8), bark, 0, h / 2, 0)); for (let j = 0; j < 8; j++) { const a = j * 2.4 + i, r = j ? 1.05 : 0, q = mesh(new T.IcosahedronGeometry(.85 + rnd(i * 7 + j) * .35, 1), green, Math.cos(a) * r, h + .5 + rnd(i + j * 3) * .9, Math.sin(a) * r); g.add(q); }
   for (let j = 0; j < 9; j++) { const a = j * 2.4, q = piece(kind); q.position.set(Math.cos(a) * 1.75, h + rnd(j * 5 + i) * 1.2, Math.sin(a) * 1.75); g.add(q); } return lay(k, g, x, y - .1, z);
 }
@@ -69,7 +69,7 @@ function parade(k, line, { n = 14, dry = false, wreath = false, on = 'before', s
   return beast;
 }
 // The town of the ma'amad: a paved square on a hill, with houses on two sides of it.
-function town(k) {
+export function town(k) {
   hill(k); const { x, z, y } = SQUARE, box = (c, w, h, d, px, py, pz) => { const q = mesh(new T.BoxGeometry(w, h, d), std(c, { roughness: 1 }), px, py, pz); q.receiveShadow = true; return k.put(q); }; box('#b9ab8c', 31, 5, 27, x, y - 2.5, z); for (let i = 0; i < 9; i++) box('#8d8068', i % 2 ? 31 : .1, .02, i % 2 ? .1 : 27, i % 2 ? x : x - 14 + i * 3.6, y + .005, i % 2 ? z - 14 + i * 3.1 : z);
   const house = (px, pz, w, h, d, south) => { box(['#d3c5a4', '#c9b894', '#dccfb2'][Math.abs(Math.round(px + pz)) % 3], w, h, d, px, y + h / 2, pz); box('#e8dfca', w + .5, .4, d + .5, px, y + h + .2, pz); const f = south ? [0, d / 2 + .04] : [-w / 2 - .04, 0], on = (c, a, b, e, u) => box(c, south ? a : .1, b, south ? .1 : a, px + f[0] + (south ? u : 0), y + e, pz + f[1] + (south ? 0 : u)); on('#6d4728', 1.7, 3.6, 1.8, -1.3); on('#2b2118', 1.1, 1.3, h - 1.9, 1.5); };
   [[-11, 7], [-3.6, 9], [4, 6.6], [11.6, 8.4]].forEach(([d, h]) => house(x + d, z - 16, 6.8, h, 6, true)); [[-8, 7.6], [0, 6.4], [7.6, 8.6]].forEach(([d, h]) => house(x + 18, z + d, 6, h, 6.8, false));

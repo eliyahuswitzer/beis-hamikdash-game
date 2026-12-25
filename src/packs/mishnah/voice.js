@@ -1,8 +1,8 @@
 // The voice of the Mishnayos view: what it says for a line, and the one who reads it.
 // A recording is found by exactly these words, so tools that record the lines take them from here.
-// What is in brackets is not read: sources, such as (ויקרא טז, ל), and words that the edition itself doubts (7:1); and short forms are read in full. The Name is said as Hashem, and the short one, printed here with a dash, as Kah.
-export const spoken = he => he.replace(/\s*\([^)]*\)/g, '').replace(/(^|[\s])ר['׳](?=\s)/g, '$1רבי').replace(/וכו['׳]/g, 'וכולי').replace(/וגו['׳]/g, 'וגומר').replace(/ה['׳](?=[\s.,:]|$)/g, 'השם').replace(/לי-ה/g, 'לקה').replace(/:\s*$/, '.').trim();
-export const plain = en => en.replace(/\s*\([^)]*\)/g, '').replace(/[“”]/g, '').trim();
+// What is in brackets is not read: sources, such as (ויקרא טז, ל), and words that the edition itself doubts (7:1); and short forms are read in full. Other readings (Shekalim 8:8) are read, because the halacha goes by them. The Name is said as Hashem, and the short one, printed here with a dash, as Kah.
+export const spoken = he => he.replace(/\s*\((ספרים אחרים[^)]*)\)/g, ', $1,').replace(/\s*\([^)]*\)/g, '').replace(/(^|[\s])ר['׳](?=\s)/g, '$1רבי').replace(/וכו['׳]/g, 'וכולי').replace(/וגו['׳]/g, 'וגומר').replace(/ה['׳](?=[\s.,:]|$)/g, 'השם').replace(/לי-ה/g, 'לקה').replace(/:\s*$/, '.').replace(/,$/, '.').trim();
+export const plain = en => en.replace(/\s*\((other books[^)]*)\)/g, ', $1,').replace(/\s*\([^)]*\)/g, '').replace(/[“”]/g, '').replace(/,\./g, '.').trim();
 export const WHO = 'Tuvyah';
 // Every line of a book, for the recordings: { id, kind, who, he, en }
 export const lines = book => Object.entries(book.chapters).flatMap(([c, ms]) => Object.entries(ms).flatMap(([m, ls]) => ls.map((l, i) => ({ id: `${book.id}-${c}-${m}-${i}`, kind: 'say', who: WHO, he: spoken(l.he), en: plain(l.en) }))));
