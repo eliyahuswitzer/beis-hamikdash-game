@@ -1,0 +1,5 @@
+// Saving online. It is off, and nothing is shown, while `project` is empty. Google login is off while `client` is empty.
+// These are public names of the game's Firebase project, and they are meant to be seen. What protects the data is firestore.rules. Never put a secret or a service account key here.
+// `hosts` are the addresses where the game may save online. There can be several at once, for example while the game moves to a new address. Each one also has to be allowed in Google: for the web key, the login client, Firebase's authorized domains, and the reCAPTCHA key once there is one.
+// `check` is the public site key for App Check (a score-based reCAPTCHA Enterprise key). While it is empty, App Check is off and nothing of it is loaded. `app` is the web app it belongs to. privacy.html has to mention reCAPTCHA before `check` is filled in.
+export const CLOUD = { project: 'beis-hamikdash-game', key: 'AIzaSyAbd2pfj0IyH1RhTAZP22q-jtEIq1WvRNg', client: '847982183845-cmic1s40ri9djhqnk3m3eqfbeln6kg9q.apps.googleusercontent.com', hosts: ['eliyahuswitzer.github.io'], check: '', app: 'projects/847982183845/apps/1:847982183845:web:aeee65f2f947fc4124544c' };
