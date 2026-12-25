@@ -49,10 +49,12 @@ import { store, tidyFamily } from './src/profiles/store.js';
 const m = /^#moved=([\w-]+)$/.exec(location.hash);
 if (m) { history.replaceState(null, '', location.pathname); try {
   if (new URL(document.referrer).origin !== 'https://eliyahuswitzer.github.io') throw 0;
+  const once = 'beis-hamikdash-arrived'; if (localStorage.getItem(once)) throw 0; // nobody plays at the old address any more, so its copy is old. Taking it in again could bring back a player who was removed
   const b = Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), o = JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
   const raw = JSON.parse(o['beis-hamikdash-players'] || 'null'), family = tidyFamily(raw);
   for (const [k, v] of Object.entries(o)) if (k.startsWith('beis-hamikdash-running-') && typeof v === 'string' && localStorage.getItem(k) === null) localStorage.setItem(k, v); // a mission that was left in the middle
-  if (family) { const fresh = store.empty; store.take(family, fresh); if (fresh) { store.use(raw.now); if (family.fid) { store.link(family.fid, raw.saved || 0); store.mark(!!raw.login); } } }
+  if (family) { const fresh = store.empty; store.take(family, fresh); if (fresh) store.use(raw.now); if (family.fid && !store.fid) { store.link(family.fid, raw.saved || 0); store.mark(!!raw.login); } }
+  localStorage.setItem(once, '1');
 } catch {} }
 </script>
 <script type="module" src="src/main.e6d9921ac6.js"></script>
